@@ -2428,203 +2428,129 @@ window.URBAN_CATALOG = [
         const issuedAt = order.created_at || new Date().toLocaleString(isVI() ? 'vi-VN' : 'en-US');
         const amountWords = vndToWords(totalAmount);
 
+        const shortPayLabel = methodKey === 'bank_transfer' || methodKey === 'vnpay'
+            ? 'VietQR — Vietcombank'
+            : methodKey === 'momo'
+                ? L('Ví MoMo (VietQR)', 'MoMo (VietQR)')
+                : methodKey === 'visa' || methodKey === 'mastercard'
+                    ? 'Visa / Mastercard'
+                    : L('Tiền mặt (COD)', 'Cash (COD)');
+
         return `
             <article class="bill-sheet" id="printableBill" data-order-code="${escapeHTML(order.order_code)}">
                 <header class="bill-header">
                     <div>
                         <div class="bill-brand">URBAN WEAR<sup>&reg;</sup></div>
                         <div class="bill-submeta">
-                            <strong>URBAN WEAR STREETWEAR ATELIER</strong> &bull; DEFINE YOUR OWN STYLE.<br>
-                            ${L('Flagship: 42 Nguyễn Huệ, P. Bến Nghé, Quận 1, TP. Hồ Chí Minh', 'Flagship: 42 Nguyen Hue, District 1, Ho Chi Minh City')}<br>
-                            ${L('MST', 'Tax ID')}: ${STORE_BANK_INFO.storeTaxId} &bull; Hotline: 1900 9988 &bull; urbanwear.vn
+                            ${L('42 Nguyễn Huệ, Q.1, TP.HCM &bull; 1900 9988 &bull; MST:', '42 Nguyen Hue, D.1, HCMC &bull; 1900 9988 &bull; Tax:')} ${STORE_BANK_INFO.storeTaxId}
                         </div>
                     </div>
-                    <div class="text-sm-end">
-                        <span class="bill-status-stamp ${isPaid ? 'is-paid' : 'is-unpaid'}">${stampText}</span>
-                        <div class="bill-submeta mt-2">
-                            ${L('TRẠNG THÁI ĐƠN:', 'ORDER STATUS:')} <strong style="color: var(--color-black); text-transform: uppercase;">${escapeHTML(order.order_status || 'pending')}</strong>
+                    <div class="text-sm-end" style="flex-shrink: 0;">
+                        <div style="font-family: var(--font-heading); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.1em; margin-bottom: 4px; white-space: nowrap;">
+                            ${L('HÓA ĐƠN', 'INVOICE')} &bull; #${escapeHTML(order.order_code)}
                         </div>
+                        <span class="bill-status-stamp ${isPaid ? 'is-paid' : 'is-unpaid'}">${stampText}</span>
                     </div>
                 </header>
 
-                <div class="bill-title-banner">
-                    <h2>${L('HÓA ĐƠN BÁN HÀNG // OFFICIAL INVOICE', 'OFFICIAL SALES INVOICE')}</h2>
-                    <span>${L('SỐ HÓA ĐƠN:', 'INVOICE NO.:')} #${escapeHTML(order.order_code)}</span>
-                </div>
-
                 <div class="bill-meta-grid">
                     <div>
-                        <span>${L('MÃ ĐƠN HÀNG', 'OFFICIAL ORDER CODE')}</span>
-                        <strong style="font-family: var(--font-display); font-size: 1.15rem; letter-spacing: 0.06em;">#${escapeHTML(order.order_code)}</strong>
-                    </div>
-                    <div>
-                        <span>${L('NGÀY XUẤT HÓA ĐƠN', 'DATE ISSUED')}</span>
-                        <strong>${escapeHTML(issuedAt)}</strong>
-                    </div>
-                    <div>
-                        <span>${L('KHÁCH HÀNG & SỐ ĐIỆN THOẠI', 'CUSTOMER & PHONE')}</span>
+                        <span>${L('KHÁCH HÀNG / SĐT', 'CUSTOMER / PHONE')}</span>
                         <strong>${escapeHTML(order.customer_name || '')}${order.customer_phone ? ' &bull; ' + escapeHTML(order.customer_phone) : ''}</strong>
                     </div>
                     <div>
-                        <span>${L('PHƯƠNG THỨC THANH TOÁN', 'PAYMENT METHOD')}</span>
-                        <strong>${escapeHTML(getPaymentMethodLabel(methodKey))}</strong>
+                        <span>${L('NGÀY LẬP', 'DATE ISSUED')}</span>
+                        <strong>${escapeHTML(issuedAt)}</strong>
                     </div>
                     <div>
+                        <span>${L('THANH TOÁN', 'PAYMENT')}</span>
+                        <strong>${escapeHTML(shortPayLabel)}</strong>
+                    </div>
+                    <div class="bill-meta-wide">
                         <span>${L('ĐỊA CHỈ GIAO HÀNG', 'SHIPPING ADDRESS')}</span>
                         <strong>${escapeHTML(order.shipping_address || '')}</strong>
                     </div>
                     <div>
-                        <span>${L('EMAIL & KÊNH BÁN HÀNG', 'EMAIL & CHANNEL')}</span>
-                        <strong>${escapeHTML(order.customer_email || L('Khách vãng lai (Guest)', 'Guest Checkout'))}</strong>
-                        <div class="text-muted" style="font-size: 0.76rem;">${L('Kênh: Online Flagship Store', 'Channel: Online Flagship Store')}</div>
-                    </div>
-                    <div>
-                        <span>${L('TÀI KHOẢN THỤ HƯỞNG (VIETQR)', 'BENEFICIARY BANK (VIETQR)')}</span>
-                        <strong>${STORE_BANK_INFO.bankName} &bull; ${STORE_BANK_INFO.accountDisplay} (${STORE_BANK_INFO.accountHolder})</strong>
-                    </div>
-                    <div>
-                        <span>${L('GHI CHÚ GIAO HÀNG', 'DELIVERY NOTE')}</span>
-                        <strong>${escapeHTML(cleanNote || L('Không có ghi chú thêm', 'No additional notes'))}</strong>
+                        <span>${L('GHI CHÚ', 'NOTE')}</span>
+                        <strong>${escapeHTML(cleanNote || '—')}</strong>
                     </div>
                 </div>
 
                 <table class="bill-items-table">
                     <thead>
                         <tr>
-                            <th style="width: 40px; text-align: center;">${L('STT', 'NO.')}</th>
-                            <th>${L('SẢN PHẨM & MÃ SKU', 'ITEM & SKU')}</th>
-                            <th>${L('PHÂN LOẠI', 'VARIANT')}</th>
+                            <th style="width: 30px; text-align: center;">#</th>
+                            <th>${L('SẢN PHẨM', 'ITEM')}</th>
+                            <th>${L('SIZE / MÀU', 'VARIANT')}</th>
                             <th style="text-align: center;">${L('SL', 'QTY')}</th>
-                            <th style="text-align: right;">${L('ĐƠN GIÁ', 'UNIT PRICE')}</th>
-                            <th style="text-align: right;">${L('THÀNH TIỀN', 'LINE TOTAL')}</th>
+                            <th style="text-align: right;">${L('THÀNH TIỀN', 'TOTAL')}</th>
                         </tr>
                     </thead>
                     <tbody>
                         ${items.length > 0 ? items.map((it, idx) => `
                             <tr>
-                                <td style="text-align: center; font-weight: 600;">${String(idx + 1).padStart(2, '0')}</td>
+                                <td style="text-align: center; font-weight: 600;">${idx + 1}</td>
                                 <td>
-                                    <strong class="d-block" style="font-family: var(--font-heading); font-size: 0.76rem; text-transform: uppercase;">${escapeHTML(it.product_name || 'URBAN WEAR Piece')}</strong>
-                                    ${it.product_sku ? `<small class="text-muted">SKU: ${escapeHTML(it.product_sku)}</small>` : ''}
+                                    <strong style="font-family: var(--font-heading); font-size: 0.72rem; text-transform: uppercase;">${escapeHTML(it.product_name || 'URBAN WEAR Piece')}</strong>
+                                    ${it.product_sku ? `<span class="text-muted" style="font-size: 0.7rem;"> (${escapeHTML(it.product_sku)})</span>` : ''}
                                 </td>
-                                <td>Size ${escapeHTML(it.size || 'M')} &bull; ${escapeHTML(it.color_name || 'Standard')}</td>
+                                <td>${escapeHTML(it.size || 'M')} / ${escapeHTML(it.color_name || 'Standard')}</td>
                                 <td style="text-align: center; font-weight: 600;">${Number(it.quantity || 1)}</td>
-                                <td style="text-align: right; white-space: nowrap;">${formatVND(it.unit_price || 0)}</td>
                                 <td style="text-align: right; white-space: nowrap;"><strong>${formatVND(it.line_total || 0)}</strong></td>
                             </tr>
                         `).join('') : `
                             <tr>
-                                <td colspan="6" class="text-muted text-center py-3">${L(`Chi tiết sản phẩm đã lưu cho mã đơn #${escapeHTML(order.order_code)}`, `Order items archived under #${escapeHTML(order.order_code)}`)}</td>
+                                <td colspan="5" class="text-muted text-center py-2">${L(`Đơn hàng #${escapeHTML(order.order_code)}`, `Order #${escapeHTML(order.order_code)}`)}</td>
                             </tr>
                         `}
                     </tbody>
-                    <tfoot>
-                        <tr>
-                            <td colspan="3"><strong>${L('TỔNG SỐ LƯỢNG SẢN PHẨM', 'TOTAL ITEM QUANTITY')}</strong></td>
-                            <td style="text-align: center;"><strong>${totalQty || items.length}</strong></td>
-                            <td colspan="2" style="text-align: right;"><strong>${formatVND(subtotal)}</strong></td>
-                        </tr>
-                    </tfoot>
                 </table>
 
-                <div class="bill-summary-grid">
-                    <div class="bill-words-box">
-                        <span class="bill-words-label">${L('SỐ TIỀN BẰNG CHỮ', 'AMOUNT IN WORDS')}</span>
-                        <strong class="d-block mb-2" style="color: var(--color-black);">${escapeHTML(amountWords)}</strong>
-                        <div class="text-muted" style="font-size: 0.76rem;">
-                            &bull; ${L('Giá bán đã bao gồm 10% thuế GTGT (VAT).', 'All prices include 10% Value Added Tax (VAT).')}<br>
-                            &bull; ${L('Chuyển khoản:', 'Bank Transfer:')} <strong>${STORE_BANK_INFO.bankName}</strong> &mdash; ${L('STK:', 'Account:')} <strong>${STORE_BANK_INFO.accountDisplay}</strong><br>
-                            &bull; ${L('Chủ TK:', 'Holder:')} <strong>${STORE_BANK_INFO.accountHolder}</strong> &mdash; ${L('Nội dung:', 'Memo:')} <strong>${escapeHTML(order.order_code)}</strong>
+                <section class="bill-compact-bottom">
+                    <div class="bill-qr-compact">
+                        <div class="bill-qr-box">
+                            <div class="js-bill-pay-qr" aria-label="Vietcombank VietQR code"></div>
+                        </div>
+                        <div style="font-size: 0.75rem; line-height: 1.48;">
+                            <div style="font-family: var(--font-heading); font-size: 0.64rem; font-weight: 800; letter-spacing: 0.12em; color: #0B5D3B;">
+                                ${L('QUÉT VIETQR THANH TOÁN', 'SCAN VIETQR TO PAY')}
+                            </div>
+                            <strong>${STORE_BANK_INFO.bankName}</strong><br>
+                            ${L('STK:', 'Acct:')} <strong>${STORE_BANK_INFO.accountDisplay}</strong><br>
+                            ${L('CTK:', 'Name:')} <strong>${STORE_BANK_INFO.accountHolder}</strong><br>
+                            ${L('ND:', 'Memo:')} <strong>${escapeHTML(order.order_code)}</strong>
                         </div>
                     </div>
 
                     <div class="bill-totals-box">
                         <div class="bill-total-line">
-                            <span>${L('Tạm tính', 'Subtotal')}</span>
+                            <span>${L(`Tạm tính (${totalQty || items.length} SP)`, `Subtotal (${totalQty || items.length} pcs)`)}</span>
                             <strong>${formatVND(subtotal)}</strong>
                         </div>
                         ${discountAmount > 0 ? `
                             <div class="bill-total-line" style="color: #1B5E20;">
-                                <span>${L('Giảm giá Voucher', 'Promo Discount')}${promoCode ? ` (${escapeHTML(promoCode)})` : ''}</span>
+                                <span>${L('Giảm giá', 'Discount')}${promoCode ? ` (${escapeHTML(promoCode)})` : ''}</span>
                                 <strong>&minus;${formatVND(discountAmount)}</strong>
                             </div>
                         ` : ''}
                         <div class="bill-total-line">
-                            <span>${L('Phí vận chuyển', 'Shipping Fee')}</span>
-                            <strong>${shippingFee === 0 ? L('MIỄN PHÍ (0 VNĐ)', 'FREE (0 VNĐ)') : formatVND(shippingFee)}</strong>
+                            <span>${L('Phí ship', 'Shipping')}</span>
+                            <strong>${shippingFee === 0 ? L('MIỄN PHÍ', 'FREE') : formatVND(shippingFee)}</strong>
                         </div>
                         <div class="bill-total-grand">
-                            <span>${L('TỔNG THANH TOÁN', 'TOTAL AMOUNT')}</span>
+                            <span>${L('TỔNG CỘNG', 'TOTAL')}</span>
                             <span>${formatVND(totalAmount)}</span>
                         </div>
-                        <div class="bill-balance-row">
-                            <span>${L('Đã thanh toán', 'Amount Paid')}</span>
-                            <strong>${formatVND(paidAmount)}</strong>
-                        </div>
-                        <div class="bill-balance-row" style="border-top: none; margin-top: 0; padding-top: 2px;">
-                            <span>${L('Còn phải thanh toán', 'Balance Due')}</span>
-                            <strong style="color: ${balanceDue > 0 ? '#B71C1C' : '#1B5E20'};">${formatVND(balanceDue)}</strong>
-                        </div>
-                    </div>
-                </div>
-
-                <section class="bill-dual-qr">
-                    <div class="bill-qr-card is-primary">
-                        <div class="bill-qr-box is-pay-qr">
-                            <div class="js-bill-pay-qr" aria-label="Vietcombank VietQR payment code"></div>
-                        </div>
-                        <div>
-                            <span class="section-kicker" style="margin-bottom: 4px; color: #0B5D3B;">${L('VIETQR NAPAS 24/7 // DỄ QUÉT', 'VIETQR NAPAS 24/7 // EASY SCAN')}</span>
-                            <strong class="d-block mb-1" style="font-family: var(--font-heading); font-size: 0.82rem; letter-spacing: 0.06em;">
-                                ${L('QUÉT MÃ THANH TOÁN VIETCOMBANK', 'SCAN TO PAY VIA VIETCOMBANK')}
-                            </strong>
-                            <div style="font-size: 0.78rem; line-height: 1.55;">
-                                <div>${L('Ngân hàng:', 'Bank:')} <strong>${STORE_BANK_INFO.bankName}</strong></div>
-                                <div>${L('Số TK:', 'Account No.:')} <strong>${STORE_BANK_INFO.accountDisplay}</strong></div>
-                                <div>${L('Chủ TK:', 'Account Holder:')} <strong>${STORE_BANK_INFO.accountHolder}</strong></div>
-                                <div>${L('Số tiền:', 'Amount:')} <strong>${formatVND(totalAmount)}</strong></div>
-                                <div>${L('Nội dung:', 'Memo:')} <strong>${escapeHTML(order.order_code)}</strong></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="bill-qr-card">
-                        <div class="bill-qr-box">
-                            <div class="js-bill-qr" aria-label="Official bill verification QR code"></div>
-                        </div>
-                        <div>
-                            <span class="section-kicker" style="margin-bottom: 4px;">${L('XÁC THỰC HÓA ĐƠN', 'E-RECEIPT VERIFY')}</span>
-                            <strong class="d-block mb-1" style="font-family: var(--font-heading); font-size: 0.76rem; letter-spacing: 0.06em;">
-                                ${L('QUÉT TRA CỨU ĐƠN HÀNG', 'SCAN TO TRACK ORDER')}
-                            </strong>
-                            <p class="mb-1 text-muted" style="font-size: 0.74rem; line-height: 1.5;">
-                                ${L('Kiểm tra trạng thái giao hàng, xác thực chính hãng & hỗ trợ đổi size trong 14 ngày.', 'Check live shipping status, verify authenticity, and claim 14-day size exchange.')}
-                            </p>
-                            <small class="text-muted" style="font-size: 0.66rem; word-break: break-all;">${escapeHTML(trackUrl)}</small>
+                        <div class="bill-words-inline">${escapeHTML(amountWords)}</div>
+                        <div class="bill-balance-inline">
+                            <span>${L('Đã thu:', 'Paid:')} <strong>${formatVND(paidAmount)}</strong></span>
+                            <span>${L('Còn lại:', 'Due:')} <strong style="color: ${balanceDue > 0 ? '#B71C1C' : '#1B5E20'};">${formatVND(balanceDue)}</strong></span>
                         </div>
                     </div>
                 </section>
 
-                <div class="bill-signatures">
-                    <div>
-                        <div class="bill-sign-title">${L('KHÁCH HÀNG', 'CUSTOMER')}</div>
-                        <div class="text-muted" style="font-size: 0.72rem;">${L('(Ký và ghi rõ họ tên)', '(Signature & Full Name)')}</div>
-                        <div class="bill-sign-space"></div>
-                        <strong>${escapeHTML(order.customer_name || '')}</strong>
-                    </div>
-                    <div>
-                        <div class="bill-sign-title">${L('ĐẠI DIỆN URBAN WEAR', 'URBAN WEAR REPRESENTATIVE')}</div>
-                        <div class="text-muted" style="font-size: 0.72rem;">${L('(Xác nhận điện tử)', '(Digitally Verified)')}</div>
-                        <div class="bill-sign-space">
-                            <span class="bill-sign-stamp">URBAN WEAR&reg; VERIFIED</span>
-                        </div>
-                        <strong>${STORE_BANK_INFO.accountHolder} &bull; Flagship Studio</strong>
-                    </div>
-                </div>
-
                 <div class="bill-footer-policy">
-                    <strong>${L('CHÍNH SÁCH ĐỔI TRẢ & BẢO HÀNH:', 'RETURN & EXCHANGE POLICY:')}</strong> ${L('Hỗ trợ đổi size trong vòng 14 ngày kể từ ngày nhận hàng (sản phẩm còn nguyên tem mác, chưa qua sử dụng).', 'Complimentary 14-day size exchange on unworn items with original tags attached.')}<br>
-                    ${L('Cảm ơn quý khách đã tin chọn', 'Thank you for choosing')} <strong>URBAN WEAR</strong> &mdash; DEFINE YOUR OWN STYLE.
+                    ${L('Hỗ trợ đổi size trong 14 ngày (còn nguyên tem mác) &bull; Giá đã gồm VAT &bull; Cảm ơn quý khách &mdash; <strong>URBAN WEAR&reg;</strong>', '14-day size exchange (unworn with tags) &bull; VAT included &bull; Thank you &mdash; <strong>URBAN WEAR&reg;</strong>')}
                 </div>
             </article>
         `;
@@ -2702,13 +2628,10 @@ window.URBAN_CATALOG = [
             const actionsHtml = `
                 <div class="bill-actions-bar no-print">
                     <button type="button" class="btn btn-dark js-print-bill-btn">
-                        <i class="bi bi-printer me-2"></i>${L('IN BILL / IN HÓA ĐƠN', 'PRINT BILL / INVOICE')}
+                        <i class="bi bi-printer me-2"></i>${L('IN BILL (NỬA TỜ A4)', 'PRINT BILL (HALF A4)')}
                     </button>
                     <button type="button" class="btn btn-outline-dark js-download-pay-qr-btn">
                         <i class="bi bi-qr-code me-2"></i>${L('TẢI QR VIETCOMBANK', 'DOWNLOAD VIETQR')}
-                    </button>
-                    <button type="button" class="btn btn-outline-dark js-download-qr-btn">
-                        <i class="bi bi-qr-code-scan me-2"></i>${L('TẢI QR TRA CỨU', 'DOWNLOAD TRACK QR')}
                     </button>
                     ${isModal ? `
                         <button type="button" class="btn btn-outline-dark ms-auto js-close-bill-btn">${L('ĐÓNG', 'CLOSE')}</button>
@@ -2721,14 +2644,10 @@ window.URBAN_CATALOG = [
 
             targetEl.innerHTML = `${qrPayHtml}${buildBillSheetHTML(order)}${actionsHtml}`;
 
-            // 1. Tạo mã VietQR Vietcombank chuẩn EMVCo Napas 247 ngay trên Hóa Đơn In Bill (156x156)
+            // 1. Tạo mã VietQR Vietcombank chuẩn EMVCo Napas 247 ngay trên Hóa Đơn In Bill (124x124 sắc nét, vừa nửa tờ A4)
             const billPayQrEl = targetEl.querySelector('.js-bill-pay-qr');
             const billEmvPayload = buildVietQrEmvPayload({ amount: amountInt, memo: order.order_code });
-            renderQRCodeInto(billPayQrEl, billEmvPayload, 156, 'L');
-
-            // 2. Tạo mã QR xác thực & tra cứu hóa đơn (128x128)
-            const billQrEl = targetEl.querySelector('.js-bill-qr');
-            renderQRCodeInto(billQrEl, getOrderTrackUrl(order.order_code), 128, 'M');
+            renderQRCodeInto(billPayQrEl, billEmvPayload, 124, 'L');
 
             // 3. Tạo mã VietQR cỡ lớn (224x224 vector SVG) trên khung thanh toán
             if (needsQrTransfer) {

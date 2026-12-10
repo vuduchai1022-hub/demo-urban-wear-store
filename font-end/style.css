@@ -3460,81 +3460,52 @@ button {
     border-color: var(--color-beige);
 }
 
-/* Official Printable Boutique Bill / Full Sales Invoice */
+/* Official Compact Half-A4 Printable Boutique Bill (<= 140mm height) */
 .bill-sheet {
-    max-width: 780px;
+    max-width: 720px;
     margin-inline: auto;
     background-color: var(--color-white);
     border: 2px solid var(--color-black);
-    padding: clamp(24px, 4vw, 42px);
+    padding: 16px 22px;
     color: var(--color-black);
 }
 
 .bill-header {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
-    gap: 20px;
-    padding-bottom: 18px;
-    margin-bottom: 18px;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
     border-bottom: 2px solid var(--color-black);
 }
 
 .bill-brand {
     font-family: var(--font-display);
-    font-size: 2.15rem;
+    font-size: 1.55rem;
     font-weight: 700;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.1em;
     line-height: 1;
 }
 
 .bill-submeta {
-    font-size: 0.78rem;
+    font-size: 0.7rem;
     color: #555555;
-    margin-top: 6px;
-    line-height: 1.55;
-}
-
-.bill-title-banner {
-    background-color: var(--color-gray-light);
-    border-top: 1px solid var(--color-black);
-    border-bottom: 1px solid var(--color-black);
-    padding: 10px 16px;
-    margin-bottom: 18px;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-}
-
-.bill-title-banner h2 {
-    font-family: var(--font-display);
-    font-size: 1.45rem;
-    letter-spacing: 0.08em;
-    margin: 0;
-    line-height: 1;
-}
-
-.bill-title-banner span {
-    font-family: var(--font-heading);
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    color: #444444;
-    text-transform: uppercase;
+    margin-top: 3px;
+    line-height: 1.3;
+    white-space: nowrap;
 }
 
 .bill-status-stamp {
     display: inline-block;
-    padding: 7px 14px;
+    padding: 4px 10px;
     font-family: var(--font-heading);
-    font-size: 0.72rem;
+    font-size: 0.66rem;
     font-weight: 800;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     white-space: nowrap;
-    border: 2px solid var(--color-black);
+    border: 1.5px solid var(--color-black);
 }
 
 .bill-status-stamp.is-paid {
@@ -3549,159 +3520,82 @@ button {
 
 .bill-meta-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px 24px;
-    padding-bottom: 18px;
-    margin-bottom: 18px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px 16px;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
     border-bottom: 1px dashed #BDBDBD;
-    font-size: 0.85rem;
+    font-size: 0.78rem;
+    line-height: 1.35;
+}
+
+.bill-meta-grid .bill-meta-wide {
+    grid-column: span 2;
 }
 
 .bill-meta-grid span {
     display: block;
     font-family: var(--font-heading);
-    font-size: 0.62rem;
+    font-size: 0.58rem;
     font-weight: 700;
-    letter-spacing: 0.15em;
+    letter-spacing: 0.14em;
     color: var(--color-gray-text);
     text-transform: uppercase;
-    margin-bottom: 2px;
+    margin-bottom: 1px;
 }
 
 .bill-items-table {
     width: 100%;
     border-collapse: collapse;
-    margin-bottom: 20px;
-    font-size: 0.84rem;
+    margin-bottom: 12px;
+    font-size: 0.8rem;
 }
 
 .bill-items-table th {
     font-family: var(--font-heading);
-    font-size: 0.64rem;
+    font-size: 0.62rem;
     font-weight: 800;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     text-align: left;
-    padding: 10px 8px;
+    padding: 6px;
     background-color: var(--color-gray-light);
     border-top: 1.5px solid var(--color-black);
     border-bottom: 1.5px solid var(--color-black);
 }
 
 .bill-items-table td {
-    padding: 11px 8px;
+    padding: 7px 6px;
     border-bottom: 1px dashed #DCDCDC;
-    vertical-align: top;
+    vertical-align: middle;
 }
 
-.bill-items-table tfoot td {
-    padding: 9px 8px;
-    border-top: 1px solid var(--color-black);
-    border-bottom: 1px solid var(--color-black);
-    background-color: #FAFAFA;
-    font-size: 0.8rem;
-}
-
-.bill-summary-grid {
+.bill-compact-bottom {
     display: grid;
     grid-template-columns: 1.15fr 1fr;
-    gap: 24px;
-    align-items: start;
-    margin-bottom: 22px;
-}
-
-.bill-words-box {
-    background-color: #FAFAFA;
-    border: 1px solid #DCDCDC;
-    padding: 14px 16px;
-    font-size: 0.82rem;
-    line-height: 1.6;
-}
-
-.bill-words-box .bill-words-label {
-    display: block;
-    font-family: var(--font-heading);
-    font-size: 0.62rem;
-    font-weight: 800;
-    letter-spacing: 0.14em;
-    color: var(--color-gray-text);
-    text-transform: uppercase;
-    margin-bottom: 4px;
-}
-
-.bill-totals-box {
-    width: 100%;
-    font-size: 0.88rem;
-}
-
-.bill-total-line {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding-block: 5px;
-}
-
-.bill-total-grand {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding-top: 10px;
-    margin-top: 8px;
-    border-top: 2px solid var(--color-black);
-    font-size: 1.16rem;
-    font-weight: 800;
-}
-
-.bill-balance-row {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding-top: 6px;
-    margin-top: 6px;
-    border-top: 1px dashed #BDBDBD;
-    font-size: 0.84rem;
-}
-
-.bill-dual-qr {
-    display: grid;
-    grid-template-columns: 1.25fr 1fr;
     gap: 18px;
-    padding-top: 20px;
-    padding-bottom: 20px;
+    align-items: center;
+    padding-top: 12px;
     border-top: 1.5px dashed var(--color-black);
-    border-bottom: 1.5px dashed var(--color-black);
 }
 
-.bill-qr-card {
+.bill-qr-compact {
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 12px;
-    border: 1px solid #DCDCDC;
-    background-color: #FFFFFF;
-}
-
-.bill-qr-card.is-primary {
-    border: 1.5px solid var(--color-black);
+    gap: 12px;
 }
 
 .bill-qr-box {
-    padding: 10px;
-    border: 1px solid var(--color-black);
+    padding: 8px;
+    border: 1.5px solid var(--color-black);
     background-color: #FFFFFF;
     flex-shrink: 0;
 }
 
 .bill-qr-box img,
 .bill-qr-box canvas {
-    width: 128px !important;
-    height: 128px !important;
-}
-
-.bill-qr-box.is-pay-qr img,
-.bill-qr-box.is-pay-qr canvas {
-    width: 156px !important;
-    height: 156px !important;
+    width: 124px !important;
+    height: 124px !important;
 }
 
 .bill-qr-box img {
@@ -3709,58 +3603,62 @@ button {
     object-fit: contain;
 }
 
-.bill-signatures {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 24px;
-    padding-top: 18px;
-    text-align: center;
-    font-size: 0.78rem;
+.bill-totals-box {
+    width: 100%;
+    font-size: 0.8rem;
 }
 
-.bill-sign-title {
-    font-family: var(--font-heading);
-    font-size: 0.68rem;
-    font-weight: 800;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    margin-bottom: 4px;
-}
-
-.bill-sign-space {
-    height: 54px;
+.bill-total-line {
     display: flex;
-    align-items: center;
-    justify-content: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-block: 3px;
 }
 
-.bill-sign-stamp {
-    display: inline-block;
-    padding: 4px 12px;
-    border: 1.5px solid var(--color-black);
-    font-family: var(--font-heading);
-    font-size: 0.62rem;
+.bill-total-grand {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 6px;
+    margin-top: 5px;
+    border-top: 2px solid var(--color-black);
+    font-size: 1.04rem;
     font-weight: 800;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+}
+
+.bill-words-inline {
+    margin-top: 4px;
+    font-size: 0.72rem;
+    font-style: italic;
+    color: #444444;
+    text-align: right;
+}
+
+.bill-balance-inline {
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1px dashed #CCCCCC;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.74rem;
 }
 
 .bill-footer-policy {
-    margin-top: 16px;
-    padding-top: 12px;
-    border-top: 1px solid #E5E5E5;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid #DCDCDC;
     text-align: center;
-    font-size: 0.74rem;
+    font-size: 0.7rem;
     color: #555555;
-    line-height: 1.55;
+    line-height: 1.4;
 }
 
 .bill-actions-bar {
-    max-width: 780px;
-    margin: 22px auto 0;
+    max-width: 720px;
+    margin: 18px auto 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 10px;
 }
 
 /* Modal In Bill dùng chung từ Lịch sử đơn hàng (login.html) */
@@ -3786,11 +3684,11 @@ button {
 .bill-modal-dialog {
     position: relative;
     z-index: 2;
-    width: min(840px, 100%);
+    width: min(780px, 100%);
     max-height: 92vh;
     overflow-y: auto;
     background-color: var(--color-white);
-    padding: 52px 24px 24px;
+    padding: 50px 22px 22px;
     box-shadow: 0 28px 60px rgba(17, 17, 17, 0.32);
 }
 
@@ -3800,9 +3698,14 @@ button {
 }
 
 @media (max-width: 767.98px) {
-    .bill-summary-grid,
-    .bill-dual-qr {
+    .bill-compact-bottom {
         grid-template-columns: 1fr;
+    }
+    .bill-meta-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .bill-meta-grid .bill-meta-wide {
+        grid-column: span 2;
     }
     .payment-option-card {
         padding: 16px;
@@ -3817,19 +3720,21 @@ button {
 
 @media (max-width: 575.98px) {
     .payment-bank-info,
-    .bill-meta-grid,
-    .bill-signatures {
+    .bill-meta-grid {
         grid-template-columns: 1fr;
     }
+    .bill-meta-grid .bill-meta-wide {
+        grid-column: span 1;
+    }
     .bill-header,
-    .bill-qr-card {
+    .bill-qr-compact {
         flex-direction: column;
         align-items: flex-start;
     }
 }
 
 /* ==========================================================================
-   19. @MEDIA PRINT — IN HÓA ĐƠN / BILL SẮC NÉT CHỈ HIỂN THỊ BILL + MÃ QR
+   19. @MEDIA PRINT — IN HÓA ĐƠN GỌN ĐÚNG NỬA TỜ A4 (<= 140MM) + MÃ QR SẮC NÉT
    ========================================================================== */
 @media print {
     @page {
@@ -3898,27 +3803,21 @@ button {
     .bill-sheet {
         max-width: 100% !important;
         border: 1.5px solid #000000 !important;
-        padding: 16px 20px !important;
+        padding: 12px 16px !important;
         box-shadow: none !important;
         page-break-inside: avoid;
     }
 
-    .bill-dual-qr {
-        grid-template-columns: 1.25fr 1fr !important;
-        page-break-inside: avoid;
+    .bill-meta-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
     }
 
-    .bill-summary-grid {
+    .bill-compact-bottom {
         grid-template-columns: 1.15fr 1fr !important;
-    }
-
-    .bill-signatures {
-        grid-template-columns: repeat(2, 1fr) !important;
         page-break-inside: avoid;
     }
 
     .bill-status-stamp.is-paid,
-    .bill-title-banner,
     .bill-items-table th {
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
