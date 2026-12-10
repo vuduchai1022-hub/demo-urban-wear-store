@@ -2271,11 +2271,21 @@ window.URBAN_CATALOG = [
                             </div>
                         </label>
                         <div class="payment-detail-panel d-none" data-payment-panel="bank_transfer">
-                            <div class="payment-bank-info">
-                                <div><span>BANK</span><strong>${STORE_BANK_INFO.bankName}</strong></div>
-                                <div><span>ACCOUNT NUMBER</span><strong>${STORE_BANK_INFO.accountDisplay}</strong></div>
-                                <div><span>ACCOUNT HOLDER</span><strong>${STORE_BANK_INFO.accountHolder}</strong></div>
-                                <div><span>QR CODE</span><strong>Auto-generated on next step</strong></div>
+                            <div class="row g-3 align-items-center">
+                                <div class="col-sm-7">
+                                    <div class="payment-bank-info">
+                                        <div><span>BANK</span><strong>${STORE_BANK_INFO.bankName}</strong></div>
+                                        <div><span>ACCOUNT NUMBER</span><strong>${STORE_BANK_INFO.accountDisplay}</strong></div>
+                                        <div><span>ACCOUNT HOLDER</span><strong>${STORE_BANK_INFO.accountHolder}</strong></div>
+                                        <div><span>LIVE AMOUNT</span><strong id="coBankAmount">${formatVND(initialTotals.totalAmount)}</strong></div>
+                                    </div>
+                                    <p class="text-muted mb-0 mt-2" style="font-size: 0.78rem;">Live VietQR preview updates automatically with promo codes. Official order memo &amp; printable bill QR are issued upon checkout.</p>
+                                </div>
+                                <div class="col-sm-5 text-sm-end">
+                                    <div class="bill-qr-box d-inline-block">
+                                        <div id="coLiveVietQr" aria-label="Live VietQR preview"></div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
@@ -2287,11 +2297,22 @@ window.URBAN_CATALOG = [
                             </div>
                         </label>
                         <div class="payment-detail-panel d-none" data-payment-panel="momo">
-                            <div class="payment-bank-info">
-                                <div><span>MOMO WALLET</span><strong>${STORE_BANK_INFO.momoPhone}</strong></div>
-                                <div><span>RECIPIENT</span><strong>${STORE_BANK_INFO.accountHolder}</strong></div>
+                            <div class="row g-3 align-items-center">
+                                <div class="col-sm-7">
+                                    <div class="payment-bank-info">
+                                        <div><span>MOMO WALLET</span><strong>${STORE_BANK_INFO.momoPhone}</strong></div>
+                                        <div><span>RECIPIENT</span><strong>${STORE_BANK_INFO.accountHolder}</strong></div>
+                                        <div><span>LIVE AMOUNT</span><strong id="coMomoAmount">${formatVND(initialTotals.totalAmount)}</strong></div>
+                                        <div><span>BILL QR</span><strong>Ready to print</strong></div>
+                                    </div>
+                                    <p class="text-muted mb-0 mt-2" style="font-size: 0.78rem;">Scan directly with MoMo app or place order to lock your official order code &amp; print bill.</p>
+                                </div>
+                                <div class="col-sm-5 text-sm-end">
+                                    <div class="bill-qr-box d-inline-block">
+                                        <div id="coLiveMomoQr" aria-label="Live MoMo QR preview"></div>
+                                    </div>
+                                </div>
                             </div>
-                            <p class="text-muted mb-0 mt-2" style="font-size: 0.8rem;">A dynamic MoMo QR code pre-filled with your exact total will appear right after placing the order.</p>
                         </div>
 
                         <label class="payment-option-card">
@@ -2376,6 +2397,10 @@ window.URBAN_CATALOG = [
                                 PLACE ORDER NOW
                             </button>
                             <a href="cart.html" class="btn btn-outline-dark w-100 mt-2">&larr; EDIT SHOPPING BAG</a>
+                            <div class="mt-3 pt-3 border-top d-flex align-items-center gap-2 text-muted" style="font-size: 0.76rem;">
+                                <i class="bi bi-qr-code-scan text-dark" style="font-size: 1rem;"></i>
+                                <span>Every order includes an official <strong>Printable Bill &amp; Verification QR Code</strong>.</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -2420,6 +2445,35 @@ window.URBAN_CATALOG = [
             updateSubmitLabel();
         }
 
+        function renderLiveCheckoutQRs(amount) {
+            const amt = Math.max(0, Math.round(Number(amount) || 0));
+            const bankAmtEl = document.getElementById('coBankAmount');
+            const momoAmtEl = document.getElementById('coMomoAmount');
+            if (bankAmtEl) bankAmtEl.textContent = formatVND(amt);
+            if (momoAmtEl) momoAmtEl.textContent = formatVND(amt);
+
+            const vietQrBox = document.getElementById('coLiveVietQr');
+            if (vietQrBox) {
+                const vietQrUrl = `https://img.vietqr.io/image/${STORE_BANK_INFO.bankCode}-${STORE_BANK_INFO.accountNo}-compact2.png?amount=${amt}&addInfo=${encodeURIComponent('URBAN WEAR ORDER')}&accountName=${encodeURIComponent(STORE_BANK_INFO.accountHolder)}`;
+                const img = document.createElement('img');
+                img.alt = 'Live VietQR Preview';
+                img.width = 128;
+                img.height = 128;
+                img.style.objectFit = 'contain';
+                img.src = vietQrUrl;
+                img.addEventListener('error', () => {
+                    renderQRCodeInto(vietQrBox, `VIETQR|${STORE_BANK_INFO.bankCode}|${STORE_BANK_INFO.accountNo}|${amt}|URBAN WEAR ORDER`, 128);
+                });
+                vietQrBox.innerHTML = '';
+                vietQrBox.appendChild(img);
+            }
+
+            const momoQrBox = document.getElementById('coLiveMomoQr');
+            if (momoQrBox) {
+                renderQRCodeInto(momoQrBox, `2|99|${STORE_BANK_INFO.accountNo}|${STORE_BANK_INFO.accountHolder}||0|0|${amt}|URBAN WEAR ORDER|transfer_myqr`, 128);
+            }
+        }
+
         function refreshSummaryUI() {
             const t = computeSummaryNumbers();
             if (t.discount > 0 && appliedPromo) {
@@ -2431,6 +2485,7 @@ window.URBAN_CATALOG = [
             }
             shippingVal.textContent = t.shippingFee === 0 ? 'FREE' : formatVND(t.shippingFee);
             totalVal.textContent = formatVND(t.totalAmount);
+            renderLiveCheckoutQRs(t.totalAmount);
         }
 
         async function applyPromoCode(rawCode) {
@@ -2488,6 +2543,7 @@ window.URBAN_CATALOG = [
             radio.addEventListener('change', syncPaymentPanels);
         });
         syncPaymentPanels();
+        renderLiveCheckoutQRs(initialTotals.totalAmount);
 
         applyPromoBtn?.addEventListener('click', () => applyPromoCode(promoInput.value));
         promoInput?.addEventListener('keydown', (e) => {
