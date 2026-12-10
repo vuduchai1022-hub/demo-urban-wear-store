@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="URBAN WEAR — Define Your Own Style. Thương hiệu thời trang Streetwear hiện đại, tối giản, cá tính và cao cấp dành cho giới trẻ.">
+    <title>URBAN WEAR — DEFINE YOUR OWN STYLE. | Contemporary Streetwear</title>
+
+    <!-- Google Fonts: Bebas Neue, Oswald (Display), Montserrat (UI/Heading), Inter (Body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5.3.3 CSS & Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- File CSS riêng của dự án URBAN WEAR -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- =====================================================================
+         1. ANNOUNCEMENT BAR
+         Vị trí trên cùng, nền #111111, chữ #FFFFFF, nút đóng tinh tế
+    ====================================================================== -->
+    <div class="announcement-bar" id="announcementBar" role="region" aria-label="Promotional Announcement">
+        <div class="container announcement-inner">
+            <p class="announcement-copy">FREE SHIPPING FOR ORDERS OVER 999.000 VND</p>
+            <button type="button" class="announcement-close" id="announcementCloseBtn" aria-label="Đóng thông báo">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         2. HEADER / NAVIGATION
+         Nền trắng, Sticky khi cuộn, Mega Menu tại mục SHOP, Mobile Hamburger
+    ====================================================================== -->
+    <header class="site-header" id="siteHeader">
+        <div class="container header-inner d-flex align-items-center justify-content-between">
+            <!-- Bên trái: Hamburger (Mobile) + Logo URBAN WEAR -->
+            <div class="header-left d-flex align-items-center">
+                <button type="button" class="hamburger-trigger" id="mobileMenuOpenBtn" aria-label="Mở menu điều hướng" aria-expanded="false">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <a href="index.html" class="brand-logo" aria-label="URBAN WEAR Trang chủ">
+                    URBAN WEAR<span class="logo-reg">®</span>
+                </a>
+            </div>
+
+            <!-- Ở giữa: Menu chính chữ in hoa + Hiệu ứng underline + Mega Menu ở SHOP -->
+            <nav class="main-nav d-none d-lg-flex align-items-center" aria-label="Điều hướng chính">
+                <ul class="nav-list d-flex align-items-center">
+                    <li class="nav-item">
+                        <a href="index.html" class="nav-link is-active">HOME</a>
+                    </li>
+                    <li class="nav-item has-mega">
+                        <a href="shop.html" class="nav-link" aria-haspopup="true">
+                            SHOP <i class="bi bi-chevron-down nav-caret"></i>
+                        </a>
+
+                        <!-- Mega Menu cho mục SHOP (Sử dụng Bootstrap Grid row/col) -->
+                        <div class="mega-menu" role="region" aria-label="Danh mục cửa hàng">
+                            <div class="container py-4 my-2">
+                                <div class="row g-4">
+                                    <div class="col-lg-3">
+                                        <span class="mega-eyebrow">BY CATEGORY</span>
+                                        <ul class="mega-list">
+                                            <li><a href="shop.html">All Streetwear Archive</a></li>
+                                            <li><a href="shop.html?category=t-shirts">T-Shirts — Heavyweight</a></li>
+                                            <li><a href="shop.html?category=hoodies">Hoodies &amp; Knitwear</a></li>
+                                            <li><a href="shop.html?category=pants">Cargo &amp; Wide Pants</a></li>
+                                            <li><a href="shop.html?category=jackets">Varsity &amp; Tech Jackets</a></li>
+                                            <li><a href="shop.html?category=accessories">Caps &amp; Utility Bags</a></li>
+                                        </ul>
+                                    </div>
+
+                                    <div class="col-lg-3">
+                                        <span class="mega-eyebrow">CURATED DROPS</span>
+                                        <ul class="mega-list">
+                                            <li><a href="#new-arrivals">New Arrivals — FW26</a></li>
+                                            <li><a href="#most-wanted">Most Wanted / Best Sellers</a></li>
+                                            <li><a href="#collection-banner">The New Street Culture</a></li>
+                                            <li><a href="#lookbook">The Urban Lookbook</a></li>
+                                            <li><a href="shop.html?sale=1">Seasonal Archive Offers</a></li>
+                                        </ul>
+                                    </div>
+
+                                    <div class="col-lg-3">
+                                        <a href="shop.html?category=hoodies" class="mega-feature-card">
+                                            <div class="mega-feature-media">
+                                                <img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=700&q=85" alt="480GSM Heavyweight Hoodies" class="img-fluid" loading="lazy">
+                                            </div>
+                                            <div class="mega-feature-meta">
+                                                <span>DROP 01 // ESSENTIAL FLEECE</span>
+                                                <strong>SHOP HOODIES →</strong>
+                                            </div>
+                                        </a>
+                                    </div>
+
+                                    <div class="col-lg-3">
+                                        <a href="shop.html?category=jackets" class="mega-feature-card">
+                                            <div class="mega-feature-media">
+                                                <img src="https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=700&q=85" alt="Nocturnal Outerwear Collection" class="img-fluid" loading="lazy">
+                                            </div>
+                                            <div class="mega-feature-meta">
+                                                <span>LIMITED EDITION</span>
+                                                <strong>STATEMENT JACKETS →</strong>
+                                            </div>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                    <li class="nav-item">
+                        <a href="shop.html?gender=men" class="nav-link">MEN</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="shop.html?gender=women" class="nav-link">WOMEN</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#collection-banner" class="nav-link">COLLECTION</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#brand-story" class="nav-link">ABOUT</a>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Bên phải: Live DB Status, Search Icon, User Icon, Shopping Bag Icon -->
+            <div class="header-actions d-flex align-items-center">
+                <span class="db-status-pill d-none d-md-inline-flex me-2 js-db-status"></span>
+                <button type="button" class="header-icon-btn" id="searchOpenBtn" aria-label="Tìm kiếm sản phẩm">
+                    <i class="bi bi-search"></i>
+                </button>
+
+                <a href="login.html" class="header-icon-btn" aria-label="Tài khoản người dùng">
+                    <i class="bi bi-person"></i>
+                </a>
+
+                <button type="button" class="header-icon-btn bag-trigger" id="cartOpenBtn" aria-label="Giỏ hàng">
+                    <i class="bi bi-bag"></i>
+                    <span class="bag-count" id="headerCartCount">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         MOBILE NAVIGATION DRAWER
+    ====================================================================== -->
+    <div class="overlay-backdrop" id="mobileNavBackdrop"></div>
+    <aside class="mobile-drawer" id="mobileNavDrawer" aria-hidden="true" aria-label="Menu di động">
+        <div class="drawer-top d-flex align-items-center justify-content-between">
+            <span class="brand-logo">URBAN WEAR<span class="logo-reg">®</span></span>
+            <button type="button" class="drawer-close" id="mobileMenuCloseBtn" aria-label="Đóng menu">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <div class="mobile-drawer-body">
+            <ul class="mobile-nav-list">
+                <li><a href="index.html" class="mobile-nav-link">HOME</a></li>
+                <li class="mobile-has-sub">
+                    <button type="button" class="mobile-sub-toggle" id="mobileShopAccordion" aria-expanded="false">
+                        <span>SHOP</span>
+                        <span class="toggle-symbol" id="mobileShopSymbol">+</span>
+                    </button>
+                    <ul class="mobile-sub-menu" id="mobileShopList">
+                        <li><a href="shop.html">View All Products</a></li>
+                        <li><a href="shop.html?category=t-shirts">T-Shirts</a></li>
+                        <li><a href="shop.html?category=hoodies">Hoodies</a></li>
+                        <li><a href="shop.html?category=pants">Pants</a></li>
+                        <li><a href="shop.html?category=jackets">Jackets</a></li>
+                        <li><a href="shop.html?category=accessories">Accessories</a></li>
+                    </ul>
+                </li>
+                <li><a href="shop.html?gender=men" class="mobile-nav-link">MEN</a></li>
+                <li><a href="shop.html?gender=women" class="mobile-nav-link">WOMEN</a></li>
+                <li><a href="#collection-banner" class="mobile-nav-link">COLLECTION</a></li>
+                <li><a href="#brand-story" class="mobile-nav-link">ABOUT</a></li>
+            </ul>
+
+            <div class="mobile-drawer-cta d-grid gap-2">
+                <a href="login.html" class="btn btn-dark w-100">SIGN IN / ACCOUNT</a>
+                <a href="register.html" class="btn btn-outline-dark w-100">REGISTER MEMBER</a>
+                <div class="mobile-drawer-meta">
+                    <p>FREE SHIPPING FOR ORDERS OVER 999.000 VND</p>
+                    <span>SUPPORT: 09:00 – 22:00 DAILY</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- =====================================================================
+         SEARCH OVERLAY (Live Instant Filter)
+    ====================================================================== -->
+    <div class="search-overlay" id="searchOverlay" aria-hidden="true" role="dialog" aria-label="Tìm kiếm sản phẩm">
+        <div class="search-backdrop" id="searchBackdrop"></div>
+        <div class="search-panel">
+            <div class="container">
+                <div class="search-panel-head d-flex align-items-center justify-content-between">
+                    <span class="section-kicker mb-0">INSTANT ARCHIVE SEARCH</span>
+                    <button type="button" class="search-close-btn" id="searchCloseBtn" aria-label="Đóng tìm kiếm">
+                        ESC / CLOSE ✕
+                    </button>
+                </div>
+
+                <form action="shop.html" method="GET" class="search-form" role="search">
+                    <input
+                        type="search"
+                        name="q"
+                        id="searchInput"
+                        class="search-input"
+                        placeholder="Search streetwear (e.g., Acid Wash, Hoodie, Cargo, Varsity...)"
+                        autocomplete="off"
+                    >
+                    <button type="submit" class="btn btn-dark">SEARCH</button>
+                </form>
+
+                <div class="search-trending">
+                    <span>TRENDING:</span>
+                    <button type="button" class="search-tag" data-query="Hoodie">480GSM HOODIE</button>
+                    <button type="button" class="search-tag" data-query="Oversized">OVERSIZED TEE</button>
+                    <button type="button" class="search-tag" data-query="Cargo">WIDE CARGO</button>
+                    <button type="button" class="search-tag" data-query="Varsity">VARSITY JACKET</button>
+                </div>
+
+                <div class="row g-3 mt-3" id="searchResultsGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         SHOPPING CART DRAWER (Slide-out Bag)
+    ====================================================================== -->
+    <div class="overlay-backdrop" id="cartBackdrop"></div>
+    <aside class="cart-drawer" id="cartDrawer" aria-hidden="true" aria-label="Giỏ hàng của bạn">
+        <div class="drawer-top d-flex align-items-center justify-content-between">
+            <h3 class="drawer-heading">SHOPPING BAG (<span id="cartDrawerCount">0</span>)</h3>
+            <button type="button" class="drawer-close" id="cartCloseBtn" aria-label="Đóng giỏ hàng">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <div class="shipping-meter">
+            <p class="shipping-meter-text" id="shippingMeterText">
+                Add <strong>999.000 VNĐ</strong> more to unlock <strong>FREE SHIPPING</strong>.
+            </p>
+            <div class="shipping-meter-bar">
+                <span class="shipping-meter-fill" id="shippingMeterFill" style="width: 0%;"></span>
+            </div>
+        </div>
+
+        <div class="cart-drawer-items" id="cartDrawerItems"></div>
+
+        <div class="cart-drawer-footer" id="cartDrawerFooter">
+            <div class="cart-subtotal-line d-flex align-items-baseline justify-content-between">
+                <span>SUBTOTAL</span>
+                <strong id="cartSubtotalAmount">0 VNĐ</strong>
+            </div>
+            <p class="cart-tax-hint">Taxes included. Shipping &amp; member codes calculated at checkout.</p>
+            <div class="d-grid gap-2">
+                <a href="checkout.html" class="btn btn-dark w-100">PROCEED TO CHECKOUT</a>
+                <a href="cart.html" class="btn btn-outline-dark w-100">VIEW SHOPPING BAG</a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- =====================================================================
+         MAIN CONTENT (KHU VỰC 3 → 12)
+    ====================================================================== -->
+    <main id="mainContent">
+
+        <!-- 3. HERO SECTION – BANNER CHÍNH -->
+        <section class="hero-section" aria-label="Hero Campaign">
+            <div class="hero-backdrop">
+                <img
+                    src="https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=1800&q=85"
+                    alt="URBAN WEAR Editorial Streetwear Model in City"
+                    fetchpriority="high"
+                >
+                <div class="hero-overlay"></div>
+            </div>
+
+            <div class="container hero-container">
+                <div class="hero-content">
+                    <span class="hero-brand-label">URBAN WEAR</span>
+                    <h1 class="hero-title">DEFINE YOUR OWN STYLE.</h1>
+                    <p class="hero-quote">
+                        &ldquo;Fashion is not about following trends. It's about creating your own identity.&rdquo;
+                    </p>
+                    <div class="hero-cta-group">
+                        <a href="shop.html" class="btn btn-light">SHOP NOW</a>
+                        <a href="#collection-banner" class="btn btn-outline-light">EXPLORE COLLECTION</a>
+                    </div>
+                </div>
+
+                <div class="hero-side-meta d-none d-lg-flex" aria-hidden="true">
+                    <strong>AUTUMN / WINTER 2026</strong>
+                    <span>EDITORIAL DROP 01 // ARCHIVE</span>
+                    <span>SAIGON — HANOI — TOKYO</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. CATEGORY SECTION — SHOP BY CATEGORY (Asymmetric Editorial Grid) -->
+        <section class="section" id="categories">
+            <div class="container">
+                <div class="section-header reveal">
+                    <div>
+                        <span class="section-kicker">CURATED DEPARTMENTS</span>
+                        <h2 class="section-title">SHOP BY CATEGORY</h2>
+                    </div>
+                    <a href="shop.html" class="editorial-link">EXPLORE FULL ARCHIVE <span>→</span></a>
+                </div>
+
+                <div class="category-bento-grid" id="homeCategoriesGrid">
+                    <a href="shop.html?category=t-shirts" class="category-card reveal" aria-label="Khám phá danh mục T-SHIRTS">
+                        <div class="category-card-media">
+                            <img src="https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=1200&q=85" alt="T-SHIRTS Streetwear" loading="lazy">
+                            <div class="category-card-scrim"></div>
+                        </div>
+                        <div class="category-card-body">
+                            <div>
+                                <span class="category-meta-tag">280GSM HEAVYWEIGHT JERSEY</span>
+                                <h3 class="category-name">T-SHIRTS</h3>
+                            </div>
+                            <span class="category-explore-btn">EXPLORE</span>
+                        </div>
+                    </a>
+
+                    <a href="shop.html?category=hoodies" class="category-card reveal" aria-label="Khám phá danh mục HOODIES">
+                        <div class="category-card-media">
+                            <img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=1000&q=85" alt="HOODIES Streetwear" loading="lazy">
+                            <div class="category-card-scrim"></div>
+                        </div>
+                        <div class="category-card-body">
+                            <div>
+                                <span class="category-meta-tag">480GSM BOXY FRENCH TERRY</span>
+                                <h3 class="category-name">HOODIES</h3>
+                            </div>
+                            <span class="category-explore-btn">EXPLORE</span>
+                        </div>
+                    </a>
+
+                    <a href="shop.html?category=pants" class="category-card reveal" aria-label="Khám phá danh mục PANTS">
+                        <div class="category-card-media">
+                            <img src="https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=1000&q=85" alt="PANTS Streetwear" loading="lazy">
+                            <div class="category-card-scrim"></div>
+                        </div>
+                        <div class="category-card-body">
+                            <div>
+                                <span class="category-meta-tag">WIDE-LEG &amp; TACTICAL CARGO</span>
+                                <h3 class="category-name">PANTS</h3>
+                            </div>
+                            <span class="category-explore-btn">EXPLORE</span>
+                        </div>
+                    </a>
+
+                    <a href="shop.html?category=jackets" class="category-card reveal" aria-label="Khám phá danh mục JACKETS">
+                        <div class="category-card-media">
+                            <img src="https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=1000&q=85" alt="JACKETS Streetwear" loading="lazy">
+                            <div class="category-card-scrim"></div>
+                        </div>
+                        <div class="category-card-body">
+                            <div>
+                                <span class="category-meta-tag">VARSITY, LEATHER &amp; SHELL</span>
+                                <h3 class="category-name">JACKETS</h3>
+                            </div>
+                            <span class="category-explore-btn">EXPLORE</span>
+                        </div>
+                    </a>
+
+                    <a href="shop.html?category=accessories" class="category-card reveal" aria-label="Khám phá danh mục ACCESSORIES">
+                        <div class="category-card-media">
+                            <img src="https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=1200&q=85" alt="ACCESSORIES Streetwear" loading="lazy">
+                            <div class="category-card-scrim"></div>
+                        </div>
+                        <div class="category-card-body">
+                            <div>
+                                <span class="category-meta-tag">HEADWEAR &amp; UTILITY BAGS</span>
+                                <h3 class="category-name">ACCESSORIES</h3>
+                            </div>
+                            <span class="category-explore-btn">EXPLORE</span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. NEW ARRIVALS (Bootstrap Grid: 4 cột Desktop col-lg-3, 2 cột Tablet/Mobile col-6) -->
+        <section class="section section-gray" id="new-arrivals">
+            <div class="container">
+                <div class="section-header reveal">
+                    <div>
+                        <span class="section-kicker">LATEST DROP // FW26</span>
+                        <h2 class="section-title">NEW ARRIVALS</h2>
+                        <p class="section-subtitle">Discover the latest additions to our collection.</p>
+                    </div>
+                    <a href="shop.html?sort=newest" class="editorial-link">VIEW NEW DROP <span>→</span></a>
+                </div>
+
+                <div class="row g-3 g-md-4" id="homeNewArrivalsGrid">
+                    <!-- Product 1 -->
+                    <div class="col-6 col-lg-3">
+                        <article class="product-card h-100 reveal">
+                            <div class="product-card-media">
+                                <div class="product-badges">
+                                    <span class="badge badge-new">NEW</span>
+                                    <span class="badge badge-sale">-15%</span>
+                                </div>
+                                <a href="product-detail.html?id=1" class="product-thumb-link" aria-label="MONOLITH ACID WASH OVERSIZED TEE">
+                                    <img src="https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=900&q=85" alt="MONOLITH ACID WASH OVERSIZED TEE" class="product-img product-img-primary" loading="lazy">
+                                    <img src="https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=900&q=85" alt="MONOLITH ACID WASH OVERSIZED TEE — Alternate Angle" class="product-img product-img-secondary" loading="lazy">
+                                </a>
+                                <div class="product-quick-actions">
+                                    <button type="button" class="action-chip action-quickview js-quick-view" data-product-id="1">QUICK VIEW</button>
+                                    <button type="button" class="action-chip action-addcart js-add-to-cart" data-product-id="1">ADD TO CART</button>
+                                </div>
+                            </div>
+                            <div class="product-card-info">
+                                <div class="product-meta-top">
+                                    <span class="product-cat">T-SHIRTS</span>
+                                    <div class="product-swatches">
+                                        <span class="swatch-dot" style="background-color: #111111;" title="Washed Obsidian"></span>
+                                        <span class="swatch-dot" style="background-color: #D8CBB8;" title="Sand Beige"></span>
+                                        <span class="swatch-dot" style="background-color: #777777;" title="Concrete Grey"></span>
+                                    </div>
+                                </div>
+                                <h3 class="product-title"><a href="product-detail.html?id=1">MONOLITH ACID WASH OVERSIZED TEE</a></h3>
+                                <div class="product-price-row">
+                                    <span class="price-current">550.000 VNĐ</span>
+                                    <span class="price-old">650.000 VNĐ</span>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <!-- Product 2 -->
+                    <div class="col-6 col-lg-3">
+                        <article class="product-card h-100 reveal">
+                            <div class="product-card-media">
+                                <div class="product-badges">
+                                    <span class="badge badge-new">NEW</span>
+                                    <span class="badge badge-sale">-17%</span>
+                                </div>
+                                <a href="product-detail.html?id=2" class="product-thumb-link" aria-label="CONCRETE 480GSM BOXY HOODIE">
+                                    <img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=900&q=85" alt="CONCRETE 480GSM BOXY HOODIE" class="product-img product-img-primary" loading="lazy">
+                                    <img src="https://images.unsplash.com/photo-1578681994506-b8f463449011?auto=format&fit=crop&w=900&q=85" alt="CONCRETE 480GSM BOXY HOODIE — Alternate Angle" class="product-img product-img-secondary" loading="lazy">
+                                </a>
+                                <div class="product-quick-actions">
+                                    <button type="button" class="action-chip action-quickview js-quick-view" data-product-id="2">QUICK VIEW</button>
+                                    <button type="button" class="action-chip action-addcart js-add-to-cart" data-product-id="2">ADD TO CART</button>
+                                </div>
+                            </div>
+                            <div class="product-card-info">
+                                <div class="product-meta-top">
+                                    <span class="product-cat">HOODIES</span>
+                                    <div class="product-swatches">
+                                        <span class="swatch-dot" style="background-color: #111111;" title="Jet Black"></span>
+                                        <span class="swatch-dot" style="background-color: #D8CBB8;" title="Stone Beige"></span>
+                                    </div>
+                                </div>
+                                <h3 class="product-title"><a href="product-detail.html?id=2">CONCRETE 480GSM BOXY HOODIE</a></h3>
+                                <div class="product-price-row">
+                                    <span class="price-current">990.000 VNĐ</span>
+                                    <span class="price-old">1.190.000 VNĐ</span>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <!-- Product 3 -->
+                    <div class="col-6 col-lg-3">
+                        <article class="product-card h-100 reveal">
+                            <div class="product-card-media">
+                                <div class="product-badges">
+                                    <span class="badge badge-new">NEW</span>
+                                </div>
+                                <a href="product-detail.html?id=3" class="product-thumb-link" aria-label="UTILITY WIDE-LEG CARGO TROUSERS">
+                                    <img src="https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=900&q=85" alt="UTILITY WIDE-LEG CARGO TROUSERS" class="product-img product-img-primary" loading="lazy">
+                                    <img src="https://images.unsplash.com/photo-1604176354204-9268737828e4?auto=format&fit=crop&w=900&q=85" alt="UTILITY WIDE-LEG CARGO TROUSERS — Alternate Angle" class="product-img product-img-secondary" loading="lazy">
+                                </a>
+                                <div class="product-quick-actions">
+                                    <button type="button" class="action-chip action-quickview js-quick-view" data-product-id="3">QUICK VIEW</button>
+                                    <button type="button" class="action-chip action-addcart js-add-to-cart" data-product-id="3">ADD TO CART</button>
+                                </div>
+                            </div>
+                            <div class="product-card-info">
+                                <div class="product-meta-top">
+                                    <span class="product-cat">PANTS</span>
+                                    <div class="product-swatches">
+                                        <span class="swatch-dot" style="background-color: #222222;" title="Charcoal"></span>
+                                        <span class="swatch-dot" style="background-color: #D8CBB8;" title="Sand Khaki"></span>
+                                    </div>
+                                </div>
+                                <h3 class="product-title"><a href="product-detail.html?id=3">UTILITY WIDE-LEG CARGO TROUSERS</a></h3>
+                                <div class="product-price-row">
+                                    <span class="price-current">1.080.000 VNĐ</span>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <!-- Product 4 -->
+                    <div class="col-6 col-lg-3">
+                        <article class="product-card h-100 reveal">
+                            <div class="product-card-media">
+                                <div class="product-badges">
+                                    <span class="badge badge-new">NEW</span>
+                                    <span class="badge badge-sale">-16%</span>
+                                </div>
+                                <a href="product-detail.html?id=4" class="product-thumb-link" aria-label="NOCTURNAL LEATHER VARSITY JACKET">
+                                    <img src="https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=900&q=85" alt="NOCTURNAL LEATHER VARSITY JACKET" class="product-img product-img-primary" loading="lazy">
+                                    <img src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=900&q=85" alt="NOCTURNAL LEATHER VARSITY JACKET — Alternate Angle" class="product-img product-img-secondary" loading="lazy">
+                                </a>
+                                <div class="product-quick-actions">
+                                    <button type="button" class="action-chip action-quickview js-quick-view" data-product-id="4">QUICK VIEW</button>
+                                    <button type="button" class="action-chip action-addcart js-add-to-cart" data-product-id="4">ADD TO CART</button>
+                                </div>
+                            </div>
+                            <div class="product-card-info">
+                                <div class="product-meta-top">
+                                    <span class="product-cat">JACKETS</span>
+                                    <div class="product-swatches">
+                                        <span class="swatch-dot" style="background-color: #111111;" title="Obsidian / Bone"></span>
+                                        <span class="swatch-dot" style="background-color: #D8CBB8;" title="Sand / Black"></span>
+                                    </div>
+                                </div>
+                                <h3 class="product-title"><a href="product-detail.html?id=4">NOCTURNAL LEATHER VARSITY JACKET</a></h3>
+                                <div class="product-price-row">
+                                    <span class="price-current">1.890.000 VNĐ</span>
+                                    <span class="price-old">2.250.000 VNĐ</span>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. COLLECTION BANNER — THE NEW STREET CULTURE (Bootstrap 2-Column Split row g-0) -->
+        <section class="collection-banner" id="collection-banner">
+            <div class="row g-0 collection-row">
+                <div class="col-lg-6 collection-visual reveal">
+                    <img
+                        src="https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?auto=format&fit=crop&w=1400&q=85"
+                        alt="THE NEW STREET CULTURE Editorial Campaign"
+                        loading="lazy"
+                    >
+                </div>
+
+                <div class="col-lg-6 collection-copy-pane d-flex align-items-center reveal">
+                    <div class="collection-copy-inner">
+                        <span class="section-kicker kicker-beige">CAPSULE COLLECTION 2026</span>
+                        <h2 class="collection-title">THE NEW STREET CULTURE</h2>
+                        <p class="collection-quote">&ldquo;Made for those who refuse to blend in.&rdquo;</p>
+                        <p class="collection-desc">
+                            Constructed from heavyweight 480GSM French terry, custom mineral-washed jersey, and structured technical outerwear. Every silhouette balances raw street energy with contemporary minimalist tailoring.
+                        </p>
+                        <a href="shop.html?collection=street-culture" class="btn btn-light">DISCOVER NOW</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. BEST SELLERS — MOST WANTED (Bootstrap Grid 4 cột Desktop) -->
+        <section class="section" id="most-wanted">
+            <div class="container">
+                <div class="section-header reveal">
+                    <div>
+                        <span class="section-kicker">ESSENTIAL ICONS</span>
+                        <h2 class="section-title">MOST WANTED</h2>
+                        <p class="section-subtitle">Signature silhouettes defined and worn by our street community.</p>
+                    </div>
+                </div>
+
+                <div class="row g-3 g-md-4" id="homeBestSellersGrid">
+                    <!-- Best Seller 1 -->
+                    <div class="col-6 col-lg-3">
+                        <article class="product-card h-100 reveal">
+                            <div class="product-card-media">
+                                <div class="product-badges">
+                                    <span class="badge badge-bestseller">BEST SELLER</span>
+                                    <span class="badge badge-sale">-15%</span>
+                                </div>
+                                <a href="product-detail.html?id=5" class="product-thumb-link" aria-label="STUDIO ESSENTIAL HEAVY TEE — WHITE">
+                                    <img src="https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=900&q=85" alt="STUDIO ESSENTIAL HEAVY TEE — WHITE" class="product-img product-img-primary" loading="lazy">
+                                    <img src="https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=900&q=85" alt="STUDIO ESSENTIAL HEAVY TEE — WHITE — Alternate Angle" class="product-img product-img-secondary" loading="lazy">
+                                </a>
+                                <div class="product-quick-actions">
+                                    <button type="button" class="action-chip action-quickview js-quick-view" data-product-id="5">QUICK VIEW</button>
+                                    <button type="button" class="action-chip action-addcart js-add-to-cart" data-product-id="5">ADD TO CART</button>
+                                </div>
+                            </div>
+                            <div class="product-card-info">
+                                <div class="product-meta-top">
+                                    <span class="product-cat">T-SHIRTS</span>
+                                    <div class="product-swatches">
+                                        <span class="swatch-dot" style="background-color: #FFFFFF;" title="Optic White"></span>
+                                        <span class="swatch-dot" style="background-color: #111111;" title="Jet Black"></span>
+                                        <span class="swatch-dot" style="background-color: #D8CBB8;" title="Warm Beige"></span>
+                                    </div>
+                                </div>
+                                <h3 class="product-title"><a href="product-detail.html?id=5">STUDIO ESSENTIAL HEAVY TEE — WHITE</a></h3>
+                                <div class="product-price-row">
+                                    <span class="price-current">460.000 VNĐ</span>
+                                    <span class="price-old">540.000 VNĐ</span>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <!-- Best Seller 2 -->
+                    <div class="col-6 col-lg-3">
+                        <article class="product-card h-100 reveal">
+                            <div class="product-card-media">
+                                <div class="product-badges">
+                                    <span class="badge badge-bestseller">BEST SELLER</span>
+                                </div>
+                                <a href="product-detail.html?id=6" class="product-thumb-link" aria-label="VOID TWO-WAY METAL ZIP HOODIE">
+                                    <img src="https://images.unsplash.com/photo-1578681994506-b8f463449011?auto=format&fit=crop&w=900&q=85" alt="VOID TWO-WAY METAL ZIP HOODIE" class="product-img product-img-primary" loading="lazy">
+                                    <img src="https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&w=900&q=85" alt="VOID TWO-WAY METAL ZIP HOODIE — Alternate Angle" class="product-img product-img-secondary" loading="lazy">
+                                </a>
+                                <div class="product-quick-actions">
+                                    <button type="button" class="action-chip action-quickview js-quick-view" data-product-id="6">QUICK VIEW</button>
+                                    <button type="button" class="action-chip action-addcart js-add-to-cart" data-product-id="6">ADD TO CART</button>
+                                </div>
+                            </div>
+                            <div class="product-card-info">
+                                <div class="product-meta-top">
+                                    <span class="product-cat">HOODIES</span>
+                                    <div class="product-swatches">
+                                        <span class="swatch-dot" style="background-color: #222222;" title="Charcoal Black"></span>
+                                        <span class="swatch-dot" style="background-color: #777777;" title="Ash Grey"></span>
+                                    </div>
+                                </div>
+                                <h3 class="product-title"><a href="product-detail.html?id=6">VOID TWO-WAY METAL ZIP HOODIE</a></h3>
+                                <div class="product-price-row">
+                                    <span class="price-current">1.250.000 VNĐ</span>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <!-- Best Seller 3 -->
+                    <div class="col-6 col-lg-3">
+                        <article class="product-card h-100 reveal">
+                            <div class="product-card-media">
+                                <div class="product-badges">
+                                    <span class="badge badge-bestseller">BEST SELLER</span>
+                                    <span class="badge badge-sale">-15%</span>
+                                </div>
+                                <a href="product-detail.html?id=7" class="product-thumb-link" aria-label="ARCHITECTURAL PLEATED WIDE DENIM">
+                                    <img src="https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=900&q=85" alt="ARCHITECTURAL PLEATED WIDE DENIM" class="product-img product-img-primary" loading="lazy">
+                                    <img src="https://images.unsplash.com/photo-1604176354204-9268737828e4?auto=format&fit=crop&w=900&q=85" alt="ARCHITECTURAL PLEATED WIDE DENIM — Alternate Angle" class="product-img product-img-secondary" loading="lazy">
+                                </a>
+                                <div class="product-quick-actions">
+                                    <button type="button" class="action-chip action-quickview js-quick-view" data-product-id="7">QUICK VIEW</button>
+                                    <button type="button" class="action-chip action-addcart js-add-to-cart" data-product-id="7">ADD TO CART</button>
+                                </div>
+                            </div>
+                            <div class="product-card-info">
+                                <div class="product-meta-top">
+                                    <span class="product-cat">PANTS</span>
+                                    <div class="product-swatches">
+                                        <span class="swatch-dot" style="background-color: #222222;" title="Washed Slate"></span>
+                                        <span class="swatch-dot" style="background-color: #111111;" title="Jet Black"></span>
+                                    </div>
+                                </div>
+                                <h3 class="product-title"><a href="product-detail.html?id=7">ARCHITECTURAL PLEATED WIDE DENIM</a></h3>
+                                <div class="product-price-row">
+                                    <span class="price-current">890.000 VNĐ</span>
+                                    <span class="price-old">1.050.000 VNĐ</span>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <!-- Best Seller 4 -->
+                    <div class="col-6 col-lg-3">
+                        <article class="product-card h-100 reveal">
+                            <div class="product-card-media">
+                                <div class="product-badges">
+                                    <span class="badge badge-bestseller">BEST SELLER</span>
+                                    <span class="badge badge-sale">-13%</span>
+                                </div>
+                                <a href="product-detail.html?id=8" class="product-thumb-link" aria-label="DISTRESSED EMBLEM 6-PANEL CAP">
+                                    <img src="https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=900&q=85" alt="DISTRESSED EMBLEM 6-PANEL CAP" class="product-img product-img-primary" loading="lazy">
+                                    <img src="https://images.unsplash.com/photo-1534215754734-18e55d13e346?auto=format&fit=crop&w=900&q=85" alt="DISTRESSED EMBLEM 6-PANEL CAP — Alternate Angle" class="product-img product-img-secondary" loading="lazy">
+                                </a>
+                                <div class="product-quick-actions">
+                                    <button type="button" class="action-chip action-quickview js-quick-view" data-product-id="8">QUICK VIEW</button>
+                                    <button type="button" class="action-chip action-addcart js-add-to-cart" data-product-id="8">ADD TO CART</button>
+                                </div>
+                            </div>
+                            <div class="product-card-info">
+                                <div class="product-meta-top">
+                                    <span class="product-cat">ACCESSORIES</span>
+                                    <div class="product-swatches">
+                                        <span class="swatch-dot" style="background-color: #111111;" title="Obsidian Black"></span>
+                                        <span class="swatch-dot" style="background-color: #D8CBB8;" title="Sand Beige"></span>
+                                    </div>
+                                </div>
+                                <h3 class="product-title"><a href="product-detail.html?id=8">DISTRESSED EMBLEM 6-PANEL CAP</a></h3>
+                                <div class="product-price-row">
+                                    <span class="price-current">390.000 VNĐ</span>
+                                    <span class="price-old">450.000 VNĐ</span>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+
+                <div class="section-footer-cta reveal">
+                    <a href="shop.html" class="btn btn-outline-dark">VIEW ALL PRODUCTS</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. BRAND STORY — MORE THAN JUST FASHION. (Bootstrap Row & Cols) -->
+        <section class="section brand-story-section" id="brand-story">
+            <div class="container">
+                <div class="row align-items-center g-5">
+                    <div class="col-lg-6 reveal">
+                        <span class="section-kicker">BRAND MANIFESTO</span>
+                        <h2 class="story-title">MORE THAN JUST FASHION.</h2>
+                        <blockquote class="story-manifesto">
+                            &ldquo;URBAN WEAR represents a generation that creates its own identity. We believe fashion is not about fitting in. It is about standing out.&rdquo;
+                        </blockquote>
+                        <p class="story-body">
+                            Rooted in urban architecture, underground soundscapes, and elevated minimalism, our studio crafts enduring garments stripped of unnecessary noise—focusing relentlessly on proportion, fabric weight, and authentic self-expression.
+                        </p>
+
+                        <div class="row g-3 story-metrics">
+                            <div class="col-4 story-metric">
+                                <strong>480 GSM</strong>
+                                <span>SIGNATURE FLEECE</span>
+                            </div>
+                            <div class="col-4 story-metric">
+                                <strong>100%</strong>
+                                <span>COMBED COTTON</span>
+                            </div>
+                            <div class="col-4 story-metric">
+                                <strong>LIMITED</strong>
+                                <span>SMALL-BATCH DROPS</span>
+                            </div>
+                        </div>
+
+                        <a href="#lookbook" class="btn btn-dark">OUR STORY</a>
+                    </div>
+
+                    <div class="col-lg-6 reveal">
+                        <div class="story-media-composition">
+                            <div class="story-main-frame">
+                                <img
+                                    src="https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=1200&q=85"
+                                    alt="URBAN WEAR Lifestyle Streetwear Portrait"
+                                    loading="lazy"
+                                >
+                            </div>
+                            <div class="story-badge-plate">
+                                <span>DESIGNED FOR INDIVIDUALS</span>
+                                <strong>URBAN WEAR ATELIER // EST. 2026</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 9. LOOKBOOK SECTION — THE URBAN LOOKBOOK. -->
+        <section class="section" id="lookbook">
+            <div class="container">
+                <div class="section-header reveal">
+                    <div>
+                        <span class="section-kicker">EDITORIAL ARCHIVE // ISSUE 01</span>
+                        <h2 class="section-title">THE URBAN LOOKBOOK.</h2>
+                        <p class="section-subtitle">Visual narratives captured across concrete streets and minimalist studios.</p>
+                    </div>
+                    <a href="shop.html" class="editorial-link">SHOP ALL OUTFITS <span>→</span></a>
+                </div>
+
+                <div class="lookbook-grid">
+                    <figure class="lookbook-card reveal">
+                        <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1200&q=85" alt="MONOCHROME CONCRETE LAYERING" loading="lazy">
+                        <figcaption class="lookbook-overlay">
+                            <span class="lookbook-top-tag">LOOK 01</span>
+                            <div class="lookbook-bottom">
+                                <div>
+                                    <span class="lookbook-cat">EDITORIAL // MODEL</span>
+                                    <h3 class="lookbook-title">MONOCHROME CONCRETE LAYERING</h3>
+                                </div>
+                                <button type="button" class="lookbook-shop-btn js-quick-view" data-product-id="4">SHOP LOOK</button>
+                            </div>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="lookbook-card reveal">
+                        <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1000&q=85" alt="OVERSIZED FLEECE & WIDE DENIM" loading="lazy">
+                        <figcaption class="lookbook-overlay">
+                            <span class="lookbook-top-tag">LOOK 02</span>
+                            <div class="lookbook-bottom">
+                                <div>
+                                    <span class="lookbook-cat">OUTFIT // SILHOUETTE</span>
+                                    <h3 class="lookbook-title">OVERSIZED FLEECE &amp; WIDE DENIM</h3>
+                                </div>
+                                <button type="button" class="lookbook-shop-btn js-quick-view" data-product-id="2">SHOP LOOK</button>
+                            </div>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="lookbook-card reveal">
+                        <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1000&q=85" alt="AFTER-HOURS TRANSIT UNIFORM" loading="lazy">
+                        <figcaption class="lookbook-overlay">
+                            <span class="lookbook-top-tag">LOOK 03</span>
+                            <div class="lookbook-bottom">
+                                <div>
+                                    <span class="lookbook-cat">STREET PHOTOGRAPHY</span>
+                                    <h3 class="lookbook-title">AFTER-HOURS TRANSIT UNIFORM</h3>
+                                </div>
+                                <button type="button" class="lookbook-shop-btn js-quick-view" data-product-id="1">SHOP LOOK</button>
+                            </div>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="lookbook-card reveal">
+                        <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=85" alt="MINIMALIST EARTH & OBSIDIAN" loading="lazy">
+                        <figcaption class="lookbook-overlay">
+                            <span class="lookbook-top-tag">LOOK 04</span>
+                            <div class="lookbook-bottom">
+                                <div>
+                                    <span class="lookbook-cat">LIFESTYLE // STUDIO</span>
+                                    <h3 class="lookbook-title">MINIMALIST EARTH &amp; OBSIDIAN</h3>
+                                </div>
+                                <button type="button" class="lookbook-shop-btn js-quick-view" data-product-id="7">SHOP LOOK</button>
+                            </div>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="lookbook-card reveal">
+                        <img src="https://images.unsplash.com/photo-1507680434567-5739c80be1ac?auto=format&fit=crop&w=1000&q=85" alt="STRUCTURAL STREET TAILORING" loading="lazy">
+                        <figcaption class="lookbook-overlay">
+                            <span class="lookbook-top-tag">LOOK 05</span>
+                            <div class="lookbook-bottom">
+                                <div>
+                                    <span class="lookbook-cat">OUTERWEAR ARCHIVE</span>
+                                    <h3 class="lookbook-title">STRUCTURAL STREET TAILORING</h3>
+                                </div>
+                                <button type="button" class="lookbook-shop-btn js-quick-view" data-product-id="9">SHOP LOOK</button>
+                            </div>
+                        </figcaption>
+                    </figure>
+                </div>
+            </div>
+        </section>
+
+        <!-- 10. CUSTOMER BENEFITS (Bootstrap Grid + Bootstrap Icons) -->
+        <section class="benefits-section" aria-label="Đặc quyền khách hàng">
+            <div class="container">
+                <div class="row g-4">
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <div class="benefit-item reveal">
+                            <div class="benefit-icon" aria-hidden="true">
+                                <i class="bi bi-truck"></i>
+                            </div>
+                            <div>
+                                <h3 class="benefit-title">FREE SHIPPING</h3>
+                                <p class="benefit-desc">Complimentary express nationwide shipping on orders over 999.000 VND.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <div class="benefit-item reveal">
+                            <div class="benefit-icon" aria-hidden="true">
+                                <i class="bi bi-arrow-repeat"></i>
+                            </div>
+                            <div>
+                                <h3 class="benefit-title">EASY RETURNS</h3>
+                                <p class="benefit-desc">14-day effortless size exchange and return policy on all unworn pieces.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <div class="benefit-item reveal">
+                            <div class="benefit-icon" aria-hidden="true">
+                                <i class="bi bi-shield-lock"></i>
+                            </div>
+                            <div>
+                                <h3 class="benefit-title">SECURE PAYMENT</h3>
+                                <p class="benefit-desc">256-bit SSL encrypted checkout via Visa, Mastercard, VNPAY, MoMo &amp; COD.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <div class="benefit-item reveal">
+                            <div class="benefit-icon" aria-hidden="true">
+                                <i class="bi bi-chat-square-text"></i>
+                            </div>
+                            <div>
+                                <h3 class="benefit-title">CUSTOMER SUPPORT</h3>
+                                <p class="benefit-desc">Dedicated sizing &amp; styling concierge ready to assist from 09:00 – 22:00.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 11. NEWSLETTER — JOIN THE URBAN COMMUNITY. -->
+        <section class="newsletter-section" id="newsletter">
+            <div class="container">
+                <div class="row align-items-center g-4 reveal">
+                    <div class="col-lg-6">
+                        <span class="section-kicker kicker-beige">PRIVATE DROP LIST</span>
+                        <h2 class="newsletter-title">JOIN THE URBAN COMMUNITY.</h2>
+                        <p class="newsletter-desc">
+                            Get exclusive access to new drops, special offers and more.
+                        </p>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <form class="newsletter-form-box" id="newsletterForm" novalidate>
+                            <div class="newsletter-input-group">
+                                <input
+                                    type="email"
+                                    id="newsletterEmail"
+                                    class="newsletter-input"
+                                    placeholder="Enter your email address"
+                                    aria-label="Email nhận bản tin"
+                                    required
+                                >
+                                <button type="submit" class="btn btn-beige">SUBSCRIBE</button>
+                            </div>
+                            <p class="newsletter-msg" id="newsletterMessage" role="status" aria-live="polite"></p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 12. INSTAGRAM SECTION — FOLLOW OUR JOURNEY. (Bootstrap 6-Column Grid) -->
+        <section class="section" id="instagram">
+            <div class="container">
+                <div class="section-header reveal">
+                    <div>
+                        <span class="section-kicker">@URBANWEAR.OFFICIAL</span>
+                        <h2 class="section-title">FOLLOW OUR JOURNEY.</h2>
+                    </div>
+                    <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="editorial-link">
+                        FOLLOW ON INSTAGRAM <span>↗</span>
+                    </a>
+                </div>
+
+                <div class="row g-2 g-md-3">
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="insta-item reveal" aria-label="FW26 Drop 01 — Concrete Identity">
+                            <img src="https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=800&q=85" alt="FW26 Drop 01 — Concrete Identity" loading="lazy">
+                            <div class="insta-overlay">
+                                <i class="bi bi-instagram fs-5"></i>
+                                <span>@urbanwear.official</span>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="insta-item reveal" aria-label="Downtown Editorial Campaign">
+                            <img src="https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?auto=format&fit=crop&w=800&q=85" alt="Downtown Editorial Campaign" loading="lazy">
+                            <div class="insta-overlay">
+                                <i class="bi bi-instagram fs-5"></i>
+                                <span>@urbanwear.official</span>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="insta-item reveal" aria-label="Minimalist Silhouettes in Motion">
+                            <img src="https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=800&q=85" alt="Minimalist Silhouettes in Motion" loading="lazy">
+                            <div class="insta-overlay">
+                                <i class="bi bi-instagram fs-5"></i>
+                                <span>@urbanwear.official</span>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="insta-item reveal" aria-label="Raw Denim & Heavyweight Cotton">
+                            <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=800&q=85" alt="Raw Denim & Heavyweight Cotton" loading="lazy">
+                            <div class="insta-overlay">
+                                <i class="bi bi-instagram fs-5"></i>
+                                <span>@urbanwear.official</span>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="insta-item reveal" aria-label="Nocturnal Streetwear Tailoring">
+                            <img src="https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=800&q=85" alt="Nocturnal Streetwear Tailoring" loading="lazy">
+                            <div class="insta-overlay">
+                                <i class="bi bi-instagram fs-5"></i>
+                                <span>@urbanwear.official</span>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="insta-item reveal" aria-label="Archive Accessories & Hardware">
+                            <img src="https://images.unsplash.com/photo-1485230895905-ec40ba36b9bc?auto=format&fit=crop&w=800&q=85" alt="Archive Accessories & Hardware" loading="lazy">
+                            <div class="insta-overlay">
+                                <i class="bi bi-instagram fs-5"></i>
+                                <span>@urbanwear.official</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =====================================================================
+         13. FOOTER (Nền #111111, chữ #FFFFFF, Bootstrap 4 cột + Bottom Bar)
+    ====================================================================== -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="row g-4 g-lg-5 footer-grid">
+                <!-- Cột 1 – BRAND -->
+                <div class="col-12 col-md-6 col-lg-4">
+                    <a href="index.html" class="footer-logo">URBAN WEAR<span class="logo-reg">®</span></a>
+                    <p class="footer-slogan">DEFINE YOUR OWN STYLE.</p>
+                    <p class="footer-desc">
+                        Contemporary streetwear house engineered for individuals who create their own identity. Heavyweight fabrics, minimalist editorial silhouettes, and uncompromising urban attitude.
+                    </p>
+                </div>
+
+                <!-- Cột 2 – SHOP -->
+                <div class="col-6 col-md-6 col-lg-2 offset-lg-1">
+                    <h4 class="footer-heading">SHOP</h4>
+                    <ul class="footer-links">
+                        <li><a href="#new-arrivals">New Arrivals</a></li>
+                        <li><a href="#most-wanted">Best Sellers</a></li>
+                        <li><a href="shop.html?gender=men">Men</a></li>
+                        <li><a href="shop.html?gender=women">Women</a></li>
+                        <li><a href="shop.html?category=accessories">Accessories</a></li>
+                    </ul>
+                </div>
+
+                <!-- Cột 3 – CUSTOMER SERVICE -->
+                <div class="col-6 col-md-6 col-lg-3">
+                    <h4 class="footer-heading">CUSTOMER SERVICE</h4>
+                    <ul class="footer-links">
+                        <li><a href="mailto:concierge@urbanwear.vn">Contact</a></li>
+                        <li><a href="#shipping-policy">Shipping Policy</a></li>
+                        <li><a href="#return-policy">Return Policy</a></li>
+                        <li><a href="#faq">FAQ</a></li>
+                        <li><a href="#size-guide">Size Guide</a></li>
+                    </ul>
+                </div>
+
+                <!-- Cột 4 – FOLLOW US -->
+                <div class="col-12 col-md-6 col-lg-2">
+                    <h4 class="footer-heading">FOLLOW US</h4>
+                    <ul class="footer-links footer-socials">
+                        <li>
+                            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer">
+                                <span>Instagram</span>
+                                <span aria-hidden="true">↗</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://facebook.com" target="_blank" rel="noopener noreferrer">
+                                <span>Facebook</span>
+                                <span aria-hidden="true">↗</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer">
+                                <span>TikTok</span>
+                                <span aria-hidden="true">↗</span>
+                            </a>
+                        </li>
+                    </ul>
+                    <div class="footer-flagship">
+                        <span>FLAGSHIP: D1, SAIGON</span>
+                        <span>HOTLINE: 1900 9988</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cuối Footer -->
+            <div class="footer-bottom d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <p class="footer-copyright">
+                    &copy; 2026 URBAN WEAR. ALL RIGHTS RESERVED.
+                </p>
+
+                <div class="footer-payments" aria-label="Phương thức thanh toán">
+                    <span class="pay-pill">VISA</span>
+                    <span class="pay-pill">MASTERCARD</span>
+                    <span class="pay-pill">VNPAY</span>
+                    <span class="pay-pill">MOMO</span>
+                    <span class="pay-pill">COD</span>
+                </div>
+
+                <div class="footer-legal">
+                    <a href="#privacy-policy">Privacy Policy</a>
+                    <a href="#terms-conditions">Terms &amp; Conditions</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         PRODUCT QUICK VIEW MODAL
+    ====================================================================== -->
+    <div class="quickview-modal" id="quickViewModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Xem nhanh sản phẩm">
+        <div class="quickview-backdrop" id="quickViewBackdrop"></div>
+        <div class="quickview-dialog">
+            <button type="button" class="quickview-close" id="quickViewCloseBtn" aria-label="Đóng cửa sổ xem nhanh">
+                <i class="bi bi-x-lg"></i>
+            </button>
+            <div class="quickview-content" id="quickViewContent"></div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         ADD TO CART NOTIFICATION TOAST & BACK TO TOP
+    ====================================================================== -->
+    <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+    <button type="button" class="back-to-top" id="backToTopBtn" aria-label="Cuộn lên đầu trang">
+        <i class="bi bi-chevron-up"></i>
+    </button>
+
+    <!-- Bootstrap 5.3.3 JS Bundle (Popper included) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+    <!-- File JavaScript riêng duy nhất của dự án URBAN WEAR -->
+    <script src="script.js"></script>
+</body>
+</html>

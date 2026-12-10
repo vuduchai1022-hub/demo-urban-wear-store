@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="URBAN WEAR Shop — Khám phá toàn bộ bộ sưu tập thời trang Streetwear: T-Shirts, Hoodies, Cargo Pants, Jackets & Accessories.">
+    <title>SHOP ARCHIVE — URBAN WEAR | Contemporary Streetwear</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="announcement-bar" id="announcementBar" role="region" aria-label="Promotional Announcement">
+        <div class="container announcement-inner">
+            <p class="announcement-copy">FREE SHIPPING FOR ORDERS OVER 999.000 VND</p>
+            <button type="button" class="announcement-close" id="announcementCloseBtn" aria-label="Close announcement"><i class="bi bi-x-lg"></i></button>
+        </div>
+    </div>
+
+    <header class="site-header" id="siteHeader">
+        <div class="container header-inner d-flex align-items-center justify-content-between">
+            <div class="header-left d-flex align-items-center">
+                <button type="button" class="hamburger-trigger" id="mobileMenuOpenBtn" aria-label="Open navigation menu" aria-expanded="false">
+                    <span></span><span></span><span></span>
+                </button>
+                <a href="index.html" class="brand-logo" aria-label="URBAN WEAR Home">URBAN WEAR<span class="logo-reg">®</span></a>
+            </div>
+
+            <nav class="main-nav d-none d-lg-flex align-items-center" aria-label="Primary Navigation">
+                <ul class="nav-list d-flex align-items-center">
+                    <li class="nav-item"><a href="index.html" class="nav-link">HOME</a></li>
+                    <li class="nav-item has-mega">
+                        <a href="shop.html" class="nav-link is-active" aria-haspopup="true">SHOP <i class="bi bi-chevron-down nav-caret"></i></a>
+                        <div class="mega-menu" role="region" aria-label="Shop Categories">
+                            <div class="container py-4 my-2">
+                                <div class="row g-4">
+                                    <div class="col-lg-3">
+                                        <span class="mega-eyebrow">BY CATEGORY</span>
+                                        <ul class="mega-list">
+                                            <li><a href="shop.html">All Streetwear Archive</a></li>
+                                            <li><a href="shop.html?category=t-shirts">T-Shirts — Heavyweight</a></li>
+                                            <li><a href="shop.html?category=hoodies">Hoodies &amp; Knitwear</a></li>
+                                            <li><a href="shop.html?category=pants">Cargo &amp; Wide Pants</a></li>
+                                            <li><a href="shop.html?category=jackets">Varsity &amp; Tech Jackets</a></li>
+                                            <li><a href="shop.html?category=accessories">Caps &amp; Utility Bags</a></li>
+                                        </ul>
+                                    </div>
+                                    <div class="col-lg-3">
+                                        <span class="mega-eyebrow">CURATED DROPS</span>
+                                        <ul class="mega-list">
+                                            <li><a href="shop.html?sort=newest">New Arrivals — FW26</a></li>
+                                            <li><a href="shop.html?sort=bestseller">Most Wanted / Best Sellers</a></li>
+                                            <li><a href="shop.html?collection=street-culture">The New Street Culture</a></li>
+                                            <li><a href="index.html#lookbook">The Urban Lookbook</a></li>
+                                            <li><a href="shop.html?sale=1">Seasonal Archive Offers</a></li>
+                                        </ul>
+                                    </div>
+                                    <div class="col-lg-3">
+                                        <a href="shop.html?category=hoodies" class="mega-feature-card">
+                                            <div class="mega-feature-media"><img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=700&q=85" alt="480GSM Heavyweight Hoodies" class="img-fluid" loading="lazy"></div>
+                                            <div class="mega-feature-meta"><span>DROP 01 // ESSENTIAL FLEECE</span><strong>SHOP HOODIES →</strong></div>
+                                        </a>
+                                    </div>
+                                    <div class="col-lg-3">
+                                        <a href="shop.html?category=jackets" class="mega-feature-card">
+                                            <div class="mega-feature-media"><img src="https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=700&q=85" alt="Nocturnal Outerwear Collection" class="img-fluid" loading="lazy"></div>
+                                            <div class="mega-feature-meta"><span>LIMITED EDITION</span><strong>STATEMENT JACKETS →</strong></div>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                    <li class="nav-item"><a href="shop.html?gender=men" class="nav-link">MEN</a></li>
+                    <li class="nav-item"><a href="shop.html?gender=women" class="nav-link">WOMEN</a></li>
+                    <li class="nav-item"><a href="shop.html?collection=street-culture" class="nav-link">COLLECTION</a></li>
+                    <li class="nav-item"><a href="index.html#brand-story" class="nav-link">ABOUT</a></li>
+                </ul>
+            </nav>
+
+            <div class="header-actions d-flex align-items-center">
+                <span class="db-status-pill d-none d-md-inline-flex me-2 js-db-status"></span>
+                <button type="button" class="header-icon-btn" id="searchOpenBtn" aria-label="Search products"><i class="bi bi-search"></i></button>
+                <a href="login.html" class="header-icon-btn" aria-label="Member Account"><i class="bi bi-person"></i></a>
+                <button type="button" class="header-icon-btn bag-trigger" id="cartOpenBtn" aria-label="Shopping bag">
+                    <i class="bi bi-bag"></i>
+                    <span class="bag-count" id="headerCartCount">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="overlay-backdrop" id="mobileNavBackdrop"></div>
+    <aside class="mobile-drawer" id="mobileNavDrawer" aria-hidden="true" aria-label="Mobile Navigation">
+        <div class="drawer-top d-flex align-items-center justify-content-between">
+            <span class="brand-logo">URBAN WEAR<span class="logo-reg">®</span></span>
+            <button type="button" class="drawer-close" id="mobileMenuCloseBtn" aria-label="Close menu"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div class="mobile-drawer-body">
+            <ul class="mobile-nav-list">
+                <li><a href="index.html" class="mobile-nav-link">HOME</a></li>
+                <li class="mobile-has-sub">
+                    <button type="button" class="mobile-sub-toggle" id="mobileShopAccordion" aria-expanded="false">
+                        <span>SHOP</span><span class="toggle-symbol" id="mobileShopSymbol">+</span>
+                    </button>
+                    <ul class="mobile-sub-menu" id="mobileShopList">
+                        <li><a href="shop.html">View All Products</a></li>
+                        <li><a href="shop.html?category=t-shirts">T-Shirts</a></li>
+                        <li><a href="shop.html?category=hoodies">Hoodies</a></li>
+                        <li><a href="shop.html?category=pants">Pants</a></li>
+                        <li><a href="shop.html?category=jackets">Jackets</a></li>
+                        <li><a href="shop.html?category=accessories">Accessories</a></li>
+                    </ul>
+                </li>
+                <li><a href="shop.html?gender=men" class="mobile-nav-link">MEN</a></li>
+                <li><a href="shop.html?gender=women" class="mobile-nav-link">WOMEN</a></li>
+                <li><a href="shop.html?collection=street-culture" class="mobile-nav-link">COLLECTION</a></li>
+                <li><a href="index.html#brand-story" class="mobile-nav-link">ABOUT</a></li>
+            </ul>
+            <div class="mobile-drawer-cta d-grid gap-2">
+                <a href="login.html" class="btn btn-dark w-100">SIGN IN / ACCOUNT</a>
+                <a href="register.html" class="btn btn-outline-dark w-100">REGISTER MEMBER</a>
+                <div class="mobile-drawer-meta">
+                    <p>FREE SHIPPING FOR ORDERS OVER 999.000 VND</p>
+                    <span>SUPPORT: 09:00 – 22:00 DAILY</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <div class="search-overlay" id="searchOverlay" aria-hidden="true">
+        <div class="search-backdrop" id="searchBackdrop"></div>
+        <div class="search-panel">
+            <div class="container">
+                <div class="search-panel-head d-flex align-items-center justify-content-between">
+                    <span class="section-kicker mb-0">INSTANT ARCHIVE SEARCH</span>
+                    <button type="button" class="search-close-btn" id="searchCloseBtn">ESC / CLOSE ✕</button>
+                </div>
+                <form action="shop.html" method="GET" class="search-form">
+                    <input type="search" name="q" id="searchInput" class="search-input" placeholder="Search streetwear..." autocomplete="off">
+                    <button type="submit" class="btn btn-dark">SEARCH</button>
+                </form>
+                <div class="search-trending">
+                    <span>TRENDING:</span>
+                    <button type="button" class="search-tag" data-query="Hoodie">480GSM HOODIE</button>
+                    <button type="button" class="search-tag" data-query="Oversized">OVERSIZED TEE</button>
+                    <button type="button" class="search-tag" data-query="Cargo">WIDE CARGO</button>
+                    <button type="button" class="search-tag" data-query="Varsity">VARSITY JACKET</button>
+                </div>
+                <div class="row g-3 mt-3" id="searchResultsGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="overlay-backdrop" id="cartBackdrop"></div>
+    <aside class="cart-drawer" id="cartDrawer" aria-hidden="true">
+        <div class="drawer-top d-flex align-items-center justify-content-between">
+            <h3 class="drawer-heading">SHOPPING BAG (<span id="cartDrawerCount">0</span>)</h3>
+            <button type="button" class="drawer-close" id="cartCloseBtn"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div class="shipping-meter">
+            <p class="shipping-meter-text" id="shippingMeterText"></p>
+            <div class="shipping-meter-bar"><span class="shipping-meter-fill" id="shippingMeterFill"></span></div>
+        </div>
+        <div class="cart-drawer-items" id="cartDrawerItems"></div>
+        <div class="cart-drawer-footer" id="cartDrawerFooter">
+            <div class="cart-subtotal-line d-flex align-items-baseline justify-content-between">
+                <span>SUBTOTAL</span>
+                <strong id="cartSubtotalAmount">0 VNĐ</strong>
+            </div>
+            <p class="cart-tax-hint">Taxes included. Shipping calculated at checkout.</p>
+            <div class="d-grid gap-2">
+                <a href="checkout.html" class="btn btn-dark w-100">PROCEED TO CHECKOUT</a>
+                <a href="cart.html" class="btn btn-outline-dark w-100">VIEW SHOPPING BAG</a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- SHOP PAGE HEADER -->
+    <section class="page-hero-bar page-hero-dark">
+        <div class="container">
+            <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+                <a href="index.html">HOME</a>
+                <span>/</span>
+                <strong>SHOP ARCHIVE</strong>
+            </nav>
+            <h1 class="section-title" id="shopHeroTitle">THE STREETWEAR ARCHIVE</h1>
+            <p class="section-subtitle" id="shopHeroSub" style="color: rgba(255,255,255,0.72);">Heavyweight essentials, boxy silhouettes, and technical outerwear powered live by MySQL.</p>
+        </div>
+    </section>
+
+    <!-- SHOP MAIN CONTENT -->
+    <main class="section">
+        <div class="container">
+            <div class="row g-5">
+                <div class="col-lg-3">
+                    <aside class="shop-sidebar">
+                        <div class="filter-block">
+                            <form id="shopKeywordForm" class="shop-search-box">
+                                <input type="search" id="shopKeywordInput" placeholder="Filter by keyword...">
+                                <button type="submit" aria-label="Search"><i class="bi bi-search"></i></button>
+                            </form>
+                        </div>
+
+                        <div class="filter-block">
+                            <h4 class="filter-heading">CATEGORY</h4>
+                            <ul class="filter-list" id="shopCategoryFilters"></ul>
+                        </div>
+
+                        <div class="filter-block">
+                            <h4 class="filter-heading">GENDER</h4>
+                            <ul class="filter-list">
+                                <li><button type="button" class="filter-btn" data-filter-gender="men"><span>MEN'S &amp; UNISEX</span></button></li>
+                                <li><button type="button" class="filter-btn" data-filter-gender="women"><span>WOMEN'S &amp; UNISEX</span></button></li>
+                                <li><button type="button" class="filter-btn" data-filter-gender="unisex"><span>PURE UNISEX</span></button></li>
+                            </ul>
+                        </div>
+
+                        <div class="filter-block">
+                            <h4 class="filter-heading">SIZE</h4>
+                            <div class="filter-size-grid">
+                                <button type="button" class="filter-size-chip" data-filter-size="S">S</button>
+                                <button type="button" class="filter-size-chip" data-filter-size="M">M</button>
+                                <button type="button" class="filter-size-chip" data-filter-size="L">L</button>
+                                <button type="button" class="filter-size-chip" data-filter-size="XL">XL</button>
+                                <button type="button" class="filter-size-chip" data-filter-size="ONE SIZE">ONE SIZE</button>
+                            </div>
+                        </div>
+
+                        <div class="filter-block">
+                            <h4 class="filter-heading">PRICE CEILING</h4>
+                            <ul class="filter-list">
+                                <li><button type="button" class="filter-btn" data-filter-price="600000"><span>Under 600.000 VNĐ</span></button></li>
+                                <li><button type="button" class="filter-btn" data-filter-price="1000000"><span>Under 1.000.000 VNĐ</span></button></li>
+                                <li><button type="button" class="filter-btn" data-filter-price="1500000"><span>Under 1.500.000 VNĐ</span></button></li>
+                            </ul>
+                        </div>
+
+                        <div class="filter-block">
+                            <label class="d-flex align-items-center gap-2" style="cursor: pointer; font-size: 0.88rem; font-weight: 600;">
+                                <input type="checkbox" id="shopSaleOnlyToggle" style="accent-color: #111; width: 16px; height: 16px;">
+                                <span>ON SALE / ARCHIVE OFFERS</span>
+                            </label>
+                        </div>
+
+                        <button type="button" class="btn btn-outline-dark w-100" id="shopClearFiltersBtn">
+                            RESET ALL FILTERS
+                        </button>
+                    </aside>
+                </div>
+
+                <div class="col-lg-9">
+                    <div class="shop-toolbar">
+                        <span class="shop-result-count" id="shopResultCount">LOADING ARCHIVE...</span>
+                        <div class="d-flex align-items-center gap-2">
+                            <label for="shopSortSelect" class="section-kicker mb-0">SORT:</label>
+                            <select id="shopSortSelect" class="shop-sort-select">
+                                <option value="default">FEATURED ARCHIVE</option>
+                                <option value="newest">NEWEST DROPS</option>
+                                <option value="bestseller">MOST WANTED</option>
+                                <option value="price_asc">PRICE: LOW TO HIGH</option>
+                                <option value="price_desc">PRICE: HIGH TO LOW</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 g-md-4" id="shopProductsGrid"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- UNIFIED 4-COLUMN FOOTER -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="row g-4 g-lg-5 footer-grid">
+                <div class="col-12 col-md-6 col-lg-4">
+                    <a href="index.html" class="footer-logo">URBAN WEAR<span class="logo-reg">®</span></a>
+                    <p class="footer-slogan">DEFINE YOUR OWN STYLE.</p>
+                    <p class="footer-desc">Contemporary streetwear house engineered for individuals who create their own identity. Heavyweight fabrics, minimalist editorial silhouettes, and uncompromising urban attitude.</p>
+                </div>
+                <div class="col-6 col-md-6 col-lg-2 offset-lg-1">
+                    <h4 class="footer-heading">SHOP</h4>
+                    <ul class="footer-links">
+                        <li><a href="shop.html?sort=newest">New Arrivals</a></li>
+                        <li><a href="shop.html?sort=bestseller">Best Sellers</a></li>
+                        <li><a href="shop.html?gender=men">Men</a></li>
+                        <li><a href="shop.html?gender=women">Women</a></li>
+                        <li><a href="shop.html?category=accessories">Accessories</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-md-6 col-lg-3">
+                    <h4 class="footer-heading">CUSTOMER SERVICE</h4>
+                    <ul class="footer-links">
+                        <li><a href="mailto:concierge@urbanwear.vn">Contact</a></li>
+                        <li><a href="#shipping-policy">Shipping Policy</a></li>
+                        <li><a href="#return-policy">Return Policy</a></li>
+                        <li><a href="#faq">FAQ</a></li>
+                        <li><a href="#size-guide">Size Guide</a></li>
+                    </ul>
+                </div>
+                <div class="col-12 col-md-6 col-lg-2">
+                    <h4 class="footer-heading">FOLLOW US</h4>
+                    <ul class="footer-links footer-socials">
+                        <li><a href="https://instagram.com" target="_blank" rel="noopener noreferrer"><span>Instagram</span><span>↗</span></a></li>
+                        <li><a href="https://facebook.com" target="_blank" rel="noopener noreferrer"><span>Facebook</span><span>↗</span></a></li>
+                        <li><a href="https://tiktok.com" target="_blank" rel="noopener noreferrer"><span>TikTok</span><span>↗</span></a></li>
+                    </ul>
+                    <div class="footer-flagship">
+                        <span>FLAGSHIP: D1, SAIGON</span>
+                        <span>HOTLINE: 1900 9988</span>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <p class="footer-copyright">&copy; 2026 URBAN WEAR. ALL RIGHTS RESERVED.</p>
+                <div class="footer-payments">
+                    <span class="pay-pill">VISA</span><span class="pay-pill">MASTERCARD</span><span class="pay-pill">VNPAY</span><span class="pay-pill">MOMO</span><span class="pay-pill">COD</span>
+                </div>
+                <div class="footer-legal">
+                    <a href="#privacy-policy">Privacy Policy</a>
+                    <a href="#terms-conditions">Terms &amp; Conditions</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <div class="quickview-modal" id="quickViewModal" aria-hidden="true">
+        <div class="quickview-backdrop" id="quickViewBackdrop"></div>
+        <div class="quickview-dialog">
+            <button type="button" class="quickview-close" id="quickViewCloseBtn"><i class="bi bi-x-lg"></i></button>
+            <div class="quickview-content" id="quickViewContent"></div>
+        </div>
+    </div>
+    <div class="toast-region" id="toastRegion"></div>
+    <button type="button" class="back-to-top" id="backToTopBtn" aria-label="Back to top"><i class="bi bi-chevron-up"></i></button>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
