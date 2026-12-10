@@ -932,6 +932,7 @@ window.URBAN_CATALOG = [
             setCartDrawerOpen(false);
             closeQuickView();
             closePolicyModal();
+            closeBillModal();
         }
     });
 
@@ -1175,6 +1176,8 @@ window.URBAN_CATALOG = [
                 const res = await apiGet('products', { ...state, limit: 24 });
                 if (res && res.success) {
                     items = res.items || [];
+                } else {
+                    throw new Error((res && res.message) || 'Backend unavailable');
                 }
             } catch (_) {
                 items = catalog.filter((p) => {
@@ -1691,12 +1694,478 @@ window.URBAN_CATALOG = [
         window.addEventListener('urban:cart-updated', renderFullCart);
     }
 
+    /* ======================================================================
+       E0. HỆ THỐNG MÃ QR THANH TOÁN & IN HÓA ĐƠN CHÍNH HÃNG (BILL RECEIPT)
+       ====================================================================== */
+    const PAYMENT_METHOD_LABELS = {
+        cod: 'CASH ON DELIVERY (COD)',
+        bank_transfer: 'VIETQR / BANK TRANSFER (MB BANK)',
+        vnpay: 'VNPAY / QR BANK TRANSFER',
+        momo: 'MOMO E-WALLET',
+        visa: 'VISA / MASTERCARD (INSTANT PAID)',
+        mastercard: 'MASTERCARD (INSTANT PAID)'
+    };
+
+    const STORE_BANK_INFO = {
+        bankCode: 'MB',
+        bankName: 'MB BANK (MILITARY BANK)',
+        accountNo: '0901998866',
+        accountDisplay: '0901 9988 66',
+        accountHolder: 'URBAN WEAR STUDIO',
+        momoPhone: '0901 9988 66'
+    };
+
+    function getPaymentMethodLabel(method) {
+        const key = String(method || 'cod').toLowerCase();
+        return PAYMENT_METHOD_LABELS[key] || key.toUpperCase();
+    }
+
+    function getOrderTrackUrl(orderCode) {
+        try {
+            return new URL(`login.html?track=${encodeURIComponent(orderCode)}`, window.location.href).href;
+        } catch (_) {
+            return `login.html?track=${encodeURIComponent(orderCode)}`;
+        }
+    }
+
+    function renderQRCodeInto(containerEl, text, size = 128) {
+        if (!containerEl) return;
+        containerEl.innerHTML = '';
+        if (typeof window.QRCode === 'function') {
+            try {
+                new window.QRCode(containerEl, {
+                    text: String(text || ''),
+                    width: size,
+                    height: size,
+                    colorDark: '#111111',
+                    colorLight: '#FFFFFF',
+                    correctLevel: window.QRCode.CorrectLevel ? window.QRCode.CorrectLevel.M : 0
+                });
+                return;
+            } catch (_) {
+                // Fallback bên dưới nếu trình duyệt bị chặn canvas
+            }
+        }
+        containerEl.innerHTML = `
+            <div style="width:${size}px;height:${size}px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px dashed #111;padding:8px;text-align:center;font-family:var(--font-heading);font-size:0.65rem;letter-spacing:0.1em;">
+                <strong>QR VERIFY</strong>
+                <span style="margin-top:4px;word-break:break-all;">${escapeHTML(String(text || '').slice(-18))}</span>
+            </div>
+        `;
+    }
+
+    function downloadQRFromContainer(containerEl, filename) {
+        if (!containerEl) return;
+        const canvas = containerEl.querySelector('canvas');
+        const img = containerEl.querySelector('img');
+        let dataUrl = '';
+
+        if (canvas && typeof canvas.toDataURL === 'function') {
+            try {
+                dataUrl = canvas.toDataURL('image/png');
+            } catch (_) {}
+        }
+        if (!dataUrl && img && img.src && img.src.startsWith('data:')) {
+            dataUrl = img.src;
+        }
+
+        if (!dataUrl) {
+            showToast('QR EXPORT', 'QR image is still loading. Please try again in a second.', null, false);
+            return;
+        }
+
+        const link = document.createElement('a');
+        link.href = dataUrl;
+        link.download = filename || 'URBAN-WEAR-BILL-QR.png';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        showToast('QR SAVED', `Downloaded ${filename || 'QR code'} for printing.`, null, false);
+    }
+
+    function parseOrderPromoFromNote(rawNote) {
+        const text = String(rawNote || '');
+        const match = text.match(/\[PROMO:\s*([A-Z0-9_-]+)\s*\|\s*([^\]]+)\]/i);
+        if (!match) {
+            return { promoCode: '', cleanNote: text.trim() };
+        }
+        return {
+            promoCode: match[1].toUpperCase(),
+            cleanNote: text.replace(match[0], '').trim()
+        };
+    }
+
+    function buildBillSheetHTML(order) {
+        const items = Array.isArray(order.items) ? order.items : [];
+        const subtotal = Number(order.subtotal || 0);
+        const shippingFee = Number(order.shipping_fee || 0);
+        const totalAmount = Number(order.total_amount || 0);
+        const computedDiscount = Math.max(0, (subtotal + shippingFee) - totalAmount);
+        const discountAmount = order.discount_amount != null ? Math.max(0, Number(order.discount_amount)) : computedDiscount;
+        const methodKey = String(order.payment_method || 'cod').toLowerCase();
+        const isPaid = String(order.payment_status || '').toLowerCase() === 'paid';
+        const stampText = isPaid
+            ? 'PAID // CONFIRMED'
+            : (methodKey === 'cod' ? 'COD // PAY ON DELIVERY' : 'UNPAID // PENDING');
+        const { promoCode: notePromo, cleanNote } = parseOrderPromoFromNote(order.note);
+        const promoCode = order.promo_code || notePromo;
+        const trackUrl = getOrderTrackUrl(order.order_code);
+        const issuedAt = order.created_at || new Date().toLocaleString('vi-VN');
+
+        return `
+            <article class="bill-sheet" id="printableBill" data-order-code="${escapeHTML(order.order_code)}">
+                <header class="bill-header">
+                    <div>
+                        <div class="bill-brand">URBAN WEAR<sup>&reg;</sup></div>
+                        <div class="bill-submeta">
+                            OFFICIAL STREETWEAR E-RECEIPT // DEFINE YOUR OWN STYLE.<br>
+                            42 Nguyen Hue, District 1, Ho Chi Minh City &bull; Hotline: 1900 9988 &bull; urbanwear.vn
+                        </div>
+                    </div>
+                    <div class="text-sm-end">
+                        <span class="bill-status-stamp ${isPaid ? 'is-paid' : 'is-unpaid'}">${stampText}</span>
+                        <div class="bill-submeta mt-2">
+                            STATUS: <strong style="color: var(--color-black); text-transform: uppercase;">${escapeHTML(order.order_status || 'pending')}</strong>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="bill-meta-grid">
+                    <div>
+                        <span>OFFICIAL ORDER CODE</span>
+                        <strong style="font-family: var(--font-display); font-size: 1.15rem; letter-spacing: 0.06em;">#${escapeHTML(order.order_code)}</strong>
+                    </div>
+                    <div>
+                        <span>DATE ISSUED</span>
+                        <strong>${escapeHTML(issuedAt)}</strong>
+                    </div>
+                    <div>
+                        <span>CUSTOMER &amp; PHONE</span>
+                        <strong>${escapeHTML(order.customer_name || '')}${order.customer_phone ? ' &bull; ' + escapeHTML(order.customer_phone) : ''}</strong>
+                    </div>
+                    <div>
+                        <span>PAYMENT METHOD</span>
+                        <strong>${escapeHTML(getPaymentMethodLabel(methodKey))}</strong>
+                    </div>
+                    <div>
+                        <span>SHIPPING ADDRESS</span>
+                        <strong>${escapeHTML(order.shipping_address || '')}</strong>
+                    </div>
+                    <div>
+                        <span>EMAIL / NOTE</span>
+                        <strong>${escapeHTML(order.customer_email || 'Guest Checkout')}</strong>
+                        ${cleanNote ? `<div class="text-muted" style="font-size: 0.78rem; margin-top: 2px;">Note: ${escapeHTML(cleanNote)}</div>` : ''}
+                    </div>
+                </div>
+
+                <table class="bill-items-table">
+                    <thead>
+                        <tr>
+                            <th>ITEM / SKU</th>
+                            <th>VARIANT</th>
+                            <th style="text-align: center;">QTY</th>
+                            <th style="text-align: right;">UNIT PRICE</th>
+                            <th style="text-align: right;">TOTAL</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${items.length > 0 ? items.map((it) => `
+                            <tr>
+                                <td>
+                                    <strong class="d-block" style="font-family: var(--font-heading); font-size: 0.74rem; text-transform: uppercase;">${escapeHTML(it.product_name || 'URBAN WEAR Piece')}</strong>
+                                    ${it.product_sku ? `<small class="text-muted">${escapeHTML(it.product_sku)}</small>` : ''}
+                                </td>
+                                <td>${escapeHTML(it.size || 'M')} / ${escapeHTML(it.color_name || 'Standard')}</td>
+                                <td style="text-align: center;">${Number(it.quantity || 1)}</td>
+                                <td style="text-align: right; white-space: nowrap;">${formatVND(it.unit_price || 0)}</td>
+                                <td style="text-align: right; white-space: nowrap;"><strong>${formatVND(it.line_total || 0)}</strong></td>
+                            </tr>
+                        `).join('') : `
+                            <tr>
+                                <td colspan="5" class="text-muted text-center py-3">Order items archived under #${escapeHTML(order.order_code)}</td>
+                            </tr>
+                        `}
+                    </tbody>
+                </table>
+
+                <div class="bill-totals-box">
+                    <div class="bill-total-line">
+                        <span>Subtotal</span>
+                        <strong>${formatVND(subtotal)}</strong>
+                    </div>
+                    ${discountAmount > 0 ? `
+                        <div class="bill-total-line" style="color: #1B5E20;">
+                            <span>Promo Discount${promoCode ? ` (${escapeHTML(promoCode)})` : ''}</span>
+                            <strong>&minus;${formatVND(discountAmount)}</strong>
+                        </div>
+                    ` : ''}
+                    <div class="bill-total-line">
+                        <span>Shipping Fee</span>
+                        <strong>${shippingFee === 0 ? 'FREE' : formatVND(shippingFee)}</strong>
+                    </div>
+                    <div class="bill-total-grand">
+                        <span>TOTAL AMOUNT</span>
+                        <span>${formatVND(totalAmount)}</span>
+                    </div>
+                </div>
+
+                <footer class="bill-qr-footer">
+                    <div>
+                        <span class="section-kicker" style="margin-bottom: 4px;">OFFICIAL BILL VERIFICATION QR</span>
+                        <strong class="d-block mb-1" style="font-family: var(--font-heading); font-size: 0.82rem; letter-spacing: 0.08em;">
+                            SCAN QR TO VERIFY &amp; TRACK ORDER #${escapeHTML(order.order_code)}
+                        </strong>
+                        <p class="mb-1 text-muted" style="font-size: 0.78rem; line-height: 1.55;">
+                            Present or scan this QR code for instant authenticity verification, live shipping status, and 14-day size exchange support at URBAN WEAR Flagship Studio.
+                        </p>
+                        <small class="text-muted" style="font-size: 0.7rem; word-break: break-all;">${escapeHTML(trackUrl)}</small>
+                    </div>
+                    <div class="bill-qr-box">
+                        <div class="js-bill-qr" aria-label="Official bill verification QR code"></div>
+                    </div>
+                </footer>
+            </article>
+        `;
+    }
+
+    function mountOrderReceiptView(targetEl, initialOrder, options = {}) {
+        if (!targetEl || !initialOrder) return;
+        const { isModal = false, onOrderUpdated = null } = options;
+        let order = { ...initialOrder };
+
+        function renderReceipt() {
+            const methodKey = String(order.payment_method || 'cod').toLowerCase();
+            const isPaid = String(order.payment_status || '').toLowerCase() === 'paid';
+            const isCancelled = String(order.order_status || '').toLowerCase() === 'cancelled';
+            const needsQrTransfer = !isPaid && !isCancelled && ['bank_transfer', 'vnpay', 'momo'].includes(methodKey);
+            const isMomo = methodKey === 'momo';
+            const amountInt = Math.max(0, Math.round(Number(order.total_amount || 0)));
+
+            const qrPayHtml = needsQrTransfer ? `
+                <section class="qr-pay-panel no-print">
+                    <div class="row g-4 align-items-center">
+                        <div class="col-md-auto text-center">
+                            <div class="qr-pay-frame js-pay-qr-frame"></div>
+                            <div style="font-family: var(--font-heading); font-size: 0.62rem; letter-spacing: 0.16em; color: var(--color-beige); margin-top: 10px;">
+                                ${isMomo ? 'SCAN WITH MOMO APP' : 'SCAN WITH ANY BANKING APP (VIETQR)'}
+                            </div>
+                        </div>
+                        <div class="col-md">
+                            <span class="section-kicker" style="color: var(--color-beige);">
+                                ${isMomo ? 'MOMO E-WALLET // INSTANT TRANSFER' : 'VIETQR 24/7 // INSTANT BANK TRANSFER'}
+                            </span>
+                            <h3 class="section-title mb-2" style="color: var(--color-white); font-size: 1.75rem;">
+                                SCAN QR TO COMPLETE PAYMENT
+                            </h3>
+                            <p style="font-size: 0.85rem; color: rgba(255,255,255,0.78); margin-bottom: 16px;">
+                                Scan the QR code with your banking or MoMo app. Transfer amount and order reference are pre-filled automatically.
+                            </p>
+                            <div class="row g-2 mb-3" style="font-size: 0.84rem;">
+                                <div class="col-sm-6">
+                                    <span class="d-block" style="font-size: 0.62rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.55); font-family: var(--font-heading);">${isMomo ? 'WALLET PROVIDER' : 'BANK'}</span>
+                                    <strong>${isMomo ? 'MOMO E-WALLET' : STORE_BANK_INFO.bankName}</strong>
+                                </div>
+                                <div class="col-sm-6">
+                                    <span class="d-block" style="font-size: 0.62rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.55); font-family: var(--font-heading);">${isMomo ? 'MOMO NUMBER' : 'ACCOUNT NUMBER'}</span>
+                                    <strong>${isMomo ? STORE_BANK_INFO.momoPhone : STORE_BANK_INFO.accountDisplay}</strong>
+                                </div>
+                                <div class="col-sm-6">
+                                    <span class="d-block" style="font-size: 0.62rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.55); font-family: var(--font-heading);">ACCOUNT HOLDER</span>
+                                    <strong>${STORE_BANK_INFO.accountHolder}</strong>
+                                </div>
+                                <div class="col-sm-6">
+                                    <span class="d-block" style="font-size: 0.62rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.55); font-family: var(--font-heading);">EXACT AMOUNT</span>
+                                    <strong style="color: var(--color-beige); font-size: 0.96rem;">${formatVND(amountInt)}</strong>
+                                </div>
+                                <div class="col-12 mt-2">
+                                    <span class="d-block" style="font-size: 0.62rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.55); font-family: var(--font-heading);">TRANSFER MEMO (REQUIRED)</span>
+                                    <strong>${escapeHTML(order.order_code)}</strong>
+                                    <button type="button" class="copy-memo-btn js-copy-memo">COPY CODE</button>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <button type="button" class="btn btn-light js-confirm-payment-btn">
+                                    <i class="bi bi-check2-circle me-2"></i>I HAVE PAID — CONFIRM PAYMENT
+                                </button>
+                            </div>
+                            <div class="js-confirm-payment-msg mt-2"></div>
+                        </div>
+                    </div>
+                </section>
+            ` : '';
+
+            const actionsHtml = `
+                <div class="bill-actions-bar no-print">
+                    <button type="button" class="btn btn-dark js-print-bill-btn">
+                        <i class="bi bi-printer me-2"></i>IN BILL / PRINT RECEIPT
+                    </button>
+                    <button type="button" class="btn btn-outline-dark js-download-qr-btn">
+                        <i class="bi bi-qr-code me-2"></i>DOWNLOAD BILL QR
+                    </button>
+                    ${isModal ? `
+                        <button type="button" class="btn btn-outline-dark ms-auto js-close-bill-btn">CLOSE</button>
+                    ` : `
+                        <a href="shop.html" class="btn btn-outline-dark">CONTINUE SHOPPING</a>
+                        <a href="login.html?track=${encodeURIComponent(order.order_code)}" class="btn btn-outline-dark">TRACK ORDER</a>
+                    `}
+                </div>
+            `;
+
+            targetEl.innerHTML = `${qrPayHtml}${buildBillSheetHTML(order)}${actionsHtml}`;
+
+            // 1. Tạo mã QR xác thực hóa đơn (luôn sinh local bằng QRCode.js để in sắc nét không phụ thuộc mạng)
+            const billQrEl = targetEl.querySelector('.js-bill-qr');
+            renderQRCodeInto(billQrEl, getOrderTrackUrl(order.order_code), 128);
+
+            // 2. Tạo mã QR chuyển khoản (VietQR hoặc MoMo) nếu đơn chưa thanh toán
+            if (needsQrTransfer) {
+                const payQrFrame = targetEl.querySelector('.js-pay-qr-frame');
+                const fallbackPayload = isMomo
+                    ? `2|99|${STORE_BANK_INFO.accountNo}|${STORE_BANK_INFO.accountHolder}||0|0|${amountInt}|${order.order_code}|transfer_myqr`
+                    : `VIETQR|${STORE_BANK_INFO.bankCode}|${STORE_BANK_INFO.accountNo}|${amountInt}|${order.order_code}`;
+
+                if (isMomo) {
+                    renderQRCodeInto(payQrFrame, fallbackPayload, 180);
+                } else {
+                    const vietQrUrl = `https://img.vietqr.io/image/${STORE_BANK_INFO.bankCode}-${STORE_BANK_INFO.accountNo}-compact2.png?amount=${amountInt}&addInfo=${encodeURIComponent(order.order_code)}&accountName=${encodeURIComponent(STORE_BANK_INFO.accountHolder)}`;
+                    const img = document.createElement('img');
+                    img.alt = `VietQR ${order.order_code}`;
+                    img.width = 180;
+                    img.height = 180;
+                    img.src = vietQrUrl;
+                    img.addEventListener('error', () => {
+                        renderQRCodeInto(payQrFrame, fallbackPayload, 180);
+                    });
+                    payQrFrame.innerHTML = '';
+                    payQrFrame.appendChild(img);
+                }
+
+                // Sao chép nội dung chuyển khoản
+                targetEl.querySelector('.js-copy-memo')?.addEventListener('click', async (ev) => {
+                    const btn = ev.currentTarget;
+                    try {
+                        if (navigator.clipboard && navigator.clipboard.writeText) {
+                            await navigator.clipboard.writeText(order.order_code);
+                        } else {
+                            const ta = document.createElement('textarea');
+                            ta.value = order.order_code;
+                            document.body.appendChild(ta);
+                            ta.select();
+                            document.execCommand('copy');
+                            ta.remove();
+                        }
+                        btn.textContent = 'COPIED ✓';
+                        setTimeout(() => { btn.textContent = 'COPY CODE'; }, 1800);
+                    } catch (_) {}
+                });
+
+                // Xác nhận thanh toán -> cập nhật payment_status = 'paid' trên MySQL
+                targetEl.querySelector('.js-confirm-payment-btn')?.addEventListener('click', async (ev) => {
+                    const btn = ev.currentTarget;
+                    const msgBox = targetEl.querySelector('.js-confirm-payment-msg');
+                    btn.disabled = true;
+                    btn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>VERIFYING PAYMENT...';
+
+                    try {
+                        const res = await apiPost('order_confirm_payment', { order_code: order.order_code });
+                        if (res && res.success && res.order) {
+                            order = res.order;
+                            showToast('PAYMENT CONFIRMED', `Order #${order.order_code} is now marked PAID.`, null, false);
+                            if (typeof onOrderUpdated === 'function') onOrderUpdated(order);
+                            renderReceipt();
+                        } else {
+                            if (msgBox) {
+                                msgBox.innerHTML = `<div class="form-alert is-error mt-2 mb-0">${escapeHTML(res?.message || 'Unable to confirm payment.')}</div>`;
+                            }
+                            btn.disabled = false;
+                            btn.innerHTML = '<i class="bi bi-check2-circle me-2"></i>I HAVE PAID — CONFIRM PAYMENT';
+                        }
+                    } catch (err) {
+                        if (msgBox) {
+                            msgBox.innerHTML = `<div class="form-alert is-error mt-2 mb-0">${escapeHTML(err.message)}</div>`;
+                        }
+                        btn.disabled = false;
+                        btn.innerHTML = '<i class="bi bi-check2-circle me-2"></i>I HAVE PAID — CONFIRM PAYMENT';
+                    }
+                });
+            }
+
+            // 3. Nút IN BILL / PRINT RECEIPT
+            targetEl.querySelector('.js-print-bill-btn')?.addEventListener('click', () => {
+                if (isModal) {
+                    document.body.classList.add('is-printing-modal');
+                    const cleanup = () => {
+                        document.body.classList.remove('is-printing-modal');
+                        window.removeEventListener('afterprint', cleanup);
+                    };
+                    window.addEventListener('afterprint', cleanup);
+                    window.print();
+                    setTimeout(cleanup, 1500);
+                } else {
+                    window.print();
+                }
+            });
+
+            // 4. Nút Tải mã QR PNG
+            targetEl.querySelector('.js-download-qr-btn')?.addEventListener('click', () => {
+                downloadQRFromContainer(targetEl.querySelector('.js-bill-qr'), `URBAN-WEAR-QR-${order.order_code}.png`);
+            });
+
+            // 5. Đóng modal (nếu đang mở trong modal)
+            targetEl.querySelector('.js-close-bill-btn')?.addEventListener('click', () => closeBillModal());
+        }
+
+        renderReceipt();
+    }
+
+    let billModalEl = null;
+    function ensureBillModal() {
+        if (billModalEl) return billModalEl;
+        billModalEl = document.createElement('div');
+        billModalEl.className = 'bill-modal';
+        billModalEl.id = 'orderBillModal';
+        billModalEl.setAttribute('aria-hidden', 'true');
+        billModalEl.setAttribute('role', 'dialog');
+        billModalEl.setAttribute('aria-modal', 'true');
+        billModalEl.innerHTML = `
+            <div class="quickview-backdrop" id="billModalBackdrop"></div>
+            <div class="bill-modal-dialog">
+                <button type="button" class="quickview-close" id="billModalCloseBtn" aria-label="Close bill receipt">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+                <div id="billModalBody"></div>
+            </div>
+        `;
+        document.body.appendChild(billModalEl);
+        billModalEl.querySelector('#billModalCloseBtn').addEventListener('click', closeBillModal);
+        billModalEl.querySelector('#billModalBackdrop').addEventListener('click', closeBillModal);
+        return billModalEl;
+    }
+
+    function openBillModal(order, options = {}) {
+        if (!order) return;
+        const modal = ensureBillModal();
+        const body = modal.querySelector('#billModalBody');
+        mountOrderReceiptView(body, order, { isModal: true, onOrderUpdated: options.onOrderUpdated || null });
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        lockBodyScroll(true);
+    }
+
+    function closeBillModal() {
+        if (!billModalEl) return;
+        billModalEl.classList.remove('is-open');
+        billModalEl.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('is-printing-modal');
+        lockBodyScroll(false);
+    }
+
     /* E. CONTROLLER TRANG THANH TOÁN & LƯU ĐƠN HÀNG MYSQL (`checkout.html`) */
     async function initCheckoutPage() {
         const container = document.getElementById('checkoutPageContainer');
         if (!container) return;
 
-        const { items, subtotal, shippingFee, totalAmount } = getCartTotals();
+        const { items, subtotal } = getCartTotals();
 
         if (items.length === 0) {
             container.innerHTML = `
@@ -1721,6 +2190,35 @@ window.URBAN_CATALOG = [
                 };
             }
         } catch (_) {}
+
+        let appliedPromo = null;
+
+        function computeSummaryNumbers() {
+            const discount = appliedPromo ? Number(appliedPromo.discount || 0) : 0;
+            const freeShip = subtotal >= FREE_SHIPPING_LIMIT || Boolean(appliedPromo && appliedPromo.free_ship);
+            const shippingFee = freeShip ? 0 : SHIPPING_FEE_DEFAULT;
+            const totalAmount = Math.max(0, subtotal - discount) + shippingFee;
+            return { subtotal, discount, shippingFee, totalAmount };
+        }
+
+        function evaluatePromoFallback(code) {
+            const c = String(code || '').trim().toUpperCase();
+            if (c === 'URBAN10') {
+                return { valid: true, code: 'URBAN10', discount: Math.round(subtotal * 0.1), free_ship: false, label: '10% OFF', message: 'Applied URBAN10 — 10% off your order.' };
+            }
+            if (c === 'STREET50') {
+                if (subtotal < 500000) {
+                    return { valid: false, code: 'STREET50', discount: 0, free_ship: false, message: 'STREET50 requires a minimum subtotal of 500.000 VNĐ.' };
+                }
+                return { valid: true, code: 'STREET50', discount: 50000, free_ship: false, label: '-50K VOUCHER', message: 'Applied STREET50 — 50.000 VNĐ discount.' };
+            }
+            if (c === 'FREESHIP') {
+                return { valid: true, code: 'FREESHIP', discount: 0, free_ship: true, label: 'FREE SHIPPING', message: 'Applied FREESHIP — Free shipping unlocked.' };
+            }
+            return { valid: false, code: c, discount: 0, free_ship: false, message: 'Invalid promo code. Try URBAN10, STREET50, or FREESHIP.' };
+        }
+
+        const initialTotals = computeSummaryNumbers();
 
         container.innerHTML = `
             <form id="checkoutOrderForm" novalidate>
@@ -1761,38 +2259,81 @@ window.URBAN_CATALOG = [
                             <input type="radio" name="payment_method" value="cod" checked>
                             <div>
                                 <strong class="d-block" style="font-family: var(--font-heading); font-size: 0.8rem;">CASH ON DELIVERY (COD)</strong>
-                                <span class="text-muted" style="font-size: 0.83rem;">Pay in cash upon inspecting your URBAN WEAR package.</span>
+                                <span class="text-muted" style="font-size: 0.83rem;">Pay in cash upon inspecting your URBAN WEAR package. Includes printable QR receipt.</span>
                             </div>
                         </label>
 
                         <label class="payment-option-card">
-                            <input type="radio" name="payment_method" value="vnpay">
+                            <input type="radio" name="payment_method" value="bank_transfer">
                             <div>
-                                <strong class="d-block" style="font-family: var(--font-heading); font-size: 0.8rem;">VNPAY / QR BANK TRANSFER</strong>
-                                <span class="text-muted" style="font-size: 0.83rem;">Instant domestic QR transfer across 40+ Vietnamese banks.</span>
+                                <strong class="d-block" style="font-family: var(--font-heading); font-size: 0.8rem;">VIETQR / 24/7 BANK TRANSFER</strong>
+                                <span class="text-muted" style="font-size: 0.83rem;">Generate an exact VietQR code immediately after checkout for 40+ Vietnamese banks.</span>
                             </div>
                         </label>
+                        <div class="payment-detail-panel d-none" data-payment-panel="bank_transfer">
+                            <div class="payment-bank-info">
+                                <div><span>BANK</span><strong>${STORE_BANK_INFO.bankName}</strong></div>
+                                <div><span>ACCOUNT NUMBER</span><strong>${STORE_BANK_INFO.accountDisplay}</strong></div>
+                                <div><span>ACCOUNT HOLDER</span><strong>${STORE_BANK_INFO.accountHolder}</strong></div>
+                                <div><span>QR CODE</span><strong>Auto-generated on next step</strong></div>
+                            </div>
+                        </div>
 
                         <label class="payment-option-card">
                             <input type="radio" name="payment_method" value="momo">
                             <div>
                                 <strong class="d-block" style="font-family: var(--font-heading); font-size: 0.8rem;">MOMO E-WALLET</strong>
-                                <span class="text-muted" style="font-size: 0.83rem;">Fast digital wallet settlement via MoMo app.</span>
+                                <span class="text-muted" style="font-size: 0.83rem;">Fast digital wallet settlement via scannable MoMo QR code.</span>
                             </div>
                         </label>
+                        <div class="payment-detail-panel d-none" data-payment-panel="momo">
+                            <div class="payment-bank-info">
+                                <div><span>MOMO WALLET</span><strong>${STORE_BANK_INFO.momoPhone}</strong></div>
+                                <div><span>RECIPIENT</span><strong>${STORE_BANK_INFO.accountHolder}</strong></div>
+                            </div>
+                            <p class="text-muted mb-0 mt-2" style="font-size: 0.8rem;">A dynamic MoMo QR code pre-filled with your exact total will appear right after placing the order.</p>
+                        </div>
+
+                        <label class="payment-option-card">
+                            <input type="radio" name="payment_method" value="visa">
+                            <div>
+                                <strong class="d-block" style="font-family: var(--font-heading); font-size: 0.8rem;">CREDIT / DEBIT CARD (VISA / MASTERCARD)</strong>
+                                <span class="text-muted" style="font-size: 0.83rem;">Instant settlement — marks your official printable bill PAID immediately.</span>
+                            </div>
+                        </label>
+                        <div class="payment-detail-panel d-none" data-payment-panel="visa">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="editorial-label" for="coCardHolder">CARDHOLDER NAME *</label>
+                                    <input type="text" id="coCardHolder" class="editorial-input" placeholder="NGUYEN VAN A" autocomplete="cc-name">
+                                </div>
+                                <div class="col-12">
+                                    <label class="editorial-label" for="coCardNumber">CARD NUMBER *</label>
+                                    <input type="text" id="coCardNumber" class="editorial-input" placeholder="4532 1100 8822 9900" maxlength="23" inputmode="numeric" autocomplete="cc-number">
+                                </div>
+                                <div class="col-6">
+                                    <label class="editorial-label" for="coCardExpiry">EXPIRY (MM/YY) *</label>
+                                    <input type="text" id="coCardExpiry" class="editorial-input" placeholder="12/28" maxlength="5" inputmode="numeric" autocomplete="cc-exp">
+                                </div>
+                                <div class="col-6">
+                                    <label class="editorial-label" for="coCardCvv">CVV / CVC *</label>
+                                    <input type="password" id="coCardCvv" class="editorial-input" placeholder="123" maxlength="4" inputmode="numeric" autocomplete="cc-csc">
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="col-lg-5">
                         <div class="summary-box">
                             <h3 class="summary-heading">YOUR ORDER (${items.length})</h3>
-                            <div class="mb-4" style="max-height: 320px; overflow-y: auto;">
+                            <div class="mb-3" style="max-height: 290px; overflow-y: auto;">
                                 ${items.map((item) => `
                                     <div class="d-flex align-items-center justify-content-between gap-3 mb-3 pb-3 border-bottom">
                                         <div class="d-flex align-items-center gap-3">
                                             <img src="${escapeHTML(item.image)}" alt="" style="width: 54px; height: 70px; object-fit: cover;">
                                             <div>
                                                 <strong class="d-block" style="font-family: var(--font-heading); font-size: 0.74rem;">${escapeHTML(item.name)}</strong>
-                                                <span class="text-muted" style="font-size: 0.75rem;">${escapeHTML(item.size)} • ${escapeHTML(item.color)} × ${Number(item.qty)}</span>
+                                                <span class="text-muted" style="font-size: 0.75rem;">${escapeHTML(item.size)} &bull; ${escapeHTML(item.color)} &times; ${Number(item.qty)}</span>
                                             </div>
                                         </div>
                                         <strong style="font-size: 0.86rem; white-space: nowrap;">${formatVND(item.price * item.qty)}</strong>
@@ -1800,23 +2341,41 @@ window.URBAN_CATALOG = [
                                 `).join('')}
                             </div>
 
+                            <div class="promo-box">
+                                <label class="editorial-label" for="coPromoInput">PROMO CODE / VOUCHER</label>
+                                <div class="promo-input-row">
+                                    <input type="text" id="coPromoInput" placeholder="URBAN10, STREET50, FREESHIP" autocomplete="off">
+                                    <button type="button" class="btn btn-dark" id="coApplyPromoBtn">APPLY</button>
+                                </div>
+                                <div class="promo-chips">
+                                    <button type="button" class="promo-chip" data-promo="URBAN10">URBAN10 (-10%)</button>
+                                    <button type="button" class="promo-chip" data-promo="STREET50">STREET50 (-50K)</button>
+                                    <button type="button" class="promo-chip" data-promo="FREESHIP">FREESHIP</button>
+                                </div>
+                                <div id="coPromoStatus" class="mt-2" style="font-size: 0.8rem;"></div>
+                            </div>
+
                             <div class="summary-row">
                                 <span>Subtotal</span>
-                                <strong>${formatVND(subtotal)}</strong>
+                                <strong id="coSubtotalVal">${formatVND(initialTotals.subtotal)}</strong>
+                            </div>
+                            <div class="summary-row d-none" id="coDiscountRow" style="color: #1B5E20;">
+                                <span id="coDiscountLabel">Promo Discount</span>
+                                <strong id="coDiscountVal">-0 VNĐ</strong>
                             </div>
                             <div class="summary-row">
                                 <span>Shipping Fee</span>
-                                <strong>${shippingFee === 0 ? 'FREE' : formatVND(shippingFee)}</strong>
+                                <strong id="coShippingVal">${initialTotals.shippingFee === 0 ? 'FREE' : formatVND(initialTotals.shippingFee)}</strong>
                             </div>
                             <div class="summary-total">
                                 <span>TOTAL TO PAY</span>
-                                <span>${formatVND(totalAmount)}</span>
+                                <span id="coTotalVal">${formatVND(initialTotals.totalAmount)}</span>
                             </div>
 
                             <button type="submit" class="btn btn-dark w-100 mt-4" id="coSubmitBtn">
                                 PLACE ORDER NOW
                             </button>
-                            <a href="cart.html" class="btn btn-outline-dark w-100 mt-2">← EDIT SHOPPING BAG</a>
+                            <a href="cart.html" class="btn btn-outline-dark w-100 mt-2">&larr; EDIT SHOPPING BAG</a>
                         </div>
                     </div>
                 </div>
@@ -1826,18 +2385,143 @@ window.URBAN_CATALOG = [
         const form = document.getElementById('checkoutOrderForm');
         const alertBox = document.getElementById('checkoutAlertBox');
         const submitBtn = document.getElementById('coSubmitBtn');
+        const promoInput = document.getElementById('coPromoInput');
+        const applyPromoBtn = document.getElementById('coApplyPromoBtn');
+        const promoStatus = document.getElementById('coPromoStatus');
+        const discountRow = document.getElementById('coDiscountRow');
+        const discountLabel = document.getElementById('coDiscountLabel');
+        const discountVal = document.getElementById('coDiscountVal');
+        const shippingVal = document.getElementById('coShippingVal');
+        const totalVal = document.getElementById('coTotalVal');
+        const cardNumberInput = document.getElementById('coCardNumber');
+        const cardExpiryInput = document.getElementById('coCardExpiry');
+
+        const SUBMIT_LABELS = {
+            cod: 'PLACE ORDER & GENERATE BILL',
+            bank_transfer: 'PLACE ORDER & GENERATE VIETQR',
+            momo: 'PLACE ORDER & GENERATE MOMO QR',
+            visa: 'PAY NOW & GENERATE PAID BILL'
+        };
+
+        function getSelectedPayment() {
+            return form.querySelector('input[name="payment_method"]:checked')?.value || 'cod';
+        }
+
+        function updateSubmitLabel() {
+            const method = getSelectedPayment();
+            submitBtn.textContent = SUBMIT_LABELS[method] || 'PLACE ORDER NOW';
+        }
+
+        function syncPaymentPanels() {
+            const method = getSelectedPayment();
+            form.querySelectorAll('[data-payment-panel]').forEach((panel) => {
+                panel.classList.toggle('d-none', panel.getAttribute('data-payment-panel') !== method);
+            });
+            updateSubmitLabel();
+        }
+
+        function refreshSummaryUI() {
+            const t = computeSummaryNumbers();
+            if (t.discount > 0 && appliedPromo) {
+                discountRow.classList.remove('d-none');
+                discountLabel.textContent = `Promo (${appliedPromo.code})`;
+                discountVal.textContent = `-${formatVND(t.discount)}`;
+            } else {
+                discountRow.classList.add('d-none');
+            }
+            shippingVal.textContent = t.shippingFee === 0 ? 'FREE' : formatVND(t.shippingFee);
+            totalVal.textContent = formatVND(t.totalAmount);
+        }
+
+        async function applyPromoCode(rawCode) {
+            const code = String(rawCode || '').trim().toUpperCase();
+            promoInput.value = code;
+            if (!code) {
+                appliedPromo = null;
+                promoStatus.innerHTML = `<span style="color: #B71C1C;">Please enter a promo code.</span>`;
+                refreshSummaryUI();
+                return;
+            }
+
+            applyPromoBtn.disabled = true;
+            applyPromoBtn.textContent = '...';
+            try {
+                let res;
+                try {
+                    res = await apiPost('promo_validate', { promo_code: code, subtotal });
+                } catch (_) {
+                    res = evaluatePromoFallback(code);
+                }
+
+                if (res && (res.valid || res.success)) {
+                    appliedPromo = {
+                        code: res.code || code,
+                        discount: Number(res.discount || 0),
+                        free_ship: Boolean(res.free_ship),
+                        label: res.label || '',
+                        message: res.message || `Applied ${code}.`
+                    };
+                    promoStatus.innerHTML = `
+                        <div class="d-flex align-items-center justify-content-between gap-2" style="color: #1B5E20;">
+                            <span><i class="bi bi-check-circle-fill me-1"></i>${escapeHTML(appliedPromo.message)}</span>
+                            <button type="button" class="btn-link text-decoration-underline fw-bold" id="coRemovePromoBtn" style="font-size: 0.72rem; color: #111;">REMOVE</button>
+                        </div>
+                    `;
+                    document.getElementById('coRemovePromoBtn')?.addEventListener('click', () => {
+                        appliedPromo = null;
+                        promoInput.value = '';
+                        promoStatus.innerHTML = '';
+                        refreshSummaryUI();
+                    });
+                } else {
+                    appliedPromo = null;
+                    promoStatus.innerHTML = `<span style="color: #B71C1C;">${escapeHTML(res?.message || 'Invalid promo code.')}</span>`;
+                }
+            } finally {
+                applyPromoBtn.disabled = false;
+                applyPromoBtn.textContent = 'APPLY';
+                refreshSummaryUI();
+            }
+        }
+
+        form.querySelectorAll('input[name="payment_method"]').forEach((radio) => {
+            radio.addEventListener('change', syncPaymentPanels);
+        });
+        syncPaymentPanels();
+
+        applyPromoBtn?.addEventListener('click', () => applyPromoCode(promoInput.value));
+        promoInput?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                applyPromoCode(promoInput.value);
+            }
+        });
+        form.querySelectorAll('.promo-chip').forEach((chip) => {
+            chip.addEventListener('click', () => applyPromoCode(chip.getAttribute('data-promo')));
+        });
+
+        cardNumberInput?.addEventListener('input', () => {
+            const digits = cardNumberInput.value.replace(/\D/g, '').slice(0, 16);
+            cardNumberInput.value = digits.replace(/(.{4})/g, '$1 ').trim();
+        });
+        cardExpiryInput?.addEventListener('input', () => {
+            const digits = cardExpiryInput.value.replace(/\D/g, '').slice(0, 4);
+            cardExpiryInput.value = digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+        });
 
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
             alertBox.innerHTML = '';
 
+            const selectedMethod = getSelectedPayment();
             const payload = {
                 customer_name: document.getElementById('coName').value.trim(),
                 customer_phone: document.getElementById('coPhone').value.trim(),
                 customer_email: document.getElementById('coEmail').value.trim(),
                 shipping_address: document.getElementById('coAddress').value.trim(),
                 note: document.getElementById('coNote').value.trim(),
-                payment_method: form.querySelector('input[name="payment_method"]:checked')?.value || 'cod',
+                payment_method: selectedMethod,
+                promo_code: appliedPromo ? appliedPromo.code : '',
                 items: items.map((i) => ({
                     product_id: i.id,
                     variant_id: i.variant_id || null,
@@ -1860,6 +2544,26 @@ window.URBAN_CATALOG = [
                 return;
             }
 
+            if (selectedMethod === 'visa') {
+                const holder = document.getElementById('coCardHolder')?.value.trim() || '';
+                const cardDigits = (cardNumberInput?.value || '').replace(/\D/g, '');
+                const expiry = cardExpiryInput?.value.trim() || '';
+                const cvv = (document.getElementById('coCardCvv')?.value || '').replace(/\D/g, '');
+
+                if (!holder || cardDigits.length < 13 || cardDigits.length > 19) {
+                    alertBox.innerHTML = `<div class="form-alert is-error">Please enter a valid cardholder name and 13–19 digit card number.</div>`;
+                    return;
+                }
+                if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(expiry)) {
+                    alertBox.innerHTML = `<div class="form-alert is-error">Please enter card expiry in MM/YY format (e.g. 12/28).</div>`;
+                    return;
+                }
+                if (cvv.length < 3 || cvv.length > 4) {
+                    alertBox.innerHTML = `<div class="form-alert is-error">Please enter a valid 3 or 4 digit CVV code.</div>`;
+                    return;
+                }
+            }
+
             submitBtn.disabled = true;
             submitBtn.textContent = 'PROCESSING ORDER...';
 
@@ -1868,48 +2572,17 @@ window.URBAN_CATALOG = [
                 if (!res.success) {
                     alertBox.innerHTML = `<div class="form-alert is-error">${escapeHTML(res.message || 'Unable to place order.')}</div>`;
                     submitBtn.disabled = false;
-                    submitBtn.textContent = 'PLACE ORDER NOW';
+                    updateSubmitLabel();
                     return;
                 }
 
                 clearAllCart();
-                const ord = res.order;
-                container.innerHTML = `
-                    <div class="auth-card" style="max-width: 680px;">
-                        <span class="section-kicker">ORDER CONFIRMED // SAVED TO MYSQL</span>
-                        <h2 class="section-title mb-2">THANK YOU FOR YOUR ORDER.</h2>
-                        <p class="text-muted mb-4">Your order has been recorded in the URBAN WEAR system and inventory has been reserved.</p>
-
-                        <div class="p-4 mb-4" style="background-color: var(--color-black); color: var(--color-white);">
-                            <span style="font-family: var(--font-heading); font-size: 0.68rem; letter-spacing: 0.2em; color: var(--color-beige);">OFFICIAL ORDER CODE</span>
-                            <h3 style="font-family: var(--font-display); font-size: 2rem; letter-spacing: 0.06em;">${escapeHTML(ord.order_code)}</h3>
-                            <p style="font-size: 0.85rem; color: rgba(255,255,255,0.75);">Recipient: ${escapeHTML(ord.customer_name)} &bull; ${escapeHTML(ord.customer_phone)}</p>
-                            <p style="font-size: 0.85rem; color: rgba(255,255,255,0.75);">Address: ${escapeHTML(ord.shipping_address)}</p>
-                        </div>
-
-                        <div class="mb-4">
-                            ${(ord.items || []).map((it) => `
-                                <div class="d-flex justify-content-between py-2 border-bottom" style="font-size: 0.88rem;">
-                                    <span>${escapeHTML(it.product_name)} (${escapeHTML(it.size)} / ${escapeHTML(it.color_name)}) × ${Number(it.quantity)}</span>
-                                    <strong>${formatVND(it.line_total)}</strong>
-                                </div>
-                            `).join('')}
-                            <div class="d-flex justify-content-between pt-3 fw-bold" style="font-size: 1.08rem;">
-                                <span>TOTAL AMOUNT (${escapeHTML(String(ord.payment_method).toUpperCase())})</span>
-                                <span>${formatVND(ord.total_amount)}</span>
-                            </div>
-                        </div>
-
-                        <div class="d-flex flex-wrap gap-2">
-                            <a href="shop.html" class="btn btn-dark flex-grow-1">CONTINUE SHOPPING</a>
-                            <a href="login.html" class="btn btn-outline-dark flex-grow-1">VIEW MY ORDERS</a>
-                        </div>
-                    </div>
-                `;
+                mountOrderReceiptView(container, res.order, { isModal: false });
+                window.scrollTo({ top: 0, behavior: 'smooth' });
             } catch (err) {
                 alertBox.innerHTML = `<div class="form-alert is-error">${escapeHTML(err.message)}</div>`;
                 submitBtn.disabled = false;
-                submitBtn.textContent = 'PLACE ORDER NOW';
+                updateSubmitLabel();
             }
         });
     }
@@ -1918,6 +2591,9 @@ window.URBAN_CATALOG = [
     async function initAuthPage() {
         const container = document.getElementById('authPageContainer');
         if (!container) return;
+
+        const initialTrackCode = new URLSearchParams(window.location.search).get('track') || '';
+        let autoTrackedOnce = false;
 
         async function renderView() {
             let me = { authenticated: false, user: null };
@@ -1933,6 +2609,8 @@ window.URBAN_CATALOG = [
                     const ordRes = await apiGet('orders');
                     if (ordRes.success) orders = ordRes.orders || [];
                 } catch (_) {}
+
+                const ordersByCode = new Map(orders.map((o) => [o.order_code, o]));
 
                 container.innerHTML = `
                     <div class="row g-5">
@@ -1952,28 +2630,62 @@ window.URBAN_CATALOG = [
                             <h3 class="section-title mb-4" style="font-size: 1.9rem;">MY ORDER HISTORY (${orders.length})</h3>
                             ${orders.length === 0
                                 ? `<div class="p-4 border bg-light"><p class="mb-3">You haven't placed any orders yet.</p><a href="shop.html" class="btn btn-dark">START SHOPPING</a></div>`
-                                : orders.map((o) => `
+                                : orders.map((o) => {
+                                    const isPaid = String(o.payment_status || '').toLowerCase() === 'paid';
+                                    return `
                                     <div class="order-history-card">
                                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                                             <strong style="font-family: var(--font-display); font-size: 1.25rem; letter-spacing: 0.05em;">#${escapeHTML(o.order_code)}</strong>
-                                            <span class="order-status-badge">${escapeHTML(o.order_status)}</span>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span class="order-status-badge" style="background-color: ${isPaid ? '#111111' : '#FFFFFF'}; color: ${isPaid ? '#FFFFFF' : '#111111'}; border: 1px solid #111111;">${isPaid ? 'PAID' : 'UNPAID'}</span>
+                                                <span class="order-status-badge">${escapeHTML(o.order_status)}</span>
+                                            </div>
                                         </div>
-                                        <p class="text-muted mb-2" style="font-size: 0.84rem;">Placed on ${escapeHTML(o.created_at)} &bull; Payment: ${escapeHTML(String(o.payment_method).toUpperCase())}</p>
-                                        <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                                        <p class="text-muted mb-2" style="font-size: 0.84rem;">Placed on ${escapeHTML(o.created_at)} &bull; Payment: ${escapeHTML(getPaymentMethodLabel(o.payment_method))}</p>
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
                                             <span style="font-size: 0.85rem;">Deliver to: ${escapeHTML(o.shipping_address)}</span>
-                                            <strong style="font-size: 1rem;">${formatVND(o.total_amount)}</strong>
+                                            <div class="d-flex align-items-center gap-3">
+                                                <strong style="font-size: 1rem;">${formatVND(o.total_amount)}</strong>
+                                                <button type="button" class="btn btn-outline-dark js-open-order-bill" data-order-code="${escapeHTML(o.order_code)}" style="min-height: 36px; padding: 6px 14px; font-size: 0.68rem;">
+                                                    <i class="bi bi-qr-code me-1"></i>IN BILL / QR
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
-                                `).join('')}
+                                `;}).join('')}
                         </div>
                     </div>
                 `;
+
+                container.querySelectorAll('.js-open-order-bill').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const ord = ordersByCode.get(btn.getAttribute('data-order-code'));
+                        if (ord) {
+                            openBillModal(ord, { onOrderUpdated: () => renderView() });
+                        }
+                    });
+                });
 
                 document.getElementById('logoutBtn')?.addEventListener('click', async () => {
                     await apiPost('logout').catch(() => {});
                     currentUser = null;
                     renderView();
                 });
+
+                if (initialTrackCode && !autoTrackedOnce) {
+                    autoTrackedOnce = true;
+                    const ownOrder = ordersByCode.get(initialTrackCode);
+                    if (ownOrder) {
+                        openBillModal(ownOrder, { onOrderUpdated: () => renderView() });
+                    } else {
+                        try {
+                            const trackedRes = await apiGet('order_detail', { code: initialTrackCode });
+                            if (trackedRes.success && trackedRes.order) {
+                                openBillModal(trackedRes.order, { onOrderUpdated: () => renderView() });
+                            }
+                        } catch (_) {}
+                    }
+                }
                 return;
             }
 
@@ -2021,9 +2733,9 @@ window.URBAN_CATALOG = [
                     </form>
 
                     <div class="mt-5 pt-4 border-top">
-                        <span class="section-kicker">GUEST ORDER LOOKUP</span>
+                        <span class="section-kicker">GUEST ORDER LOOKUP &amp; E-RECEIPT</span>
                         <form id="trackOrderForm" class="d-flex gap-2 mt-1">
-                            <input type="text" id="trackCodeInput" class="editorial-input" placeholder="Order code (e.g. UW-20261210-...)">
+                            <input type="text" id="trackCodeInput" class="editorial-input" value="${escapeHTML(initialTrackCode)}" placeholder="Order code (e.g. UW-20261210-...)">
                             <button type="submit" class="btn btn-outline-dark">TRACK</button>
                         </form>
                         <div id="trackOrderResult" class="mt-3"></div>
@@ -2110,34 +2822,69 @@ window.URBAN_CATALOG = [
                 }
             });
 
-            document.getElementById('trackOrderForm')?.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const code = document.getElementById('trackCodeInput').value.trim();
-                const out = document.getElementById('trackOrderResult');
+            const trackResultBox = document.getElementById('trackOrderResult');
+
+            function renderTrackedCard(ord) {
+                const isPaid = String(ord.payment_status || '').toLowerCase() === 'paid';
+                trackResultBox.innerHTML = `
+                    <div class="p-3 bg-light border">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <strong>#${escapeHTML(ord.order_code)}</strong>
+                            <div class="d-flex gap-1">
+                                <span class="order-status-badge" style="background-color: ${isPaid ? '#111111' : '#FFFFFF'}; color: ${isPaid ? '#FFFFFF' : '#111111'}; border: 1px solid #111111;">${isPaid ? 'PAID' : 'UNPAID'}</span>
+                                <span class="order-status-badge">${escapeHTML(ord.order_status)}</span>
+                            </div>
+                        </div>
+                        <p class="mb-1 mt-2" style="font-size: 0.84rem;">Customer: ${escapeHTML(ord.customer_name)} &bull; ${escapeHTML(ord.customer_phone || '')}</p>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2 pt-2 border-top">
+                            <strong style="font-size: 0.9rem;">Total: ${formatVND(ord.total_amount)}</strong>
+                            <button type="button" class="btn btn-dark js-open-tracked-bill" style="min-height: 34px; padding: 6px 14px; font-size: 0.68rem;">
+                                <i class="bi bi-printer me-1"></i>VIEW &amp; PRINT BILL (QR)
+                            </button>
+                        </div>
+                    </div>
+                `;
+                trackResultBox.querySelector('.js-open-tracked-bill')?.addEventListener('click', () => {
+                    openBillModal(ord, {
+                        onOrderUpdated: (updated) => {
+                            renderTrackedCard(updated);
+                        }
+                    });
+                });
+            }
+
+            async function performOrderTrack(code, autoOpenModal = false) {
                 if (!code) {
-                    out.innerHTML = `<div class="form-alert is-error mb-0">Please enter an order code to track.</div>`;
+                    trackResultBox.innerHTML = `<div class="form-alert is-error mb-0">Please enter an order code to track.</div>`;
                     return;
                 }
                 try {
                     const res = await apiGet('order_detail', { code });
                     if (res.success && res.order) {
-                        out.innerHTML = `
-                            <div class="p-3 bg-light border">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <strong>#${escapeHTML(res.order.order_code)}</strong>
-                                    <span class="order-status-badge">${escapeHTML(res.order.order_status)}</span>
-                                </div>
-                                <p class="mb-1 mt-2" style="font-size: 0.84rem;">Customer: ${escapeHTML(res.order.customer_name)} &bull; ${escapeHTML(res.order.customer_phone || '')}</p>
-                                <p class="mb-0 fw-bold" style="font-size: 0.86rem;">Total: ${formatVND(res.order.total_amount)}</p>
-                            </div>
-                        `;
+                        renderTrackedCard(res.order);
+                        if (autoOpenModal) {
+                            openBillModal(res.order, {
+                                onOrderUpdated: (updated) => renderTrackedCard(updated)
+                            });
+                        }
                     } else {
-                        out.innerHTML = `<div class="form-alert is-error mb-0">${escapeHTML(res.message || 'Order not found.')}</div>`;
+                        trackResultBox.innerHTML = `<div class="form-alert is-error mb-0">${escapeHTML(res.message || 'Order not found.')}</div>`;
                     }
                 } catch (err) {
-                    out.innerHTML = `<div class="form-alert is-error mb-0">${escapeHTML(err.message)}</div>`;
+                    trackResultBox.innerHTML = `<div class="form-alert is-error mb-0">${escapeHTML(err.message)}</div>`;
                 }
+            }
+
+            document.getElementById('trackOrderForm')?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const code = document.getElementById('trackCodeInput').value.trim();
+                await performOrderTrack(code, false);
             });
+
+            if (initialTrackCode && !autoTrackedOnce) {
+                autoTrackedOnce = true;
+                await performOrderTrack(initialTrackCode, true);
+            }
         }
 
         await renderView();
@@ -2164,6 +2911,7 @@ window.URBAN_CATALOG = [
         clearAllCart,
         openQuickView,
         setCartDrawerOpen,
-        openPolicyModal
+        openPolicyModal,
+        openBillModal
     };
 })();

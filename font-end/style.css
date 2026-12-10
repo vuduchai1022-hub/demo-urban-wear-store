@@ -3155,3 +3155,429 @@ button {
     background-color: var(--color-black);
     color: var(--color-white);
 }
+
+
+/* ==========================================================================
+   18. PAYMENT GATEWAY, PROMO VOUCHER & PRINTABLE QR BILL RECEIPT
+   ========================================================================== */
+.promo-box {
+    margin-block: 18px;
+    padding-block: 16px;
+    border-top: 1px solid var(--border-light);
+    border-bottom: 1px solid var(--border-light);
+}
+
+.promo-input-row {
+    display: flex;
+    gap: 8px;
+}
+
+.promo-input-row input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--border-light);
+    background-color: var(--color-white);
+    font-family: var(--font-heading);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.promo-input-row input:focus {
+    border-color: var(--color-black);
+}
+
+.promo-input-row .btn {
+    min-height: 42px;
+    padding: 8px 18px;
+    font-size: 0.7rem;
+}
+
+.promo-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.promo-chip {
+    padding: 4px 9px;
+    border: 1px dashed var(--color-black);
+    background-color: var(--color-white);
+    font-family: var(--font-heading);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.promo-chip:hover {
+    background-color: var(--color-black);
+    color: var(--color-white);
+}
+
+.payment-detail-panel {
+    margin-top: -6px;
+    margin-bottom: 14px;
+    padding: 18px 20px;
+    background-color: var(--color-gray-light);
+    border: 1px solid var(--color-black);
+    border-top: none;
+    font-size: 0.86rem;
+}
+
+.payment-bank-info {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px 16px;
+}
+
+.payment-bank-info div span {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: var(--color-gray-text);
+    text-transform: uppercase;
+}
+
+.payment-bank-info div strong {
+    font-size: 0.88rem;
+    color: var(--color-black);
+}
+
+/* Live Payment QR Verification Panel */
+.qr-pay-panel {
+    background-color: var(--color-black);
+    color: var(--color-white);
+    padding: clamp(24px, 4vw, 36px);
+    margin-bottom: 28px;
+    border-left: 4px solid var(--color-beige);
+}
+
+.qr-pay-frame {
+    background-color: var(--color-white);
+    padding: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 196px;
+    min-height: 196px;
+}
+
+.qr-pay-frame img,
+.qr-pay-frame canvas {
+    max-width: 180px;
+    height: auto;
+}
+
+.qr-pay-frame img {
+    display: block;
+}
+
+.copy-memo-btn {
+    padding: 4px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    color: var(--color-beige);
+    font-family: var(--font-heading);
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-left: 8px;
+}
+
+.copy-memo-btn:hover {
+    background-color: var(--color-beige);
+    color: var(--color-black);
+    border-color: var(--color-beige);
+}
+
+/* Official Printable Boutique Bill / Invoice */
+.bill-sheet {
+    max-width: 720px;
+    margin-inline: auto;
+    background-color: var(--color-white);
+    border: 1.5px solid var(--color-black);
+    padding: clamp(24px, 4vw, 44px);
+    color: var(--color-black);
+}
+
+.bill-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid var(--color-black);
+}
+
+.bill-brand {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    line-height: 1;
+}
+
+.bill-submeta {
+    font-size: 0.78rem;
+    color: var(--color-gray-text);
+    margin-top: 6px;
+    line-height: 1.5;
+}
+
+.bill-status-stamp {
+    display: inline-block;
+    padding: 6px 14px;
+    font-family: var(--font-heading);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    border: 2px solid var(--color-black);
+}
+
+.bill-status-stamp.is-paid {
+    background-color: var(--color-black);
+    color: var(--color-white);
+}
+
+.bill-status-stamp.is-unpaid {
+    background-color: var(--color-white);
+    color: var(--color-black);
+}
+
+.bill-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px 24px;
+    padding-bottom: 18px;
+    margin-bottom: 18px;
+    border-bottom: 1px dashed #BDBDBD;
+    font-size: 0.85rem;
+}
+
+.bill-meta-grid span {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: var(--color-gray-text);
+    text-transform: uppercase;
+    margin-bottom: 2px;
+}
+
+.bill-items-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 18px;
+    font-size: 0.85rem;
+}
+
+.bill-items-table th {
+    font-family: var(--font-heading);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 10px 6px;
+    border-bottom: 1.5px solid var(--color-black);
+}
+
+.bill-items-table td {
+    padding: 11px 6px;
+    border-bottom: 1px dashed #DCDCDC;
+    vertical-align: top;
+}
+
+.bill-totals-box {
+    max-width: 310px;
+    margin-left: auto;
+    margin-bottom: 24px;
+    font-size: 0.88rem;
+}
+
+.bill-total-line {
+    display: flex;
+    justify-content: space-between;
+    padding-block: 5px;
+}
+
+.bill-total-grand {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 10px;
+    margin-top: 8px;
+    border-top: 2px solid var(--color-black);
+    font-size: 1.08rem;
+    font-weight: 800;
+}
+
+.bill-qr-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding-top: 20px;
+    border-top: 1.5px dashed var(--color-black);
+}
+
+.bill-qr-box {
+    padding: 8px;
+    border: 1px solid var(--color-black);
+    background-color: var(--color-white);
+    flex-shrink: 0;
+}
+
+.bill-qr-box img,
+.bill-qr-box canvas {
+    width: 128px !important;
+    height: 128px !important;
+}
+
+.bill-qr-box img {
+    display: block;
+}
+
+.bill-actions-bar {
+    max-width: 720px;
+    margin: 22px auto 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* Modal In Bill dùng chung từ Lịch sử đơn hàng (login.html) */
+.bill-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 2036;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.bill-modal.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.bill-modal-dialog {
+    position: relative;
+    z-index: 2;
+    width: min(780px, 100%);
+    max-height: 92vh;
+    overflow-y: auto;
+    background-color: var(--color-white);
+    padding: 52px 24px 24px;
+    box-shadow: 0 28px 60px rgba(17, 17, 17, 0.32);
+}
+
+.bill-modal-dialog .quickview-close {
+    top: 10px;
+    right: 12px;
+}
+
+@media (max-width: 575.98px) {
+    .payment-bank-info,
+    .bill-meta-grid {
+        grid-template-columns: 1fr;
+    }
+    .bill-header,
+    .bill-qr-footer {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+/* ==========================================================================
+   19. @MEDIA PRINT — IN HÓA ĐƠN / BILL SẮC NÉT CHỈ HIỂN THỊ BILL + MÃ QR
+   ========================================================================== */
+@media print {
+    @page {
+        margin: 10mm;
+        size: auto;
+    }
+
+    body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+    }
+
+    /* Ẩn toàn bộ khung giao diện web không thuộc hóa đơn */
+    .announcement-bar,
+    .site-header,
+    .page-hero-bar,
+    .site-footer,
+    .toast-region,
+    .back-to-top,
+    .overlay-backdrop,
+    .mobile-drawer,
+    .cart-drawer,
+    .search-overlay,
+    .quickview-modal,
+    .policy-modal,
+    .no-print,
+    .qr-pay-panel,
+    .bill-actions-bar {
+        display: none !important;
+    }
+
+    /* Nếu đang mở Modal In Bill ở login.html -> chỉ in nội dung trong Modal */
+    body.is-printing-modal main,
+    body.is-printing-modal .quickview-backdrop,
+    body.is-printing-modal .quickview-close {
+        display: none !important;
+    }
+
+    body.is-printing-modal .bill-modal {
+        position: static !important;
+        padding: 0 !important;
+        display: block !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+    }
+
+    body.is-printing-modal .bill-modal-dialog {
+        max-height: none !important;
+        overflow: visible !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        width: 100% !important;
+    }
+
+    main.section {
+        padding: 0 !important;
+    }
+
+    main.section .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+    }
+
+    .bill-sheet {
+        max-width: 100% !important;
+        border: 1.5px solid #000000 !important;
+        padding: 18px 22px !important;
+        box-shadow: none !important;
+        page-break-inside: avoid;
+    }
+
+    .bill-status-stamp.is-paid {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}

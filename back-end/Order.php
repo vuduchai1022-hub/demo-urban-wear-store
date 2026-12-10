@@ -2,8 +2,10 @@
 /**
  * URBAN WEAR — Streetwear E-Commerce Backend
  * File: back-end/Order.php
- * Mô tả: Model quản lý bảng `orders` và `order_items` với Validate chặt chẽ,
- * khóa dòng tồn kho `FOR UPDATE`, kiểm tra `affected_rows` chống bán quá tồn kho (oversell).
+ * Mô tả: Model quản lý bảng `orders` và `order_items`:
+ *   - Validate đầu vào chặt chẽ, khóa tồn kho `FOR UPDATE`, kiểm tra `affected_rows`
+ *   - Hỗ trợ mã giảm giá (`URBAN10`, `STREET50`, `FREESHIP`)
+ *   - Hỗ trợ xác nhận thanh toán chuyển khoản QR / MoMo / Thẻ cập nhật `payment_status = 'paid'`
  */
 
 require_once __DIR__ . '/Database.php';
@@ -20,6 +22,77 @@ class Order
         return 'UW-' . date('Ymd') . '-' . $rand;
     }
 
+    /**
+     * Kiểm tra và tính toán ưu đãi từ mã giảm giá (Promo Code)
+     */
+    public static function tinhGiamGia(?string $promoCode, float $subtotal): array
+    {
+        $code = strtoupper(trim((string) $promoCode));
+        if ($code === '') {
+            return [
+                'valid'     => false,
+                'code'      => '',
+                'discount'  => 0,
+                'free_ship' => false,
+                'label'     => '',
+                'message'   => 'Please enter a promo code.'
+            ];
+        }
+
+        switch ($code) {
+            case 'URBAN10':
+                $discount = (float) round($subtotal * 0.10);
+                return [
+                    'valid'     => true,
+                    'code'      => 'URBAN10',
+                    'discount'  => $discount,
+                    'free_ship' => false,
+                    'label'     => '10% OFF MEMBER DROP',
+                    'message'   => 'Applied URBAN10 — 10% off your order.'
+                ];
+
+            case 'STREET50':
+                if ($subtotal < 500000) {
+                    return [
+                        'valid'     => false,
+                        'code'      => 'STREET50',
+                        'discount'  => 0,
+                        'free_ship' => false,
+                        'label'     => '',
+                        'message'   => 'STREET50 requires a minimum subtotal of 500.000 VNĐ.'
+                    ];
+                }
+                return [
+                    'valid'     => true,
+                    'code'      => 'STREET50',
+                    'discount'  => 50000,
+                    'free_ship' => false,
+                    'label'     => '-50.000 VNĐ VOUCHER',
+                    'message'   => 'Applied STREET50 — 50.000 VNĐ discount.'
+                ];
+
+            case 'FREESHIP':
+                return [
+                    'valid'     => true,
+                    'code'      => 'FREESHIP',
+                    'discount'  => 0,
+                    'free_ship' => true,
+                    'label'     => 'COMPLIMENTARY EXPRESS SHIPPING',
+                    'message'   => 'Applied FREESHIP — Free shipping unlocked.'
+                ];
+
+            default:
+                return [
+                    'valid'     => false,
+                    'code'      => $code,
+                    'discount'  => 0,
+                    'free_ship' => false,
+                    'label'     => '',
+                    'message'   => 'Invalid promo code. Try URBAN10, STREET50, or FREESHIP.'
+                ];
+        }
+    }
+
     public static function taoDonHang(array $customerInfo, array $rawItems, $userId = null)
     {
         $customerName = trim((string) ($customerInfo['customer_name'] ?? ''));
@@ -27,6 +100,7 @@ class Order
         $customerEmail = trim((string) ($customerInfo['customer_email'] ?? ''));
         $shippingAddress = trim((string) ($customerInfo['shipping_address'] ?? ''));
         $paymentMethod = mb_strtolower(trim((string) ($customerInfo['payment_method'] ?? 'cod')), 'UTF-8');
+        $promoCode = strtoupper(trim((string) ($customerInfo['promo_code'] ?? '')));
         $note = trim((string) ($customerInfo['note'] ?? ''));
 
         if ($customerName === '' || $customerPhone === '' || $shippingAddress === '') {
@@ -87,7 +161,6 @@ class Order
                     throw new RuntimeException('One of the items in your bag is no longer available.');
                 }
 
-                // Khóa hàng tồn kho bằng FOR UPDATE trong Transaction để tránh race condition
                 $variant = $db->selectOne(
                     "SELECT pv.*, p.name AS product_name, p.sku AS product_sku, p.price, p.sale_price
                      FROM `product_variants` pv
@@ -131,18 +204,38 @@ class Order
                 ];
             }
 
-            $shippingFee = ($subtotal >= FREE_SHIPPING_THRESHOLD) ? 0 : DEFAULT_SHIPPING_FEE;
-            $totalAmount = $subtotal + $shippingFee;
+            // Áp dụng mã giảm giá hợp lệ nếu có
+            $discountAmount = 0;
+            $freeShipByPromo = false;
+            $appliedPromo = '';
+            if ($promoCode !== '') {
+                $promoEval = self::tinhGiamGia($promoCode, $subtotal);
+                if ($promoEval['valid']) {
+                    $discountAmount = (float) $promoEval['discount'];
+                    $freeShipByPromo = (bool) $promoEval['free_ship'];
+                    $appliedPromo = $promoEval['code'];
+                    $promoNote = sprintf('[PROMO: %s | -%s VNĐ]', $appliedPromo, number_format($discountAmount, 0, ',', '.'));
+                    $note = $note !== '' ? ($note . ' ' . $promoNote) : $promoNote;
+                }
+            }
+
+            $shippingFee = ($subtotal >= FREE_SHIPPING_THRESHOLD || $freeShipByPromo) ? 0 : DEFAULT_SHIPPING_FEE;
+            $totalAmount = max(0, $subtotal - $discountAmount) + $shippingFee;
             $orderCode = self::taoMaDonHang();
             $uid = $userId ? (int) $userId : null;
+
+            // Thanh toán thẻ (Visa/Mastercard) xác nhận thanh toán ngay lập tức
+            $isInstantCard = in_array($paymentMethod, ['visa', 'mastercard'], true);
+            $paymentStatus = $isInstantCard ? 'paid' : 'unpaid';
+            $orderStatus = $isInstantCard ? 'confirmed' : 'pending';
 
             $sqlOrder = "INSERT INTO `orders`
                          (`order_code`, `user_id`, `customer_name`, `customer_phone`, `customer_email`,
                           `shipping_address`, `subtotal`, `shipping_fee`, `total_amount`,
                           `payment_method`, `payment_status`, `order_status`, `note`)
-                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'unpaid', 'pending', ?)";
+                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
-            $orderId = $db->insert($sqlOrder, 'sissssdddss', [
+            $orderId = $db->insert($sqlOrder, 'sissssdddssss', [
                 $orderCode,
                 $uid,
                 $customerName,
@@ -153,6 +246,8 @@ class Order
                 $shippingFee,
                 $totalAmount,
                 $paymentMethod,
+                $paymentStatus,
+                $orderStatus,
                 $note !== '' ? $note : null
             ]);
 
@@ -183,7 +278,6 @@ class Order
                     throw new RuntimeException('Unable to save order line items.');
                 }
 
-                // Kiểm tra affected_rows > 0 để đảm bảo tồn kho thực sự đã được trừ
                 $affected = $db->executeAffected(
                     "UPDATE `product_variants`
                      SET `stock` = `stock` - ?
@@ -199,10 +293,14 @@ class Order
 
             $db->commit();
 
+            $createdOrder = self::layTheoId($orderId);
+            $createdOrder['discount_amount'] = $discountAmount;
+            $createdOrder['promo_code'] = $appliedPromo;
+
             return [
                 'success' => true,
                 'message' => 'Order placed successfully.',
-                'order'   => self::layTheoId($orderId)
+                'order'   => $createdOrder
             ];
         } catch (Throwable $e) {
             $db->rollback();
@@ -227,6 +325,49 @@ class Order
         return $result;
     }
 
+    /**
+     * Xác nhận đã hoàn tất thanh toán chuyển khoản VietQR / VNPAY / MoMo
+     */
+    public static function xacNhanThanhToan(string $orderCode): array
+    {
+        $code = trim($orderCode);
+        if ($code === '') {
+            return ['success' => false, 'message' => 'Order code is required.'];
+        }
+
+        $order = self::layTheoMaDon($code);
+        if (!$order) {
+            return ['success' => false, 'message' => 'Order not found.'];
+        }
+
+        if ($order['order_status'] === 'cancelled') {
+            return ['success' => false, 'message' => 'Cannot confirm payment for a cancelled order.'];
+        }
+
+        $db = Database::getInstance();
+        $nextStatus = $order['order_status'] === 'pending' ? 'confirmed' : $order['order_status'];
+        $ok = $db->execute(
+            "UPDATE `orders` SET `payment_status` = 'paid', `order_status` = ? WHERE `id` = ?",
+            'si',
+            [$nextStatus, (int) $order['id']]
+        );
+
+        return [
+            'success' => $ok,
+            'message' => $ok ? 'Payment confirmed! Your official receipt has been updated to PAID.' : 'Unable to confirm payment.',
+            'order'   => self::layTheoId((int) $order['id'])
+        ];
+    }
+
+    private static function boSungDiscountTuOrder(array $order): array
+    {
+        $sub = (float) ($order['subtotal'] ?? 0);
+        $ship = (float) ($order['shipping_fee'] ?? 0);
+        $total = (float) ($order['total_amount'] ?? 0);
+        $order['discount_amount'] = max(0, ($sub + $ship) - $total);
+        return $order;
+    }
+
     public static function layTheoId($orderId)
     {
         $db = Database::getInstance();
@@ -239,7 +380,7 @@ class Order
             'i',
             [(int) $orderId]
         );
-        return $order;
+        return self::boSungDiscountTuOrder($order);
     }
 
     public static function layTheoMaDon($orderCode)
@@ -254,12 +395,9 @@ class Order
             'i',
             [(int) $order['id']]
         );
-        return $order;
+        return self::boSungDiscountTuOrder($order);
     }
 
-    /**
-     * Ẩn một phần thông tin cá nhân nhạy cảm (SĐT/Email/Địa chỉ) khi tra cứu không đăng nhập
-     */
     public static function anThongTinNhayCam(array $order): array
     {
         if (!empty($order['customer_phone']) && strlen($order['customer_phone']) >= 6) {
@@ -279,11 +417,21 @@ class Order
     public static function layDonHangCuaUser($userId)
     {
         $db = Database::getInstance();
-        return $db->select(
+        $orders = $db->select(
             "SELECT * FROM `orders` WHERE user_id = ? ORDER BY created_at DESC",
             'i',
             [(int) $userId]
         );
+        foreach ($orders as &$ord) {
+            $ord['items'] = $db->select(
+                "SELECT * FROM `order_items` WHERE order_id = ? ORDER BY id ASC",
+                'i',
+                [(int) $ord['id']]
+            );
+            $ord = self::boSungDiscountTuOrder($ord);
+        }
+        unset($ord);
+        return $orders;
     }
 
     public static function layTatCaDonHang($orderStatus = null)
@@ -312,7 +460,6 @@ class Order
             return false;
         }
 
-        // Không cho phép mở lại đơn đã hủy (tránh sai lệch tồn kho)
         if ($order['order_status'] === 'cancelled' && $newStatus !== 'cancelled') {
             return false;
         }

@@ -11,9 +11,9 @@ if (session_status() === PHP_SESSION_NONE) {
 
 header('Content-Type: application/json; charset=utf-8');
 
-// Chỉ cho phép phản chiếu CORS Credentials với các origin cục bộ (localhost / 127.0.0.1)
+// Cho phép phản chiếu CORS Credentials với origin cục bộ (localhost, 127.0.0.1) và IP mạng LAN/NAT nội bộ
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-if ($origin !== '' && preg_match('#^https?://(localhost|127\.0\.0\.1)(:\d+)?$#i', $origin)) {
+if ($origin !== '' && preg_match('#^https?://(localhost|127\.0\.0\.1|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3})(:\d+)?$#i', $origin)) {
     header('Access-Control-Allow-Origin: ' . $origin);
     header('Access-Control-Allow-Credentials: true');
 }
@@ -189,6 +189,14 @@ try {
             jsonResponse(Cart::xoaToanBoGio($currentUserId, $sessionKey));
             break;
 
+        case 'promo_validate':
+            $input = getRequestInput();
+            $code = (string) ($input['promo_code'] ?? $_GET['promo_code'] ?? '');
+            $subtotal = (float) ($input['subtotal'] ?? $_GET['subtotal'] ?? 0);
+            $eval = Order::tinhGiamGia($code, $subtotal);
+            jsonResponse(array_merge(['success' => $eval['valid']], $eval), $eval['valid'] ? 200 : 400);
+            break;
+
         case 'checkout':
             $input = getRequestInput();
             if (!empty($input['items']) && is_array($input['items'])) {
@@ -200,6 +208,13 @@ try {
                 $res = Order::taoDonHangTuGioHang($input, $currentUserId, $sessionKey);
             }
             jsonResponse($res, $res['success'] ? 201 : 400);
+            break;
+
+        case 'order_confirm_payment':
+            $input = getRequestInput();
+            $code = trim((string) ($input['order_code'] ?? ''));
+            $res = Order::xacNhanThanhToan($code);
+            jsonResponse($res, $res['success'] ? 200 : 400);
             break;
 
         case 'orders':
