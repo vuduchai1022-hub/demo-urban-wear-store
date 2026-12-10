@@ -1695,24 +1695,26 @@ window.URBAN_CATALOG = [
     }
 
     /* ======================================================================
-       E0. HỆ THỐNG MÃ QR THANH TOÁN & IN HÓA ĐƠN CHÍNH HÃNG (BILL RECEIPT)
+       E0. HỆ THỐNG MÃ VIETQR VIETCOMBANK & IN HÓA ĐƠN ĐẦY ĐỦ (OFFICIAL INVOICE)
        ====================================================================== */
     const PAYMENT_METHOD_LABELS = {
-        cod: 'CASH ON DELIVERY (COD)',
-        bank_transfer: 'VIETQR / BANK TRANSFER (MB BANK)',
-        vnpay: 'VNPAY / QR BANK TRANSFER',
-        momo: 'MOMO E-WALLET',
-        visa: 'VISA / MASTERCARD (INSTANT PAID)',
-        mastercard: 'MASTERCARD (INSTANT PAID)'
+        cod: 'THANH TOÁN KHI NHẬN HÀNG (COD)',
+        bank_transfer: 'VIETQR — VIETCOMBANK (NAPAS 24/7)',
+        vnpay: 'VIETQR — VIETCOMBANK (NAPAS 24/7)',
+        momo: 'VÍ MOMO / VIETQR NAPAS 24/7',
+        visa: 'THẺ QUỐC TẾ VISA / MASTERCARD',
+        mastercard: 'THẺ QUỐC TẾ MASTERCARD'
     };
 
     const STORE_BANK_INFO = {
-        bankCode: 'MB',
-        bankName: 'MB BANK (MILITARY BANK)',
-        accountNo: '0901998866',
-        accountDisplay: '0901 9988 66',
-        accountHolder: 'URBAN WEAR STUDIO',
-        momoPhone: '0901 9988 66'
+        bankCode: 'VCB',
+        bankBin: '970436',
+        bankName: 'VIETCOMBANK (VCB)',
+        accountNo: '9981392491',
+        accountDisplay: '9981392491',
+        accountHolder: 'VU DUC HAI',
+        momoPhone: '9981392491',
+        storeTaxId: '0318998866'
     };
 
     function getPaymentMethodLabel(method) {
@@ -1728,18 +1730,143 @@ window.URBAN_CATALOG = [
         }
     }
 
-    function renderQRCodeInto(containerEl, text, size = 128) {
+    function emvTag(id, value) {
+        const str = String(value == null ? '' : value);
+        return `${id}${String(str.length).padStart(2, '0')}${str}`;
+    }
+
+    function crc16CcittFalse(str) {
+        let crc = 0xFFFF;
+        for (let i = 0; i < str.length; i++) {
+            crc ^= (str.charCodeAt(i) & 0xFF) << 8;
+            for (let bit = 0; bit < 8; bit++) {
+                crc = (crc & 0x8000) ? (((crc << 1) ^ 0x1021) & 0xFFFF) : ((crc << 1) & 0xFFFF);
+            }
+        }
+        return crc.toString(16).toUpperCase().padStart(4, '0');
+    }
+
+    function sanitizeVietQrMemo(raw) {
+        return String(raw || '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^A-Za-z0-9 \-_.]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim()
+            .slice(0, 50);
+    }
+
+    /**
+     * Tạo chuỗi chuẩn EMVCo QRCPS-MPM NAPAS 247 (VietQR) cho Vietcombank (BIN 970436)
+     * Điện thoại dùng mọi App Ngân hàng & MoMo quét nhận tự động STK + Số tiền + Nội dung CK
+     */
+    function buildVietQrEmvPayload({ bankBin = STORE_BANK_INFO.bankBin, accountNo = STORE_BANK_INFO.accountNo, amount = 0, memo = '' } = {}) {
+        const amtInt = Math.max(0, Math.round(Number(amount) || 0));
+        const cleanMemo = sanitizeVietQrMemo(memo);
+        const beneficiary = emvTag('00', bankBin) + emvTag('01', accountNo);
+        const merchantAccountInfo = emvTag('00', 'A000000727') + emvTag('01', beneficiary) + emvTag('02', 'QRIBFTTA');
+
+        let payload = '';
+        payload += emvTag('00', '01');
+        payload += emvTag('01', amtInt > 0 ? '12' : '11');
+        payload += emvTag('38', merchantAccountInfo);
+        payload += emvTag('53', '704');
+        if (amtInt > 0) {
+            payload += emvTag('54', String(amtInt));
+        }
+        payload += emvTag('58', 'VN');
+        if (cleanMemo) {
+            payload += emvTag('62', emvTag('08', cleanMemo));
+        }
+        payload += '6304';
+        return payload + crc16CcittFalse(payload);
+    }
+
+    function vndToVietnameseWords(amount) {
+        const num = Math.max(0, Math.round(Number(amount) || 0));
+        if (num === 0) return 'Không đồng.';
+
+        const digits = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín'];
+        const scales = ['', 'nghìn', 'triệu', 'tỷ', 'nghìn tỷ'];
+
+        function readTriple(n, fullZero) {
+            const hundreds = Math.floor(n / 100);
+            const tens = Math.floor((n % 100) / 10);
+            const ones = n % 10;
+            const parts = [];
+
+            if (hundreds > 0 || fullZero) {
+                parts.push(`${digits[hundreds]} trăm`);
+            }
+            if (tens > 1) {
+                parts.push(`${digits[tens]} mươi`);
+                if (ones === 1) parts.push('mốt');
+                else if (ones === 5) parts.push('lăm');
+                else if (ones > 0) parts.push(digits[ones]);
+            } else if (tens === 1) {
+                parts.push('mười');
+                if (ones === 5) parts.push('lăm');
+                else if (ones > 0) parts.push(digits[ones]);
+            } else if (ones > 0) {
+                if (hundreds > 0 || fullZero) parts.push('lẻ');
+                parts.push(digits[ones]);
+            }
+            return parts.join(' ');
+        }
+
+        const groups = [];
+        let temp = num;
+        while (temp > 0) {
+            groups.push(temp % 1000);
+            temp = Math.floor(temp / 1000);
+        }
+
+        const words = [];
+        for (let i = groups.length - 1; i >= 0; i--) {
+            if (groups[i] > 0) {
+                const isHighest = i === groups.length - 1;
+                const chunk = readTriple(groups[i], !isHighest);
+                words.push(scales[i] ? `${chunk} ${scales[i]}` : chunk);
+            }
+        }
+
+        const sentence = words.join(' ').trim();
+        return sentence.charAt(0).toUpperCase() + sentence.slice(1) + ' đồng chẵn.';
+    }
+
+    async function copyTextWithFeedback(text, btnEl, defaultLabel) {
+        try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(String(text));
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = String(text);
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+            }
+            if (btnEl) {
+                btnEl.textContent = 'ĐÃ COPY ✓';
+                setTimeout(() => { btnEl.textContent = defaultLabel; }, 1800);
+            }
+        } catch (_) {}
+    }
+
+    function renderQRCodeInto(containerEl, text, size = 128, level = 'M') {
         if (!containerEl) return;
         containerEl.innerHTML = '';
         if (typeof window.QRCode === 'function') {
             try {
+                const lvMap = window.QRCode.CorrectLevel || {};
+                const correctLevel = lvMap[level] != null ? lvMap[level] : (lvMap.M || 0);
                 new window.QRCode(containerEl, {
                     text: String(text || ''),
                     width: size,
                     height: size,
-                    colorDark: '#111111',
+                    colorDark: '#000000',
                     colorLight: '#FFFFFF',
-                    correctLevel: window.QRCode.CorrectLevel ? window.QRCode.CorrectLevel.M : 0
+                    correctLevel
                 });
                 return;
             } catch (_) {
@@ -1752,6 +1879,25 @@ window.URBAN_CATALOG = [
                 <span style="margin-top:4px;word-break:break-all;">${escapeHTML(String(text || '').slice(-18))}</span>
             </div>
         `;
+    }
+
+    function renderVietQrImageInto(containerEl, { amount = 0, memo = 'URBAN WEAR', size = 210 } = {}) {
+        if (!containerEl) return;
+        const amtInt = Math.max(0, Math.round(Number(amount) || 0));
+        const cleanMemo = sanitizeVietQrMemo(memo || 'URBAN WEAR');
+        const emvPayload = buildVietQrEmvPayload({ amount: amtInt, memo: cleanMemo });
+        const qrOnlyUrl = `https://img.vietqr.io/image/${STORE_BANK_INFO.bankCode}-${STORE_BANK_INFO.accountNo}-qr_only.png?amount=${amtInt}&addInfo=${encodeURIComponent(cleanMemo)}&accountName=${encodeURIComponent(STORE_BANK_INFO.accountHolder)}`;
+
+        const img = document.createElement('img');
+        img.alt = `VietQR Vietcombank ${STORE_BANK_INFO.accountNo} - ${STORE_BANK_INFO.accountHolder}`;
+        img.width = size;
+        img.height = size;
+        img.src = qrOnlyUrl;
+        img.addEventListener('error', () => {
+            renderQRCodeInto(containerEl, emvPayload, size, 'L');
+        });
+        containerEl.innerHTML = '';
+        containerEl.appendChild(img);
     }
 
     function downloadQRFromContainer(containerEl, filename) {
@@ -1802,15 +1948,19 @@ window.URBAN_CATALOG = [
         const totalAmount = Number(order.total_amount || 0);
         const computedDiscount = Math.max(0, (subtotal + shippingFee) - totalAmount);
         const discountAmount = order.discount_amount != null ? Math.max(0, Number(order.discount_amount)) : computedDiscount;
+        const totalQty = items.reduce((sum, it) => sum + Number(it.quantity || 1), 0);
         const methodKey = String(order.payment_method || 'cod').toLowerCase();
         const isPaid = String(order.payment_status || '').toLowerCase() === 'paid';
+        const paidAmount = isPaid ? totalAmount : 0;
+        const balanceDue = isPaid ? 0 : totalAmount;
         const stampText = isPaid
-            ? 'PAID // CONFIRMED'
-            : (methodKey === 'cod' ? 'COD // PAY ON DELIVERY' : 'UNPAID // PENDING');
+            ? 'ĐÃ THANH TOÁN // PAID'
+            : (methodKey === 'cod' ? 'COD // THU HỘ KHI GIAO' : 'CHỜ THANH TOÁN // UNPAID');
         const { promoCode: notePromo, cleanNote } = parseOrderPromoFromNote(order.note);
         const promoCode = order.promo_code || notePromo;
         const trackUrl = getOrderTrackUrl(order.order_code);
         const issuedAt = order.created_at || new Date().toLocaleString('vi-VN');
+        const amountWords = vndToVietnameseWords(totalAmount);
 
         return `
             <article class="bill-sheet" id="printableBill" data-order-code="${escapeHTML(order.order_code)}">
@@ -1818,112 +1968,198 @@ window.URBAN_CATALOG = [
                     <div>
                         <div class="bill-brand">URBAN WEAR<sup>&reg;</sup></div>
                         <div class="bill-submeta">
-                            OFFICIAL STREETWEAR E-RECEIPT // DEFINE YOUR OWN STYLE.<br>
-                            42 Nguyen Hue, District 1, Ho Chi Minh City &bull; Hotline: 1900 9988 &bull; urbanwear.vn
+                            <strong>URBAN WEAR STREETWEAR ATELIER</strong> &bull; DEFINE YOUR OWN STYLE.<br>
+                            Flagship: 42 Nguyễn Huệ, P. Bến Nghé, Quận 1, TP. Hồ Chí Minh<br>
+                            MST / Tax ID: ${STORE_BANK_INFO.storeTaxId} &bull; Hotline: 1900 9988 &bull; urbanwear.vn
                         </div>
                     </div>
                     <div class="text-sm-end">
                         <span class="bill-status-stamp ${isPaid ? 'is-paid' : 'is-unpaid'}">${stampText}</span>
                         <div class="bill-submeta mt-2">
-                            STATUS: <strong style="color: var(--color-black); text-transform: uppercase;">${escapeHTML(order.order_status || 'pending')}</strong>
+                            TRẠNG THÁI ĐƠN: <strong style="color: var(--color-black); text-transform: uppercase;">${escapeHTML(order.order_status || 'pending')}</strong>
                         </div>
                     </div>
                 </header>
 
+                <div class="bill-title-banner">
+                    <h2>HÓA ĐƠN BÁN HÀNG // OFFICIAL INVOICE</h2>
+                    <span>SỐ HÓA ĐƠN: #${escapeHTML(order.order_code)}</span>
+                </div>
+
                 <div class="bill-meta-grid">
                     <div>
-                        <span>OFFICIAL ORDER CODE</span>
+                        <span>MÃ ĐƠN HÀNG / ORDER CODE</span>
                         <strong style="font-family: var(--font-display); font-size: 1.15rem; letter-spacing: 0.06em;">#${escapeHTML(order.order_code)}</strong>
                     </div>
                     <div>
-                        <span>DATE ISSUED</span>
+                        <span>NGÀY XUẤT HÓA ĐƠN / DATE ISSUED</span>
                         <strong>${escapeHTML(issuedAt)}</strong>
                     </div>
                     <div>
-                        <span>CUSTOMER &amp; PHONE</span>
+                        <span>KHÁCH HÀNG &amp; SỐ ĐIỆN THOẠI</span>
                         <strong>${escapeHTML(order.customer_name || '')}${order.customer_phone ? ' &bull; ' + escapeHTML(order.customer_phone) : ''}</strong>
                     </div>
                     <div>
-                        <span>PAYMENT METHOD</span>
+                        <span>PHƯƠNG THỨC THANH TOÁN</span>
                         <strong>${escapeHTML(getPaymentMethodLabel(methodKey))}</strong>
                     </div>
                     <div>
-                        <span>SHIPPING ADDRESS</span>
+                        <span>ĐỊA CHỈ GIAO HÀNG / SHIPPING ADDRESS</span>
                         <strong>${escapeHTML(order.shipping_address || '')}</strong>
                     </div>
                     <div>
-                        <span>EMAIL / NOTE</span>
-                        <strong>${escapeHTML(order.customer_email || 'Guest Checkout')}</strong>
-                        ${cleanNote ? `<div class="text-muted" style="font-size: 0.78rem; margin-top: 2px;">Note: ${escapeHTML(cleanNote)}</div>` : ''}
+                        <span>EMAIL &amp; KÊNH BÁN HÀNG</span>
+                        <strong>${escapeHTML(order.customer_email || 'Khách vãng lai (Guest)')}</strong>
+                        <div class="text-muted" style="font-size: 0.76rem;">Kênh: Online Flagship Store</div>
+                    </div>
+                    <div>
+                        <span>TÀI KHOẢN THỤ HƯỞNG (VIETQR)</span>
+                        <strong>${STORE_BANK_INFO.bankName} &bull; ${STORE_BANK_INFO.accountDisplay} (${STORE_BANK_INFO.accountHolder})</strong>
+                    </div>
+                    <div>
+                        <span>GHI CHÚ GIAO HÀNG / ORDER NOTE</span>
+                        <strong>${escapeHTML(cleanNote || 'Không có ghi chú thêm')}</strong>
                     </div>
                 </div>
 
                 <table class="bill-items-table">
                     <thead>
                         <tr>
-                            <th>ITEM / SKU</th>
-                            <th>VARIANT</th>
-                            <th style="text-align: center;">QTY</th>
-                            <th style="text-align: right;">UNIT PRICE</th>
-                            <th style="text-align: right;">TOTAL</th>
+                            <th style="width: 40px; text-align: center;">STT</th>
+                            <th>SẢN PHẨM &amp; MÃ SKU</th>
+                            <th>PHÂN LOẠI</th>
+                            <th style="text-align: center;">SL</th>
+                            <th style="text-align: right;">ĐƠN GIÁ</th>
+                            <th style="text-align: right;">THÀNH TIỀN</th>
                         </tr>
                     </thead>
                     <tbody>
-                        ${items.length > 0 ? items.map((it) => `
+                        ${items.length > 0 ? items.map((it, idx) => `
                             <tr>
+                                <td style="text-align: center; font-weight: 600;">${String(idx + 1).padStart(2, '0')}</td>
                                 <td>
-                                    <strong class="d-block" style="font-family: var(--font-heading); font-size: 0.74rem; text-transform: uppercase;">${escapeHTML(it.product_name || 'URBAN WEAR Piece')}</strong>
-                                    ${it.product_sku ? `<small class="text-muted">${escapeHTML(it.product_sku)}</small>` : ''}
+                                    <strong class="d-block" style="font-family: var(--font-heading); font-size: 0.76rem; text-transform: uppercase;">${escapeHTML(it.product_name || 'URBAN WEAR Piece')}</strong>
+                                    ${it.product_sku ? `<small class="text-muted">SKU: ${escapeHTML(it.product_sku)}</small>` : ''}
                                 </td>
-                                <td>${escapeHTML(it.size || 'M')} / ${escapeHTML(it.color_name || 'Standard')}</td>
-                                <td style="text-align: center;">${Number(it.quantity || 1)}</td>
+                                <td>Size ${escapeHTML(it.size || 'M')} &bull; ${escapeHTML(it.color_name || 'Standard')}</td>
+                                <td style="text-align: center; font-weight: 600;">${Number(it.quantity || 1)}</td>
                                 <td style="text-align: right; white-space: nowrap;">${formatVND(it.unit_price || 0)}</td>
                                 <td style="text-align: right; white-space: nowrap;"><strong>${formatVND(it.line_total || 0)}</strong></td>
                             </tr>
                         `).join('') : `
                             <tr>
-                                <td colspan="5" class="text-muted text-center py-3">Order items archived under #${escapeHTML(order.order_code)}</td>
+                                <td colspan="6" class="text-muted text-center py-3">Chi tiết sản phẩm đã lưu cho mã đơn #${escapeHTML(order.order_code)}</td>
                             </tr>
                         `}
                     </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3"><strong>TỔNG SỐ LƯỢNG SẢN PHẨM</strong></td>
+                            <td style="text-align: center;"><strong>${totalQty || items.length}</strong></td>
+                            <td colspan="2" style="text-align: right;"><strong>${formatVND(subtotal)}</strong></td>
+                        </tr>
+                    </tfoot>
                 </table>
 
-                <div class="bill-totals-box">
-                    <div class="bill-total-line">
-                        <span>Subtotal</span>
-                        <strong>${formatVND(subtotal)}</strong>
-                    </div>
-                    ${discountAmount > 0 ? `
-                        <div class="bill-total-line" style="color: #1B5E20;">
-                            <span>Promo Discount${promoCode ? ` (${escapeHTML(promoCode)})` : ''}</span>
-                            <strong>&minus;${formatVND(discountAmount)}</strong>
+                <div class="bill-summary-grid">
+                    <div class="bill-words-box">
+                        <span class="bill-words-label">SỐ TIỀN BẰNG CHỮ / AMOUNT IN WORDS</span>
+                        <strong class="d-block mb-2" style="color: var(--color-black);">${escapeHTML(amountWords)}</strong>
+                        <div class="text-muted" style="font-size: 0.76rem;">
+                            &bull; Giá bán đã bao gồm 10% thuế GTGT (VAT included).<br>
+                            &bull; Chuyển khoản: <strong>${STORE_BANK_INFO.bankName}</strong> &mdash; STK: <strong>${STORE_BANK_INFO.accountDisplay}</strong><br>
+                            &bull; Chủ TK: <strong>${STORE_BANK_INFO.accountHolder}</strong> &mdash; Nội dung: <strong>${escapeHTML(order.order_code)}</strong>
                         </div>
-                    ` : ''}
-                    <div class="bill-total-line">
-                        <span>Shipping Fee</span>
-                        <strong>${shippingFee === 0 ? 'FREE' : formatVND(shippingFee)}</strong>
                     </div>
-                    <div class="bill-total-grand">
-                        <span>TOTAL AMOUNT</span>
-                        <span>${formatVND(totalAmount)}</span>
+
+                    <div class="bill-totals-box">
+                        <div class="bill-total-line">
+                            <span>Tạm tính (Subtotal)</span>
+                            <strong>${formatVND(subtotal)}</strong>
+                        </div>
+                        ${discountAmount > 0 ? `
+                            <div class="bill-total-line" style="color: #1B5E20;">
+                                <span>Giảm giá Voucher${promoCode ? ` (${escapeHTML(promoCode)})` : ''}</span>
+                                <strong>&minus;${formatVND(discountAmount)}</strong>
+                            </div>
+                        ` : ''}
+                        <div class="bill-total-line">
+                            <span>Phí vận chuyển (Shipping)</span>
+                            <strong>${shippingFee === 0 ? 'MIỄN PHÍ (0 VNĐ)' : formatVND(shippingFee)}</strong>
+                        </div>
+                        <div class="bill-total-grand">
+                            <span>TỔNG THANH TOÁN</span>
+                            <span>${formatVND(totalAmount)}</span>
+                        </div>
+                        <div class="bill-balance-row">
+                            <span>Đã thanh toán (Paid)</span>
+                            <strong>${formatVND(paidAmount)}</strong>
+                        </div>
+                        <div class="bill-balance-row" style="border-top: none; margin-top: 0; padding-top: 2px;">
+                            <span>Còn phải thanh toán (Balance Due)</span>
+                            <strong style="color: ${balanceDue > 0 ? '#B71C1C' : '#1B5E20'};">${formatVND(balanceDue)}</strong>
+                        </div>
                     </div>
                 </div>
 
-                <footer class="bill-qr-footer">
+                <section class="bill-dual-qr">
+                    <div class="bill-qr-card is-primary">
+                        <div class="bill-qr-box is-pay-qr">
+                            <div class="js-bill-pay-qr" aria-label="Vietcombank VietQR payment code"></div>
+                        </div>
+                        <div>
+                            <span class="section-kicker" style="margin-bottom: 4px; color: #0B5D3B;">VIETQR NAPAS 24/7 // DỄ QUÉT</span>
+                            <strong class="d-block mb-1" style="font-family: var(--font-heading); font-size: 0.82rem; letter-spacing: 0.06em;">
+                                QUÉT MÃ THANH TOÁN VIETCOMBANK
+                            </strong>
+                            <div style="font-size: 0.78rem; line-height: 1.55;">
+                                <div>Ngân hàng: <strong>${STORE_BANK_INFO.bankName}</strong></div>
+                                <div>Số TK: <strong>${STORE_BANK_INFO.accountDisplay}</strong></div>
+                                <div>Chủ TK: <strong>${STORE_BANK_INFO.accountHolder}</strong></div>
+                                <div>Số tiền: <strong>${formatVND(totalAmount)}</strong></div>
+                                <div>Nội dung: <strong>${escapeHTML(order.order_code)}</strong></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bill-qr-card">
+                        <div class="bill-qr-box">
+                            <div class="js-bill-qr" aria-label="Official bill verification QR code"></div>
+                        </div>
+                        <div>
+                            <span class="section-kicker" style="margin-bottom: 4px;">XÁC THỰC HÓA ĐƠN</span>
+                            <strong class="d-block mb-1" style="font-family: var(--font-heading); font-size: 0.76rem; letter-spacing: 0.06em;">
+                                QUÉT TRA CỨU ĐƠN HÀNG
+                            </strong>
+                            <p class="mb-1 text-muted" style="font-size: 0.74rem; line-height: 1.5;">
+                                Kiểm tra trạng thái giao hàng, xác thực chính hãng &amp; hỗ trợ đổi size trong 14 ngày.
+                            </p>
+                            <small class="text-muted" style="font-size: 0.66rem; word-break: break-all;">${escapeHTML(trackUrl)}</small>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="bill-signatures">
                     <div>
-                        <span class="section-kicker" style="margin-bottom: 4px;">OFFICIAL BILL VERIFICATION QR</span>
-                        <strong class="d-block mb-1" style="font-family: var(--font-heading); font-size: 0.82rem; letter-spacing: 0.08em;">
-                            SCAN QR TO VERIFY &amp; TRACK ORDER #${escapeHTML(order.order_code)}
-                        </strong>
-                        <p class="mb-1 text-muted" style="font-size: 0.78rem; line-height: 1.55;">
-                            Present or scan this QR code for instant authenticity verification, live shipping status, and 14-day size exchange support at URBAN WEAR Flagship Studio.
-                        </p>
-                        <small class="text-muted" style="font-size: 0.7rem; word-break: break-all;">${escapeHTML(trackUrl)}</small>
+                        <div class="bill-sign-title">KHÁCH HÀNG / CUSTOMER</div>
+                        <div class="text-muted" style="font-size: 0.72rem;">(Ký và ghi rõ họ tên)</div>
+                        <div class="bill-sign-space"></div>
+                        <strong>${escapeHTML(order.customer_name || '')}</strong>
                     </div>
-                    <div class="bill-qr-box">
-                        <div class="js-bill-qr" aria-label="Official bill verification QR code"></div>
+                    <div>
+                        <div class="bill-sign-title">ĐẠI DIỆN URBAN WEAR / SELLER</div>
+                        <div class="text-muted" style="font-size: 0.72rem;">(Xác nhận điện tử / Verified)</div>
+                        <div class="bill-sign-space">
+                            <span class="bill-sign-stamp">URBAN WEAR&reg; VERIFIED</span>
+                        </div>
+                        <strong>${STORE_BANK_INFO.accountHolder} &bull; Flagship Studio</strong>
                     </div>
-                </footer>
+                </div>
+
+                <div class="bill-footer-policy">
+                    <strong>CHÍNH SÁCH ĐỔI TRẢ &amp; BẢO HÀNH:</strong> Hỗ trợ đổi size trong vòng 14 ngày kể từ ngày nhận hàng (sản phẩm còn nguyên tem mác, chưa qua sử dụng).<br>
+                    Cảm ơn quý khách đã tin chọn <strong>URBAN WEAR</strong> &mdash; DEFINE YOUR OWN STYLE.
+                </div>
             </article>
         `;
     }
@@ -1946,46 +2182,47 @@ window.URBAN_CATALOG = [
                     <div class="row g-4 align-items-center">
                         <div class="col-md-auto text-center">
                             <div class="qr-pay-frame js-pay-qr-frame"></div>
-                            <div style="font-family: var(--font-heading); font-size: 0.62rem; letter-spacing: 0.16em; color: var(--color-beige); margin-top: 10px;">
-                                ${isMomo ? 'SCAN WITH MOMO APP' : 'SCAN WITH ANY BANKING APP (VIETQR)'}
+                            <div style="font-family: var(--font-heading); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; color: var(--color-beige); margin-top: 10px;">
+                                ${isMomo ? 'MỞ APP MOMO / NGÂN HÀNG QUÉT MÃ' : 'MỞ APP NGÂN HÀNG QUÉT VIETQR NAPAS 24/7'}
                             </div>
                         </div>
                         <div class="col-md">
                             <span class="section-kicker" style="color: var(--color-beige);">
-                                ${isMomo ? 'MOMO E-WALLET // INSTANT TRANSFER' : 'VIETQR 24/7 // INSTANT BANK TRANSFER'}
+                                VIETCOMBANK // VIETQR NAPAS 24/7 — QUÉT TỰ ĐIỀN SỐ TIỀN
                             </span>
-                            <h3 class="section-title mb-2" style="color: var(--color-white); font-size: 1.75rem;">
-                                SCAN QR TO COMPLETE PAYMENT
+                            <h3 class="section-title mb-2" style="color: var(--color-white); font-size: 1.85rem;">
+                                QUÉT MÃ QR ĐỂ THANH TOÁN NGAY
                             </h3>
-                            <p style="font-size: 0.85rem; color: rgba(255,255,255,0.78); margin-bottom: 16px;">
-                                Scan the QR code with your banking or MoMo app. Transfer amount and order reference are pre-filled automatically.
+                            <p style="font-size: 0.88rem; color: rgba(255,255,255,0.82); margin-bottom: 16px;">
+                                Dùng camera ứng dụng Vietcombank, MBBank, Techcombank, BIDV, MoMo... quét mã QR bên trái. Hệ thống tự động điền đúng số tiền &amp; mã đơn hàng.
                             </p>
-                            <div class="row g-2 mb-3" style="font-size: 0.84rem;">
+                            <div class="row g-3 mb-3" style="font-size: 0.88rem;">
                                 <div class="col-sm-6">
-                                    <span class="d-block" style="font-size: 0.62rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.55); font-family: var(--font-heading);">${isMomo ? 'WALLET PROVIDER' : 'BANK'}</span>
-                                    <strong>${isMomo ? 'MOMO E-WALLET' : STORE_BANK_INFO.bankName}</strong>
+                                    <span class="d-block" style="font-size: 0.64rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.6); font-family: var(--font-heading);">NGÂN HÀNG</span>
+                                    <strong>${STORE_BANK_INFO.bankName}</strong>
                                 </div>
                                 <div class="col-sm-6">
-                                    <span class="d-block" style="font-size: 0.62rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.55); font-family: var(--font-heading);">${isMomo ? 'MOMO NUMBER' : 'ACCOUNT NUMBER'}</span>
-                                    <strong>${isMomo ? STORE_BANK_INFO.momoPhone : STORE_BANK_INFO.accountDisplay}</strong>
-                                </div>
-                                <div class="col-sm-6">
-                                    <span class="d-block" style="font-size: 0.62rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.55); font-family: var(--font-heading);">ACCOUNT HOLDER</span>
+                                    <span class="d-block" style="font-size: 0.64rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.6); font-family: var(--font-heading);">CHỦ TÀI KHOẢN</span>
                                     <strong>${STORE_BANK_INFO.accountHolder}</strong>
                                 </div>
                                 <div class="col-sm-6">
-                                    <span class="d-block" style="font-size: 0.62rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.55); font-family: var(--font-heading);">EXACT AMOUNT</span>
-                                    <strong style="color: var(--color-beige); font-size: 0.96rem;">${formatVND(amountInt)}</strong>
+                                    <span class="d-block" style="font-size: 0.64rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.6); font-family: var(--font-heading);">SỐ TÀI KHOẢN</span>
+                                    <strong style="font-size: 1.05rem; letter-spacing: 0.05em;">${STORE_BANK_INFO.accountDisplay}</strong>
+                                    <button type="button" class="copy-memo-btn js-copy-acct">COPY STK</button>
                                 </div>
-                                <div class="col-12 mt-2">
-                                    <span class="d-block" style="font-size: 0.62rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.55); font-family: var(--font-heading);">TRANSFER MEMO (REQUIRED)</span>
-                                    <strong>${escapeHTML(order.order_code)}</strong>
-                                    <button type="button" class="copy-memo-btn js-copy-memo">COPY CODE</button>
+                                <div class="col-sm-6">
+                                    <span class="d-block" style="font-size: 0.64rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.6); font-family: var(--font-heading);">SỐ TIỀN CHÍNH XÁC</span>
+                                    <strong style="color: var(--color-beige); font-size: 1.08rem;">${formatVND(amountInt)}</strong>
+                                </div>
+                                <div class="col-12">
+                                    <span class="d-block" style="font-size: 0.64rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.6); font-family: var(--font-heading);">NỘI DUNG CHUYỂN KHOẢN (BẮT BUỘC)</span>
+                                    <strong style="font-size: 1rem;">${escapeHTML(order.order_code)}</strong>
+                                    <button type="button" class="copy-memo-btn js-copy-memo">COPY MÃ ĐƠN</button>
                                 </div>
                             </div>
                             <div class="d-flex flex-wrap align-items-center gap-2">
                                 <button type="button" class="btn btn-light js-confirm-payment-btn">
-                                    <i class="bi bi-check2-circle me-2"></i>I HAVE PAID — CONFIRM PAYMENT
+                                    <i class="bi bi-check2-circle me-2"></i>TÔI ĐÃ CHUYỂN KHOẢN — XÁC NHẬN ĐÃ THANH TOÁN
                                 </button>
                             </div>
                             <div class="js-confirm-payment-msg mt-2"></div>
@@ -1997,66 +2234,45 @@ window.URBAN_CATALOG = [
             const actionsHtml = `
                 <div class="bill-actions-bar no-print">
                     <button type="button" class="btn btn-dark js-print-bill-btn">
-                        <i class="bi bi-printer me-2"></i>IN BILL / PRINT RECEIPT
+                        <i class="bi bi-printer me-2"></i>IN BILL / PRINT INVOICE
+                    </button>
+                    <button type="button" class="btn btn-outline-dark js-download-pay-qr-btn">
+                        <i class="bi bi-qr-code me-2"></i>TẢI QR VIETCOMBANK
                     </button>
                     <button type="button" class="btn btn-outline-dark js-download-qr-btn">
-                        <i class="bi bi-qr-code me-2"></i>DOWNLOAD BILL QR
+                        <i class="bi bi-qr-code-scan me-2"></i>TẢI QR TRA CỨU
                     </button>
                     ${isModal ? `
-                        <button type="button" class="btn btn-outline-dark ms-auto js-close-bill-btn">CLOSE</button>
+                        <button type="button" class="btn btn-outline-dark ms-auto js-close-bill-btn">ĐÓNG</button>
                     ` : `
-                        <a href="shop.html" class="btn btn-outline-dark">CONTINUE SHOPPING</a>
-                        <a href="login.html?track=${encodeURIComponent(order.order_code)}" class="btn btn-outline-dark">TRACK ORDER</a>
+                        <a href="shop.html" class="btn btn-outline-dark">TIẾP TỤC MUA SẮM</a>
+                        <a href="login.html?track=${encodeURIComponent(order.order_code)}" class="btn btn-outline-dark">TRA CỨU ĐƠN</a>
                     `}
                 </div>
             `;
 
             targetEl.innerHTML = `${qrPayHtml}${buildBillSheetHTML(order)}${actionsHtml}`;
 
-            // 1. Tạo mã QR xác thực hóa đơn (luôn sinh local bằng QRCode.js để in sắc nét không phụ thuộc mạng)
-            const billQrEl = targetEl.querySelector('.js-bill-qr');
-            renderQRCodeInto(billQrEl, getOrderTrackUrl(order.order_code), 128);
+            // 1. Tạo mã VietQR Vietcombank chuẩn EMVCo Napas 247 ngay trên Hóa Đơn In Bill (156x156, đen-trắng sắc nét, in không trễ mạng)
+            const billPayQrEl = targetEl.querySelector('.js-bill-pay-qr');
+            const billEmvPayload = buildVietQrEmvPayload({ amount: amountInt, memo: order.order_code });
+            renderQRCodeInto(billPayQrEl, billEmvPayload, 156, 'L');
 
-            // 2. Tạo mã QR chuyển khoản (VietQR hoặc MoMo) nếu đơn chưa thanh toán
+            // 2. Tạo mã QR xác thực & tra cứu hóa đơn (128x128)
+            const billQrEl = targetEl.querySelector('.js-bill-qr');
+            renderQRCodeInto(billQrEl, getOrderTrackUrl(order.order_code), 128, 'M');
+
+            // 3. Tạo mã VietQR cỡ lớn (224x224 vector SVG) trên khung thanh toán
             if (needsQrTransfer) {
                 const payQrFrame = targetEl.querySelector('.js-pay-qr-frame');
-                const fallbackPayload = isMomo
-                    ? `2|99|${STORE_BANK_INFO.accountNo}|${STORE_BANK_INFO.accountHolder}||0|0|${amountInt}|${order.order_code}|transfer_myqr`
-                    : `VIETQR|${STORE_BANK_INFO.bankCode}|${STORE_BANK_INFO.accountNo}|${amountInt}|${order.order_code}`;
+                renderVietQrImageInto(payQrFrame, { amount: amountInt, memo: order.order_code, size: 224 });
 
-                if (isMomo) {
-                    renderQRCodeInto(payQrFrame, fallbackPayload, 180);
-                } else {
-                    const vietQrUrl = `https://img.vietqr.io/image/${STORE_BANK_INFO.bankCode}-${STORE_BANK_INFO.accountNo}-compact2.png?amount=${amountInt}&addInfo=${encodeURIComponent(order.order_code)}&accountName=${encodeURIComponent(STORE_BANK_INFO.accountHolder)}`;
-                    const img = document.createElement('img');
-                    img.alt = `VietQR ${order.order_code}`;
-                    img.width = 180;
-                    img.height = 180;
-                    img.src = vietQrUrl;
-                    img.addEventListener('error', () => {
-                        renderQRCodeInto(payQrFrame, fallbackPayload, 180);
-                    });
-                    payQrFrame.innerHTML = '';
-                    payQrFrame.appendChild(img);
-                }
+                targetEl.querySelector('.js-copy-acct')?.addEventListener('click', (ev) => {
+                    copyTextWithFeedback(STORE_BANK_INFO.accountNo, ev.currentTarget, 'COPY STK');
+                });
 
-                // Sao chép nội dung chuyển khoản
-                targetEl.querySelector('.js-copy-memo')?.addEventListener('click', async (ev) => {
-                    const btn = ev.currentTarget;
-                    try {
-                        if (navigator.clipboard && navigator.clipboard.writeText) {
-                            await navigator.clipboard.writeText(order.order_code);
-                        } else {
-                            const ta = document.createElement('textarea');
-                            ta.value = order.order_code;
-                            document.body.appendChild(ta);
-                            ta.select();
-                            document.execCommand('copy');
-                            ta.remove();
-                        }
-                        btn.textContent = 'COPIED ✓';
-                        setTimeout(() => { btn.textContent = 'COPY CODE'; }, 1800);
-                    } catch (_) {}
+                targetEl.querySelector('.js-copy-memo')?.addEventListener('click', (ev) => {
+                    copyTextWithFeedback(order.order_code, ev.currentTarget, 'COPY MÃ ĐƠN');
                 });
 
                 // Xác nhận thanh toán -> cập nhật payment_status = 'paid' trên MySQL
@@ -2064,13 +2280,13 @@ window.URBAN_CATALOG = [
                     const btn = ev.currentTarget;
                     const msgBox = targetEl.querySelector('.js-confirm-payment-msg');
                     btn.disabled = true;
-                    btn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>VERIFYING PAYMENT...';
+                    btn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>ĐANG XÁC NHẬN THANH TOÁN...';
 
                     try {
                         const res = await apiPost('order_confirm_payment', { order_code: order.order_code });
                         if (res && res.success && res.order) {
                             order = res.order;
-                            showToast('PAYMENT CONFIRMED', `Order #${order.order_code} is now marked PAID.`, null, false);
+                            showToast('ĐÃ THANH TOÁN', `Đơn hàng #${order.order_code} đã chuyển sang trạng thái PAID.`, null, false);
                             if (typeof onOrderUpdated === 'function') onOrderUpdated(order);
                             renderReceipt();
                         } else {
@@ -2078,19 +2294,19 @@ window.URBAN_CATALOG = [
                                 msgBox.innerHTML = `<div class="form-alert is-error mt-2 mb-0">${escapeHTML(res?.message || 'Unable to confirm payment.')}</div>`;
                             }
                             btn.disabled = false;
-                            btn.innerHTML = '<i class="bi bi-check2-circle me-2"></i>I HAVE PAID — CONFIRM PAYMENT';
+                            btn.innerHTML = '<i class="bi bi-check2-circle me-2"></i>TÔI ĐÃ CHUYỂN KHOẢN — XÁC NHẬN ĐÃ THANH TOÁN';
                         }
                     } catch (err) {
                         if (msgBox) {
                             msgBox.innerHTML = `<div class="form-alert is-error mt-2 mb-0">${escapeHTML(err.message)}</div>`;
                         }
                         btn.disabled = false;
-                        btn.innerHTML = '<i class="bi bi-check2-circle me-2"></i>I HAVE PAID — CONFIRM PAYMENT';
+                        btn.innerHTML = '<i class="bi bi-check2-circle me-2"></i>TÔI ĐÃ CHUYỂN KHOẢN — XÁC NHẬN ĐÃ THANH TOÁN';
                     }
                 });
             }
 
-            // 3. Nút IN BILL / PRINT RECEIPT
+            // 4. Nút IN BILL / PRINT INVOICE
             targetEl.querySelector('.js-print-bill-btn')?.addEventListener('click', () => {
                 if (isModal) {
                     document.body.classList.add('is-printing-modal');
@@ -2106,12 +2322,15 @@ window.URBAN_CATALOG = [
                 }
             });
 
-            // 4. Nút Tải mã QR PNG
+            // 5. Tải mã QR Vietcombank PNG & QR Tra cứu PNG
+            targetEl.querySelector('.js-download-pay-qr-btn')?.addEventListener('click', () => {
+                downloadQRFromContainer(targetEl.querySelector('.js-bill-pay-qr'), `VIETQR-VCB-${order.order_code}.png`);
+            });
             targetEl.querySelector('.js-download-qr-btn')?.addEventListener('click', () => {
-                downloadQRFromContainer(targetEl.querySelector('.js-bill-qr'), `URBAN-WEAR-QR-${order.order_code}.png`);
+                downloadQRFromContainer(targetEl.querySelector('.js-bill-qr'), `URBAN-WEAR-TRACK-${order.order_code}.png`);
             });
 
-            // 5. Đóng modal (nếu đang mở trong modal)
+            // 6. Đóng modal (nếu đang mở trong modal)
             targetEl.querySelector('.js-close-bill-btn')?.addEventListener('click', () => closeBillModal());
         }
 
@@ -2252,38 +2471,51 @@ window.URBAN_CATALOG = [
                             </div>
                         </div>
 
-                        <span class="section-kicker">STEP 02 // PAYMENT METHOD</span>
-                        <h3 class="section-title mb-3" style="font-size: 1.6rem;">PAYMENT</h3>
+                        <span class="section-kicker">STEP 02 // PHƯƠNG THỨC THANH TOÁN</span>
+                        <h3 class="section-title mb-3" style="font-size: 1.95rem;">CHỌN PHƯƠNG THỨC THANH TOÁN</h3>
 
-                        <label class="payment-option-card">
-                            <input type="radio" name="payment_method" value="cod" checked>
-                            <div>
-                                <strong class="d-block" style="font-family: var(--font-heading); font-size: 0.8rem;">CASH ON DELIVERY (COD)</strong>
-                                <span class="text-muted" style="font-size: 0.83rem;">Pay in cash upon inspecting your URBAN WEAR package. Includes printable QR receipt.</span>
-                            </div>
-                        </label>
-
-                        <label class="payment-option-card">
-                            <input type="radio" name="payment_method" value="bank_transfer">
-                            <div>
-                                <strong class="d-block" style="font-family: var(--font-heading); font-size: 0.8rem;">VIETQR / 24/7 BANK TRANSFER</strong>
-                                <span class="text-muted" style="font-size: 0.83rem;">Generate an exact VietQR code immediately after checkout for 40+ Vietnamese banks.</span>
-                            </div>
-                        </label>
-                        <div class="payment-detail-panel d-none" data-payment-panel="bank_transfer">
-                            <div class="row g-3 align-items-center">
-                                <div class="col-sm-7">
-                                    <div class="payment-bank-info">
-                                        <div><span>BANK</span><strong>${STORE_BANK_INFO.bankName}</strong></div>
-                                        <div><span>ACCOUNT NUMBER</span><strong>${STORE_BANK_INFO.accountDisplay}</strong></div>
-                                        <div><span>ACCOUNT HOLDER</span><strong>${STORE_BANK_INFO.accountHolder}</strong></div>
-                                        <div><span>LIVE AMOUNT</span><strong id="coBankAmount">${formatVND(initialTotals.totalAmount)}</strong></div>
-                                    </div>
-                                    <p class="text-muted mb-0 mt-2" style="font-size: 0.78rem;">Live VietQR preview updates automatically with promo codes. Official order memo &amp; printable bill QR are issued upon checkout.</p>
+                        <label class="payment-option-card is-selected">
+                            <input type="radio" name="payment_method" value="bank_transfer" checked>
+                            <span class="payment-option-icon is-vcb"><i class="bi bi-qr-code-scan"></i></span>
+                            <div class="payment-option-body">
+                                <div class="payment-option-head">
+                                    <span class="payment-option-title">CHUYỂN KHOẢN VIETQR — VIETCOMBANK</span>
+                                    <span class="payment-badge-pill is-vcb">KHUYÊN DÙNG</span>
+                                    <span class="payment-badge-pill is-beige">NAPAS 24/7</span>
                                 </div>
-                                <div class="col-sm-5 text-sm-end">
-                                    <div class="bill-qr-box d-inline-block">
-                                        <div id="coLiveVietQr" aria-label="Live VietQR preview"></div>
+                                <span class="payment-option-desc">Quét mã QR Vietcombank (<strong>VU DUC HAI &bull; 9981392491</strong>) bằng mọi App ngân hàng &mdash; tự động điền số tiền, dễ quét, miễn phí 24/7.</span>
+                            </div>
+                        </label>
+                        <div class="payment-detail-panel" data-payment-panel="bank_transfer">
+                            <div class="row g-4 align-items-center">
+                                <div class="col-md-6">
+                                    <div class="payment-bank-info" style="grid-template-columns: 1fr;">
+                                        <div>
+                                            <span>NGÂN HÀNG / BANK</span>
+                                            <strong>${STORE_BANK_INFO.bankName}</strong>
+                                        </div>
+                                        <div>
+                                            <span>CHỦ TÀI KHOẢN / ACCOUNT HOLDER</span>
+                                            <strong>${STORE_BANK_INFO.accountHolder}</strong>
+                                        </div>
+                                        <div>
+                                            <span>SỐ TÀI KHOẢN / ACCOUNT NUMBER</span>
+                                            <strong class="bank-acct-highlight">${STORE_BANK_INFO.accountDisplay}</strong>
+                                            <button type="button" class="copy-inline-btn js-copy-bank-acct">COPY STK</button>
+                                        </div>
+                                        <div>
+                                            <span>SỐ TIỀN THANH TOÁN (TỰ CẬP NHẬT)</span>
+                                            <strong id="coBankAmount" style="font-size: 1.15rem; color: #0B5D3B;">${formatVND(initialTotals.totalAmount)}</strong>
+                                        </div>
+                                    </div>
+                                    <p class="text-muted mb-0 mt-3" style="font-size: 0.82rem; line-height: 1.5;">
+                                        <i class="bi bi-phone me-1 text-dark"></i>Đưa camera điện thoại vào mã QR bên phải để quét nhanh. Sau khi đặt hàng sẽ xuất ngay <strong>Hóa đơn IN BILL đầy đủ kèm mã QR</strong>.
+                                    </p>
+                                </div>
+                                <div class="col-md-6 text-center">
+                                    <div class="payment-qr-card">
+                                        <div class="payment-qr-canvas-wrap" id="coLiveVietQr" aria-label="Vietcombank VietQR code"></div>
+                                        <div class="payment-qr-caption">VIETCOMBANK &bull; NAPAS 247 &bull; ${STORE_BANK_INFO.accountDisplay}</div>
                                     </div>
                                 </div>
                             </div>
@@ -2291,35 +2523,69 @@ window.URBAN_CATALOG = [
 
                         <label class="payment-option-card">
                             <input type="radio" name="payment_method" value="momo">
-                            <div>
-                                <strong class="d-block" style="font-family: var(--font-heading); font-size: 0.8rem;">MOMO E-WALLET</strong>
-                                <span class="text-muted" style="font-size: 0.83rem;">Fast digital wallet settlement via scannable MoMo QR code.</span>
+                            <span class="payment-option-icon is-momo"><i class="bi bi-wallet2"></i></span>
+                            <div class="payment-option-body">
+                                <div class="payment-option-head">
+                                    <span class="payment-option-title">VÍ ĐIỆN TỬ MOMO (QUÉT QR NAPAS 24/7)</span>
+                                    <span class="payment-badge-pill">NHANH 24/7</span>
+                                </div>
+                                <span class="payment-option-desc">Mở ứng dụng MoMo quét trực tiếp mã VietQR Napas 24/7 chuyển khoản tức thì vào tài khoản <strong>VU DUC HAI</strong>.</span>
                             </div>
                         </label>
                         <div class="payment-detail-panel d-none" data-payment-panel="momo">
-                            <div class="row g-3 align-items-center">
-                                <div class="col-sm-7">
-                                    <div class="payment-bank-info">
-                                        <div><span>MOMO WALLET</span><strong>${STORE_BANK_INFO.momoPhone}</strong></div>
-                                        <div><span>RECIPIENT</span><strong>${STORE_BANK_INFO.accountHolder}</strong></div>
-                                        <div><span>LIVE AMOUNT</span><strong id="coMomoAmount">${formatVND(initialTotals.totalAmount)}</strong></div>
-                                        <div><span>BILL QR</span><strong>Ready to print</strong></div>
+                            <div class="row g-4 align-items-center">
+                                <div class="col-md-6">
+                                    <div class="payment-bank-info" style="grid-template-columns: 1fr;">
+                                        <div>
+                                            <span>ỨNG DỤNG QUÉT MÃ</span>
+                                            <strong>MOMO / VIETQR NAPAS 24/7</strong>
+                                        </div>
+                                        <div>
+                                            <span>TÀI KHOẢN NHẬN (VIETCOMBANK)</span>
+                                            <strong class="bank-acct-highlight">${STORE_BANK_INFO.accountDisplay}</strong>
+                                            <button type="button" class="copy-inline-btn js-copy-bank-acct">COPY STK</button>
+                                        </div>
+                                        <div>
+                                            <span>NGƯỜI NHẬN / RECIPIENT</span>
+                                            <strong>${STORE_BANK_INFO.accountHolder}</strong>
+                                        </div>
+                                        <div>
+                                            <span>SỐ TIỀN THANH TOÁN</span>
+                                            <strong id="coMomoAmount" style="font-size: 1.15rem; color: #A50064;">${formatVND(initialTotals.totalAmount)}</strong>
+                                        </div>
                                     </div>
-                                    <p class="text-muted mb-0 mt-2" style="font-size: 0.78rem;">Scan directly with MoMo app or place order to lock your official order code &amp; print bill.</p>
+                                    <p class="text-muted mb-0 mt-3" style="font-size: 0.82rem;">Mở MoMo &rarr; chọn <strong>Quét Mã</strong> &rarr; quét mã QR bên phải (hỗ trợ chuẩn VietQR Napas 24/7).</p>
                                 </div>
-                                <div class="col-sm-5 text-sm-end">
-                                    <div class="bill-qr-box d-inline-block">
-                                        <div id="coLiveMomoQr" aria-label="Live MoMo QR preview"></div>
+                                <div class="col-md-6 text-center">
+                                    <div class="payment-qr-card">
+                                        <div class="payment-qr-canvas-wrap" id="coLiveMomoQr" aria-label="MoMo VietQR code"></div>
+                                        <div class="payment-qr-caption" style="color: #A50064;">MOMO &bull; VIETQR NAPAS 247</div>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
                         <label class="payment-option-card">
+                            <input type="radio" name="payment_method" value="cod">
+                            <span class="payment-option-icon"><i class="bi bi-truck"></i></span>
+                            <div class="payment-option-body">
+                                <div class="payment-option-head">
+                                    <span class="payment-option-title">THANH TOÁN KHI NHẬN HÀNG (COD)</span>
+                                    <span class="payment-badge-pill is-beige">KIỂM HÀNG TRƯỚC</span>
+                                </div>
+                                <span class="payment-option-desc">Thanh toán tiền mặt hoặc quét QR trên hóa đơn khi shipper giao gói hàng URBAN WEAR tận nơi.</span>
+                            </div>
+                        </label>
+
+                        <label class="payment-option-card">
                             <input type="radio" name="payment_method" value="visa">
-                            <div>
-                                <strong class="d-block" style="font-family: var(--font-heading); font-size: 0.8rem;">CREDIT / DEBIT CARD (VISA / MASTERCARD)</strong>
-                                <span class="text-muted" style="font-size: 0.83rem;">Instant settlement — marks your official printable bill PAID immediately.</span>
+                            <span class="payment-option-icon is-card"><i class="bi bi-credit-card-2-front"></i></span>
+                            <div class="payment-option-body">
+                                <div class="payment-option-head">
+                                    <span class="payment-option-title">THẺ TÍN DỤNG / GHI NỢ (VISA / MASTERCARD)</span>
+                                    <span class="payment-badge-pill">PAID NGAY</span>
+                                </div>
+                                <span class="payment-option-desc">Xác nhận thanh toán tức thì &mdash; hóa đơn IN BILL tự động đóng dấu <strong>ĐÃ THANH TOÁN / PAID</strong>.</span>
                             </div>
                         </label>
                         <div class="payment-detail-panel d-none" data-payment-panel="visa">
@@ -2422,23 +2688,27 @@ window.URBAN_CATALOG = [
         const cardExpiryInput = document.getElementById('coCardExpiry');
 
         const SUBMIT_LABELS = {
-            cod: 'PLACE ORDER & GENERATE BILL',
-            bank_transfer: 'PLACE ORDER & GENERATE VIETQR',
-            momo: 'PLACE ORDER & GENERATE MOMO QR',
-            visa: 'PAY NOW & GENERATE PAID BILL'
+            cod: 'ĐẶT HÀNG & XUẤT HÓA ĐƠN IN BILL',
+            bank_transfer: 'ĐẶT HÀNG & XUẤT BILL VIETQR VIETCOMBANK',
+            momo: 'ĐẶT HÀNG & XUẤT BILL MOMO QR',
+            visa: 'THANH TOÁN NGAY & XUẤT BILL ĐÃ PAID'
         };
 
         function getSelectedPayment() {
-            return form.querySelector('input[name="payment_method"]:checked')?.value || 'cod';
+            return form.querySelector('input[name="payment_method"]:checked')?.value || 'bank_transfer';
         }
 
         function updateSubmitLabel() {
             const method = getSelectedPayment();
-            submitBtn.textContent = SUBMIT_LABELS[method] || 'PLACE ORDER NOW';
+            submitBtn.textContent = SUBMIT_LABELS[method] || 'ĐẶT HÀNG & IN BILL';
         }
 
         function syncPaymentPanels() {
             const method = getSelectedPayment();
+            form.querySelectorAll('.payment-option-card').forEach((card) => {
+                const radio = card.querySelector('input[name="payment_method"]');
+                card.classList.toggle('is-selected', Boolean(radio && radio.checked));
+            });
             form.querySelectorAll('[data-payment-panel]').forEach((panel) => {
                 panel.classList.toggle('d-none', panel.getAttribute('data-payment-panel') !== method);
             });
@@ -2454,23 +2724,12 @@ window.URBAN_CATALOG = [
 
             const vietQrBox = document.getElementById('coLiveVietQr');
             if (vietQrBox) {
-                const vietQrUrl = `https://img.vietqr.io/image/${STORE_BANK_INFO.bankCode}-${STORE_BANK_INFO.accountNo}-compact2.png?amount=${amt}&addInfo=${encodeURIComponent('URBAN WEAR ORDER')}&accountName=${encodeURIComponent(STORE_BANK_INFO.accountHolder)}`;
-                const img = document.createElement('img');
-                img.alt = 'Live VietQR Preview';
-                img.width = 128;
-                img.height = 128;
-                img.style.objectFit = 'contain';
-                img.src = vietQrUrl;
-                img.addEventListener('error', () => {
-                    renderQRCodeInto(vietQrBox, `VIETQR|${STORE_BANK_INFO.bankCode}|${STORE_BANK_INFO.accountNo}|${amt}|URBAN WEAR ORDER`, 128);
-                });
-                vietQrBox.innerHTML = '';
-                vietQrBox.appendChild(img);
+                renderVietQrImageInto(vietQrBox, { amount: amt, memo: 'URBAN WEAR ORDER', size: 210 });
             }
 
             const momoQrBox = document.getElementById('coLiveMomoQr');
             if (momoQrBox) {
-                renderQRCodeInto(momoQrBox, `2|99|${STORE_BANK_INFO.accountNo}|${STORE_BANK_INFO.accountHolder}||0|0|${amt}|URBAN WEAR ORDER|transfer_myqr`, 128);
+                renderVietQrImageInto(momoQrBox, { amount: amt, memo: 'URBAN WEAR MOMO', size: 210 });
             }
         }
 
@@ -2541,6 +2800,9 @@ window.URBAN_CATALOG = [
 
         form.querySelectorAll('input[name="payment_method"]').forEach((radio) => {
             radio.addEventListener('change', syncPaymentPanels);
+        });
+        form.querySelectorAll('.js-copy-bank-acct').forEach((btn) => {
+            btn.addEventListener('click', () => copyTextWithFeedback(STORE_BANK_INFO.accountNo, btn, 'COPY STK'));
         });
         syncPaymentPanels();
         renderLiveCheckoutQRs(initialTotals.totalAmount);
