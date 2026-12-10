@@ -344,7 +344,7 @@ button {
 
 .header-inner {
     height: var(--header-height);
-    gap: 24px;
+    gap: 16px;
 }
 
 .header-left {
@@ -380,10 +380,11 @@ button {
 
 .main-nav {
     height: 100%;
+    min-width: 0;
 }
 
 .nav-list {
-    gap: clamp(20px, 2.4vw, 36px);
+    gap: clamp(14px, 1.5vw, 26px);
     height: 100%;
 }
 
@@ -391,6 +392,7 @@ button {
     height: 100%;
     display: flex;
     align-items: center;
+    flex-shrink: 0;
 }
 
 .nav-link {
@@ -399,10 +401,11 @@ button {
     align-items: center;
     gap: 5px;
     font-family: var(--font-heading);
-    font-size: 0.78rem;
+    font-size: 0.74rem;
     font-weight: 700;
-    letter-spacing: 0.15em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
+    white-space: nowrap;
     color: var(--color-black) !important;
     padding: 6px 0 !important;
 }
@@ -3919,5 +3922,96 @@ button {
     .bill-items-table th {
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
+    }
+}
+
+/* ==========================================================================
+   20. BILINGUAL LANGUAGE SWITCHER (VI | EN)
+   ========================================================================== */
+.lang-switcher {
+    display: inline-flex;
+    align-items: stretch;
+    border: 1px solid var(--color-black);
+    background-color: var(--color-white);
+    margin-right: 4px;
+    flex-shrink: 0;
+}
+
+.lang-btn {
+    padding: 6px 9px;
+    min-height: 30px;
+    font-family: var(--font-heading);
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-black);
+    background-color: transparent;
+    border: none;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.lang-btn + .lang-btn {
+    border-left: 1px solid var(--color-black);
+}
+
+.lang-btn:hover {
+    background-color: var(--color-gray-light);
+}
+
+.lang-btn.is-active {
+    background-color: var(--color-black);
+    color: var(--color-white);
+}
+
+.mobile-lang-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    margin-bottom: 8px;
+    border-top: 1px solid var(--border-light);
+    border-bottom: 1px solid var(--border-light);
+    font-family: var(--font-heading);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+@media (max-width: 1279.98px) {
+    .header-actions .db-status-pill {
+        display: none !important;
+    }
+}
+
+/* Font Oswald hỗ trợ đầy đủ dấu tiếng Việt sắc nét cho tiêu đề lớn khi chọn chế độ VI */
+html[lang="vi"] {
+    --font-display: 'Oswald', 'Montserrat', sans-serif;
+}
+
+html[lang="vi"] .hero-brand-label {
+    margin-bottom: 42px;
+}
+
+html[lang="vi"] .hero-title {
+    font-family: 'Oswald', 'Montserrat', sans-serif;
+    line-height: 1.24;
+    padding-top: 6px;
+}
+
+html[lang="vi"] .section-title,
+html[lang="vi"] .collection-title,
+html[lang="vi"] .story-title {
+    line-height: 1.18;
+}
+
+@media (max-width: 420px) {
+    .lang-btn {
+        padding: 4px 7px;
+        min-height: 26px;
+        font-size: 0.6rem;
     }
 }

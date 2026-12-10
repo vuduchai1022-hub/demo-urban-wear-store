@@ -52,6 +52,327 @@ window.URBAN_CATALOG = [
     const SHIPPING_FEE_DEFAULT = Number(window.DEFAULT_SHIPPING_FEE || 35000);
     const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     const PHONE_REGEX = /^[0-9+\-\s()]{9,15}$/;
+    const LANG_STORAGE_KEY = 'urban_wear_lang_v1';
+
+    let currentLang = 'vi';
+    try {
+        const savedLang = localStorage.getItem(LANG_STORAGE_KEY);
+        if (savedLang === 'en' || savedLang === 'vi') currentLang = savedLang;
+    } catch (_) {}
+
+    function isVI() {
+        return currentLang === 'vi';
+    }
+
+    function L(viText, enText) {
+        return currentLang === 'vi' ? viText : enText;
+    }
+
+    function getLang() {
+        return currentLang;
+    }
+
+    const STATIC_TEXT_VI = {
+        'FREE SHIPPING FOR ORDERS OVER 999.000 VND': 'MIỄN PHÍ GIAO HÀNG CHO ĐƠN HÀNG TỪ 999.000 VNĐ',
+        'HOME': 'TRANG CHỦ',
+        'SHOP': 'CỬA HÀNG',
+        'MEN': 'NAM',
+        'WOMEN': 'NỮ',
+        'COLLECTION': 'BỘ SƯU TẬP',
+        'ABOUT': 'VỀ CHÚNG TÔI',
+        'BY CATEGORY': 'THEO DANH MỤC',
+        'All Streetwear Archive': 'Tất cả sản phẩm Streetwear',
+        'T-Shirts — Heavyweight': 'Áo Thun — Vải Dày 280GSM',
+        'Hoodies & Knitwear': 'Hoodie & Áo Len Dệt Kim',
+        'Cargo & Wide Pants': 'Quần Cargo & Ống Rộng',
+        'Varsity & Tech Jackets': 'Áo Khoác Varsity & Technical',
+        'Caps & Utility Bags': 'Mũ Lưỡi Trai & Túi Đeo',
+        'CURATED DROPS': 'BỘ SƯU TẬP CHỌN LỌC',
+        'New Arrivals — FW26': 'Hàng Mới Về — FW26',
+        'Most Wanted / Best Sellers': 'Bán Chạy Nhất',
+        'The New Street Culture': 'Văn Hóa Đường Phố Mới',
+        'The Urban Lookbook': 'Lookbook Thời Trang',
+        'Seasonal Archive Offers': 'Ưu Đãi Theo Mùa',
+        'DROP 01 // ESSENTIAL FLEECE': 'BỘ SƯU TẬP 01 // NỈ CAO CẤP',
+        'SHOP HOODIES →': 'XEM ÁO HOODIE →',
+        'LIMITED EDITION': 'PHIÊN BẢN GIỚI HẠN',
+        'STATEMENT JACKETS →': 'XEM ÁO KHOÁC →',
+        'View All Products': 'Xem Tất Cả Sản Phẩm',
+        'T-Shirts': 'Áo Thun',
+        'Hoodies': 'Áo Hoodie',
+        'Pants': 'Quần',
+        'Jackets': 'Áo Khoác',
+        'Accessories': 'Phụ Kiện',
+        'SHOPPING BAG': 'GIỎ HÀNG',
+        'SIGN IN / ACCOUNT': 'ĐĂNG NHẬP / TÀI KHOẢN',
+        'REGISTER MEMBER': 'ĐĂNG KÝ THÀNH VIÊN',
+        'EXPLORE ARCHIVE': 'KHÁM PHÁ BỘ SƯU TẬP',
+        'SUPPORT: 09:00 – 22:00 DAILY': 'HỖ TRỢ: 09:00 – 22:00 HẰNG NGÀY',
+        'INSTANT ARCHIVE SEARCH': 'TÌM KIẾM SẢN PHẨM NHANH',
+        'ESC / CLOSE ✕': 'ESC / ĐÓNG ✕',
+        'SEARCH': 'TÌM KIẾM',
+        'TRENDING:': 'XU HƯỚNG:',
+        'SHOPPING BAG (': 'GIỎ HÀNG (',
+        'SUBTOTAL': 'TẠM TÍNH',
+        'Taxes included. Shipping & member codes calculated at checkout.': 'Đã bao gồm VAT. Phí vận chuyển & mã ưu đãi được tính khi thanh toán.',
+        'Taxes included. Shipping calculated at checkout.': 'Đã bao gồm VAT. Phí vận chuyển được tính tại bước thanh toán.',
+        'PROCEED TO CHECKOUT': 'TIẾN HÀNH THANH TOÁN',
+        'VIEW SHOPPING BAG': 'XEM CHI TIẾT GIỎ HÀNG',
+        'DEFINE YOUR OWN STYLE.': 'KHẲNG ĐỊNH PHONG CÁCH RIÊNG.',
+        '“Fashion is not about following trends. It\'s about creating your own identity.”': '“Thời trang không phải là chạy theo xu hướng — mà là kiến tạo bản sắc riêng của chính bạn.”',
+        'SHOP NOW': 'MUA NGAY',
+        'EXPLORE COLLECTION': 'KHÁM PHÁ BỘ SƯU TẬP',
+        'AUTUMN / WINTER 2026': 'THU / ĐÔNG 2026',
+        'EDITORIAL DROP 01 // ARCHIVE': 'BỘ SƯU TẬP 01 // ARCHIVE',
+        'CURATED DEPARTMENTS': 'DANH MỤC NỔI BẬT',
+        'SHOP BY CATEGORY': 'MUA SẮM THEO DANH MỤC',
+        'EXPLORE FULL ARCHIVE': 'XEM TOÀN BỘ SẢN PHẨM',
+        'EXPLORE': 'KHÁM PHÁ',
+        'LATEST DROP // FW26': 'BỘ SƯU TẬP MỚI // FW26',
+        'NEW ARRIVALS': 'SẢN PHẨM MỚI VỀ',
+        'Discover the latest additions to our collection.': 'Khám phá những thiết kế streetwear mới nhất vừa ra mắt.',
+        'VIEW NEW DROP': 'XEM HÀNG MỚI',
+        'CAPSULE COLLECTION 2026': 'BỘ SƯU TẬP ĐẶC BIỆT 2026',
+        'THE NEW STREET CULTURE': 'VĂN HÓA ĐƯỜNG PHỐ MỚI',
+        '“Made for those who refuse to blend in.”': '“Dành cho những cá tính không chịu hòa lẫn.”',
+        'Constructed from heavyweight 480GSM French terry, custom mineral-washed jersey, and structured technical outerwear. Every silhouette balances raw street energy with contemporary minimalist tailoring.': 'Chế tác từ nỉ French Terry 480GSM dày dặn, cotton wash khoáng đặc biệt và áo khoác technical chuẩn phom. Mỗi thiết kế cân bằng giữa năng lượng đường phố và sự tối giản cao cấp.',
+        'DISCOVER NOW': 'KHÁM PHÁ NGAY',
+        'ESSENTIAL ICONS': 'BIỂU TƯỢNG BÁN CHẠY',
+        'MOST WANTED': 'SẢN PHẨM BÁN CHẠY NHẤT',
+        'Signature silhouettes defined and worn by our street community.': 'Những thiết kế bán chạy nhất được cộng đồng Streetwear yêu thích.',
+        'VIEW ALL PRODUCTS': 'XEM TẤT CẢ SẢN PHẨM',
+        'BRAND MANIFESTO': 'TUYÊN NGÔN THƯƠNG HIỆU',
+        'MORE THAN JUST FASHION.': 'HƠN CẢ THỜI TRANG.',
+        '“URBAN WEAR represents a generation that creates its own identity. We believe fashion is not about fitting in. It is about standing out.”': '“URBAN WEAR đại diện cho thế hệ tự tạo nên bản sắc riêng. Chúng tôi tin rằng thời trang không phải để hòa nhập — mà là để nổi bật.”',
+        'Rooted in urban architecture, underground soundscapes, and elevated minimalism, our studio crafts enduring garments stripped of unnecessary noise—focusing relentlessly on proportion, fabric weight, and authentic self-expression.': 'Lấy cảm hứng từ kiến trúc đô thị và chủ nghĩa tối giản đương đại, studio của chúng tôi tạo nên những trang phục bền vững — tập trung tuyệt đối vào phom dáng, định lượng vải và cá tính nguyên bản.',
+        'SIGNATURE FLEECE': 'VẢI NỈ ĐẶC TRƯNG',
+        'COMBED COTTON': 'COTTON CHẢI KỸ',
+        'LIMITED': 'GIỚI HẠN',
+        'SMALL-BATCH DROPS': 'SẢN XUẤT SỐ LƯỢNG ÍT',
+        'OUR STORY': 'CÂU CHUYỆN THƯƠNG HIỆU',
+        'DESIGNED FOR INDIVIDUALS': 'THIẾT KẾ CHO CÁ TÍNH RIÊNG',
+        'EDITORIAL ARCHIVE // ISSUE 01': 'TẠP CHÍ ẢNH // SỐ 01',
+        'THE URBAN LOOKBOOK.': 'LOOKBOOK URBAN WEAR.',
+        'Visual narratives captured across concrete streets and minimalist studios.': 'Những khung hình thời trang đường phố mang đậm hơi thở đô thị tối giản.',
+        'SHOP ALL OUTFITS': 'MUA TẤT CẢ OUTFIT',
+        'SHOP LOOK': 'XEM SẢN PHẨM',
+        'FREE SHIPPING': 'MIỄN PHÍ VẬN CHUYỂN',
+        'Complimentary express nationwide shipping on orders over 999.000 VND.': 'Miễn phí giao hàng nhanh toàn quốc cho đơn hàng từ 999.000 VNĐ.',
+        'EASY RETURNS': 'ĐỔI TRẢ DỄ DÀNG',
+        '14-day effortless size exchange and return policy on all unworn pieces.': 'Hỗ trợ đổi size và đổi trả miễn phí trong 14 ngày với sản phẩm còn tem mác.',
+        'SECURE PAYMENT': 'THANH TOÁN AN TOÀN',
+        '256-bit SSL encrypted checkout via Visa, Mastercard, VNPAY, MoMo & COD.': 'Hỗ trợ VietQR Vietcombank, MoMo, Visa, Mastercard và thanh toán khi nhận hàng (COD).',
+        'CUSTOMER SUPPORT': 'HỖ TRỢ KHÁCH HÀNG',
+        'Dedicated sizing & styling concierge ready to assist from 09:00 – 22:00.': 'Đội ngũ tư vấn chọn size & phối đồ sẵn sàng hỗ trợ mỗi ngày từ 09:00 – 22:00.',
+        'PRIVATE DROP LIST': 'DANH SÁCH ƯU ĐÃI RIÊNG',
+        'JOIN THE URBAN COMMUNITY.': 'THAM GIA CỘNG ĐỒNG URBAN WEAR.',
+        'Get exclusive access to new drops, special offers and more.': 'Nhận thông báo sớm về các bộ sưu tập giới hạn và mã giảm giá độc quyền.',
+        'SUBSCRIBE': 'ĐĂNG KÝ',
+        'FOLLOW OUR JOURNEY.': 'THEO DÕI HÀNH TRÌNH CỦA CHÚNG TÔI.',
+        'FOLLOW ON INSTAGRAM': 'THEO DÕI INSTAGRAM',
+        'Contemporary streetwear house engineered for individuals who create their own identity. Heavyweight fabrics, minimalist editorial silhouettes, and uncompromising urban attitude.': 'Thương hiệu thời trang Streetwear đương đại dành cho những cá nhân kiến tạo bản sắc riêng. Chất liệu vải dày cao cấp, phom dáng tối giản và đậm chất đường phố.',
+        'New Arrivals': 'Hàng Mới Về',
+        'Best Sellers': 'Bán Chạy Nhất',
+        'Men': 'Nam',
+        'Women': 'Nữ',
+        'CUSTOMER SERVICE': 'CHĂM SÓC KHÁCH HÀNG',
+        'Contact': 'Liên Hệ',
+        'Shipping Policy': 'Chính Sách Vận Chuyển',
+        'Return Policy': 'Chính Sách Đổi Trả',
+        'FAQ': 'Câu Hỏi Thường Gặp',
+        'Size Guide': 'Bảng Hướng Dẫn Size',
+        'FOLLOW US': 'THEO DÕI',
+        'FLAGSHIP: D1, SAIGON': 'CỬA HÀNG: QUẬN 1, TP.HCM',
+        'Privacy Policy': 'Chính Sách Bảo Mật',
+        'Terms & Conditions': 'Điều Khoản & Điều Kiện',
+        'SHOP ARCHIVE': 'CỬA HÀNG',
+        'CATEGORY': 'DANH MỤC',
+        'GENDER': 'GIỚI TÍNH',
+        "MEN'S & UNISEX": 'NAM & UNISEX',
+        "WOMEN'S & UNISEX": 'NỮ & UNISEX',
+        'PURE UNISEX': 'CHUẨN UNISEX',
+        'SIZE': 'KÍCH CỠ',
+        'PRICE CEILING': 'MỨC GIÁ',
+        'Under 600.000 VNĐ': 'Dưới 600.000 VNĐ',
+        'Under 1.000.000 VNĐ': 'Dưới 1.000.000 VNĐ',
+        'Under 1.500.000 VNĐ': 'Dưới 1.500.000 VNĐ',
+        'ON SALE / ARCHIVE OFFERS': 'ĐANG GIẢM GIÁ',
+        'RESET ALL FILTERS': 'XÓA TẤT CẢ BỘ LỌC',
+        'SORT:': 'SẮP XẾP:',
+        'FEATURED ARCHIVE': 'NỔI BẬT',
+        'NEWEST DROPS': 'MỚI NHẤT',
+        'PRICE: LOW TO HIGH': 'GIÁ: THẤP ĐẾN CAO',
+        'PRICE: HIGH TO LOW': 'GIÁ: CAO ĐẾN THẤP',
+        'YOUR SHOPPING BAG': 'GIỎ HÀNG CỦA BẠN',
+        'BAG': 'GIỎ HÀNG',
+        'SECURE CHECKOUT': 'THANH TOÁN AN TOÀN',
+        'URBAN WEAR INNER CIRCLE': 'THÀNH VIÊN URBAN WEAR',
+        'MEMBER ACCOUNT & ORDERS': 'TÀI KHOẢN & ĐƠN HÀNG',
+        'PRODUCT DETAIL': 'CHI TIẾT SẢN PHẨM',
+        'VERIFIED FEEDBACK': 'ĐÁNH GIÁ ĐÃ XÁC THỰC',
+        'COMMUNITY REVIEWS': 'ĐÁNH GIÁ TỪ KHÁCH HÀNG',
+        'WRITE A REVIEW': 'VIẾT ĐÁNH GIÁ SẢN PHẨM',
+        'RATING': 'ĐÁNH GIÁ SAO',
+        'YOUR REVIEW': 'NHẬN XÉT CỦA BẠN',
+        'SUBMIT REVIEW': 'GỬI ĐÁNH GIÁ',
+        'YOU MAY ALSO LIKE': 'CÓ THỂ BẠN SẼ THÍCH',
+        'RELATED ARCHIVE': 'SẢN PHẨM TƯƠNG TỰ',
+        '★★★★★ — 5 / 5 (Exceptional)': '★★★★★ — 5 / 5 (Xuất sắc)',
+        '★★★★☆ — 4 / 5 (Great Quality)': '★★★★☆ — 4 / 5 (Chất lượng tốt)',
+        '★★★☆☆ — 3 / 5 (Average)': '★★★☆☆ — 3 / 5 (Bình thường)',
+        '★★☆☆☆ — 2 / 5 (Below Expectation)': '★★☆☆☆ — 2 / 5 (Chưa như kỳ vọng)',
+        '★☆☆☆☆ — 1 / 5 (Poor)': '★☆☆☆☆ — 1 / 5 (Kém)'
+    };
+
+    const STATIC_PLACEHOLDER_VI = {
+        'Search streetwear (e.g., Acid Wash, Hoodie, Cargo, Varsity...)': 'Tìm sản phẩm (VD: Hoodie, Áo thun, Cargo, Varsity...)',
+        'Search streetwear...': 'Tìm kiếm sản phẩm streetwear...',
+        'Filter by keyword...': 'Lọc theo từ khóa...',
+        'Enter your email address': 'Nhập địa chỉ email của bạn',
+        'Share your thoughts on fabric quality, sizing, and fit...': 'Chia sẻ cảm nhận về chất liệu vải, phom dáng và chọn size...'
+    };
+
+    const CATEGORY_NAME_VI = {
+        't-shirts': 'ÁO THUN',
+        'hoodies': 'ÁO HOODIE',
+        'pants': 'QUẦN',
+        'jackets': 'ÁO KHOÁC',
+        'accessories': 'PHỤ KIỆN'
+    };
+
+    function getCategoryDisplayName(cat) {
+        if (!cat) return '';
+        const slug = String(cat.slug || cat.category || '').toLowerCase();
+        if (isVI() && CATEGORY_NAME_VI[slug]) return CATEGORY_NAME_VI[slug];
+        return cat.name || cat.category_name || slug.toUpperCase();
+    }
+
+    function applyStaticPageTranslations() {
+        document.documentElement.lang = currentLang;
+
+        // 1. Duyệt các text node trên trang (chỉ dịch các nút văn bản có trong từ điển, giữ nguyên icon & cấu trúc DOM)
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+        const textNodes = [];
+        let node = walker.nextNode();
+        while (node) {
+            const parent = node.parentElement;
+            if (parent && !['SCRIPT', 'STYLE', 'NOSCRIPT', 'CODE'].includes(parent.tagName)) {
+                textNodes.push(node);
+            }
+            node = walker.nextNode();
+        }
+
+        textNodes.forEach((tn) => {
+            if (tn._i18nEn === undefined) {
+                const raw = tn.nodeValue || '';
+                const trimmed = raw.trim();
+                if (trimmed && STATIC_TEXT_VI[trimmed]) {
+                    tn._i18nEn = raw;
+                    tn._i18nKey = trimmed;
+                }
+            }
+            if (tn._i18nKey) {
+                if (currentLang === 'vi') {
+                    const leading = (tn._i18nEn.match(/^\s*/) || [''])[0];
+                    const trailing = (tn._i18nEn.match(/\s*$/) || [''])[0];
+                    tn.nodeValue = `${leading}${STATIC_TEXT_VI[tn._i18nKey]}${trailing}`;
+                } else {
+                    tn.nodeValue = tn._i18nEn;
+                }
+            }
+        });
+
+        // 2. Placeholder trên input / textarea
+        document.querySelectorAll('input[placeholder], textarea[placeholder]').forEach((el) => {
+            if (!el.dataset.i18nPhEn) {
+                const ph = el.getAttribute('placeholder') || '';
+                if (STATIC_PLACEHOLDER_VI[ph]) {
+                    el.dataset.i18nPhEn = ph;
+                }
+            }
+            if (el.dataset.i18nPhEn) {
+                el.setAttribute(
+                    'placeholder',
+                    currentLang === 'vi' ? STATIC_PLACEHOLDER_VI[el.dataset.i18nPhEn] : el.dataset.i18nPhEn
+                );
+            }
+        });
+
+        // 3. Nhãn Mobile language row nếu có
+        document.querySelectorAll('.js-mobile-lang-label').forEach((el) => {
+            el.textContent = L('NGÔN NGỮ / LANGUAGE', 'LANGUAGE');
+        });
+    }
+
+    function syncLangButtonsUI() {
+        document.querySelectorAll('.lang-btn[data-set-lang]').forEach((btn) => {
+            const active = btn.getAttribute('data-set-lang') === currentLang;
+            btn.classList.toggle('is-active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+    }
+
+    function buildLangSwitcherHTML() {
+        return `
+            <div class="lang-switcher no-print" role="group" aria-label="Language switcher">
+                <button type="button" class="lang-btn ${currentLang === 'vi' ? 'is-active' : ''}" data-set-lang="vi" title="Tiếng Việt">VI</button>
+                <button type="button" class="lang-btn ${currentLang === 'en' ? 'is-active' : ''}" data-set-lang="en" title="English">EN</button>
+            </div>
+        `;
+    }
+
+    function mountLanguageSwitchers() {
+        const headerActions = document.querySelector('.header-actions');
+        if (headerActions && !headerActions.querySelector('.lang-switcher')) {
+            const temp = document.createElement('div');
+            temp.innerHTML = buildLangSwitcherHTML().trim();
+            const switcher = temp.firstElementChild;
+            const searchBtn = headerActions.querySelector('#searchOpenBtn');
+            if (searchBtn) {
+                headerActions.insertBefore(switcher, searchBtn);
+            } else {
+                headerActions.prepend(switcher);
+            }
+        }
+
+        const mobileCta = document.querySelector('.mobile-drawer-cta');
+        if (mobileCta && !mobileCta.querySelector('.mobile-lang-row')) {
+            const row = document.createElement('div');
+            row.className = 'mobile-lang-row';
+            row.innerHTML = `<span class="js-mobile-lang-label">${L('NGÔN NGỮ / LANGUAGE', 'LANGUAGE')}</span>${buildLangSwitcherHTML()}`;
+            mobileCta.prepend(row);
+        }
+
+        syncLangButtonsUI();
+    }
+
+    let lastHomeData = null;
+
+    function setLang(nextLang) {
+        const normalized = nextLang === 'en' ? 'en' : 'vi';
+        if (normalized === currentLang) return;
+        currentLang = normalized;
+        try {
+            localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+        } catch (_) {}
+
+        syncLangButtonsUI();
+        applyStaticPageTranslations();
+        updateDbIndicators(isBackendOnline);
+        renderCartUI();
+        if (lastHomeData) {
+            renderHomeDynamicGrids(lastHomeData);
+        }
+        window.dispatchEvent(new CustomEvent('urban:lang-changed', { detail: { lang: currentLang } }));
+    }
+
+    document.addEventListener('click', (e) => {
+        const langBtn = e.target.closest('.lang-btn[data-set-lang]');
+        if (langBtn) {
+            e.preventDefault();
+            setLang(langBtn.getAttribute('data-set-lang'));
+        }
+    });
 
     let catalog = Array.isArray(window.URBAN_CATALOG) ? window.URBAN_CATALOG : [];
     let categoriesList = Array.isArray(window.URBAN_CATEGORIES) ? window.URBAN_CATEGORIES : [];
@@ -126,9 +447,9 @@ window.URBAN_CATALOG = [
 
         let mainBadge = '';
         if (badgeMode === 'new' || (badgeMode === 'auto' && p.is_new)) {
-            mainBadge = '<span class="badge badge-new">NEW</span>';
+            mainBadge = `<span class="badge badge-new">${L('MỚI', 'NEW')}</span>`;
         } else if (badgeMode === 'bestseller' || (badgeMode === 'auto' && p.is_bestseller)) {
-            mainBadge = '<span class="badge badge-bestseller">BEST SELLER</span>';
+            mainBadge = `<span class="badge badge-bestseller">${L('BÁN CHẠY', 'BEST SELLER')}</span>`;
         }
 
         const saleBadge = hasSale ? `<span class="badge badge-sale">-${discount}%</span>` : '';
@@ -149,13 +470,13 @@ window.URBAN_CATALOG = [
                             <img src="${escapeHTML(p.image_secondary || p.image_primary)}" alt="${escapeHTML(p.name)} — Alternate" class="product-img product-img-secondary" loading="lazy">
                         </a>
                         <div class="product-quick-actions">
-                            <button type="button" class="action-chip action-quickview js-quick-view" data-product-id="${Number(p.id)}">QUICK VIEW</button>
-                            <button type="button" class="action-chip action-addcart js-add-to-cart" data-product-id="${Number(p.id)}">ADD TO CART</button>
+                            <button type="button" class="action-chip action-quickview js-quick-view" data-product-id="${Number(p.id)}">${L('XEM NHANH', 'QUICK VIEW')}</button>
+                            <button type="button" class="action-chip action-addcart js-add-to-cart" data-product-id="${Number(p.id)}">${L('THÊM GIỎ', 'ADD TO CART')}</button>
                         </div>
                     </div>
                     <div class="product-card-info">
                         <div class="product-meta-top">
-                            <span class="product-cat">${escapeHTML(p.category_name || '')}</span>
+                            <span class="product-cat">${escapeHTML(getCategoryDisplayName(p))}</span>
                             <div class="product-swatches">${swatches}</div>
                         </div>
                         <h3 class="product-title">
@@ -186,11 +507,11 @@ window.URBAN_CATALOG = [
         if (path.endsWith('shop.html')) {
             navLinks.forEach((link) => link.classList.remove('is-active'));
             navLinks.forEach((link) => {
-                const text = link.textContent.trim().toUpperCase();
-                if (gender === 'men' && text === 'MEN') link.classList.add('is-active');
-                else if (gender === 'women' && text === 'WOMEN') link.classList.add('is-active');
-                else if (collection && text === 'COLLECTION') link.classList.add('is-active');
-                else if (!gender && !collection && text === 'SHOP') link.classList.add('is-active');
+                const href = (link.getAttribute('href') || '').toLowerCase();
+                if (gender === 'men' && href.includes('gender=men')) link.classList.add('is-active');
+                else if (gender === 'women' && href.includes('gender=women')) link.classList.add('is-active');
+                else if (collection && href.includes('collection=')) link.classList.add('is-active');
+                else if (!gender && !collection && href === 'shop.html') link.classList.add('is-active');
             });
         }
     }
@@ -576,9 +897,15 @@ window.URBAN_CATALOG = [
             shippingMeterFill.style.width = `${pct}%`;
 
             if (subtotal >= FREE_SHIPPING_LIMIT) {
-                shippingMeterText.innerHTML = 'You have unlocked <strong>FREE EXPRESS SHIPPING</strong>.';
+                shippingMeterText.innerHTML = L(
+                    'Chúc mừng! Đơn hàng của bạn được <strong>MIỄN PHÍ GIAO HÀNG NHANH</strong>.',
+                    'You have unlocked <strong>FREE EXPRESS SHIPPING</strong>.'
+                );
             } else {
-                shippingMeterText.innerHTML = `Add <strong>${formatVND(remainingFreeShip)}</strong> more to unlock <strong>FREE SHIPPING</strong>.`;
+                shippingMeterText.innerHTML = L(
+                    `Mua thêm <strong>${formatVND(remainingFreeShip)}</strong> để được <strong>MIỄN PHÍ VẬN CHUYỂN</strong>.`,
+                    `Add <strong>${formatVND(remainingFreeShip)}</strong> more to unlock <strong>FREE SHIPPING</strong>.`
+                );
             }
         }
 
@@ -588,8 +915,8 @@ window.URBAN_CATALOG = [
             if (cartDrawerFooter) cartDrawerFooter.style.display = 'none';
             cartDrawerItems.innerHTML = `
                 <div class="cart-empty-state">
-                    <p>YOUR SHOPPING BAG IS CURRENTLY EMPTY.</p>
-                    <a href="shop.html" class="btn btn-dark">EXPLORE COLLECTION</a>
+                    <p>${L('GIỎ HÀNG CỦA BẠN ĐANG TRỐNG.', 'YOUR SHOPPING BAG IS CURRENTLY EMPTY.')}</p>
+                    <a href="shop.html" class="btn btn-dark">${L('KHÁM PHÁ BỘ SƯU TẬP', 'EXPLORE COLLECTION')}</a>
                 </div>
             `;
             return;
@@ -680,7 +1007,7 @@ window.URBAN_CATALOG = [
                         <p class="qv-desc">${escapeHTML(product.short_desc)}</p>
 
                         <div class="qv-option-group">
-                            <span class="qv-option-label">COLOR: <strong id="qvColorName">${escapeHTML(selectedColor)}</strong></span>
+                            <span class="qv-option-label">${L('MÀU SẮC:', 'COLOR:')} <strong id="qvColorName">${escapeHTML(selectedColor)}</strong></span>
                             <div class="qv-color-list">
                                 ${(product.colors || []).map((c, idx) => `
                                     <button type="button" class="qv-color-btn ${idx === 0 ? 'is-selected' : ''}" data-color="${escapeHTML(c.name)}">
@@ -692,7 +1019,7 @@ window.URBAN_CATALOG = [
                         </div>
 
                         <div class="qv-option-group">
-                            <span class="qv-option-label">SIZE: <strong id="qvSizeName">${escapeHTML(selectedSize)}</strong></span>
+                            <span class="qv-option-label">${L('KÍCH CỠ:', 'SIZE:')} <strong id="qvSizeName">${escapeHTML(selectedSize)}</strong></span>
                             <div class="qv-size-list">
                                 ${(product.sizes || []).map((s, idx) => `
                                     <button type="button" class="qv-size-btn ${idx === 0 ? 'is-selected' : ''}" data-size="${escapeHTML(s)}">
@@ -709,12 +1036,12 @@ window.URBAN_CATALOG = [
                                 <button type="button" id="qvQtyPlus">+</button>
                             </div>
                             <button type="button" class="btn btn-dark flex-grow-1" id="qvAddCartBtn">
-                                ADD TO CART
+                                ${L('THÊM VÀO GIỎ HÀNG', 'ADD TO CART')}
                             </button>
                         </div>
 
                         <a href="product-detail.html?id=${Number(product.id)}" class="qv-full-link">
-                            VIEW FULL PRODUCT DETAILS →
+                            ${L('XEM CHI TIẾT SẢN PHẨM →', 'VIEW FULL PRODUCT DETAILS →')}
                         </a>
                     </div>
                 </div>
@@ -766,88 +1093,125 @@ window.URBAN_CATALOG = [
     if (quickViewBackdrop) quickViewBackdrop.addEventListener('click', closeQuickView);
 
     /* ----------------------------------------------------------------------
-       POLICY & SIZE GUIDE MODAL (KHẮC PHỤC 6 LINK FOOTER CHẾT)
+       POLICY & SIZE GUIDE MODAL (SONG NGỮ VI / EN)
        ---------------------------------------------------------------------- */
-    const POLICY_CONTENT = {
-        '#shipping-policy': {
-            kicker: 'CUSTOMER SERVICE // DELIVERY',
-            title: 'SHIPPING POLICY',
-            html: `
-                <p class="mb-3">All URBAN WEAR orders are dispatched from our Saigon Flagship Atelier within 24 hours of confirmation.</p>
-                <ul class="mb-3" style="list-style: disc; padding-left: 20px; display: flex; flex-direction: column; gap: 8px;">
-                    <li><strong>Complimentary Express Shipping:</strong> Automatically applied to orders over <strong>999.000 VNĐ</strong> nationwide.</li>
-                    <li><strong>Standard Flat Rate:</strong> 35.000 VNĐ for orders under 999.000 VNĐ.</li>
-                    <li><strong>Estimated Transit:</strong> 1–2 business days (HCMC & Hanoi), 2–4 business days (other provinces).</li>
-                </ul>
-            `
-        },
-        '#return-policy': {
-            kicker: 'CUSTOMER SERVICE // EXCHANGES',
-            title: 'RETURN & EXCHANGE POLICY',
-            html: `
-                <p class="mb-3">We stand behind every heavyweight stitch. If the fit is not exact, we offer a seamless 14-day return and size exchange window.</p>
-                <ul class="mb-3" style="list-style: disc; padding-left: 20px; display: flex; flex-direction: column; gap: 8px;">
-                    <li>Garments must remain unworn, unwashed, and include all original hangtags and packaging.</li>
-                    <li>First size exchange is complimentary nationwide.</li>
-                    <li>Contact <strong>concierge@urbanwear.vn</strong> or hotline <strong>1900 9988</strong> with your Order Code (UW-...).</li>
-                </ul>
-            `
-        },
-        '#faq': {
-            kicker: 'CUSTOMER SERVICE // HELP',
-            title: 'FREQUENTLY ASKED QUESTIONS',
-            html: `
-                <div class="mb-3">
-                    <strong class="d-block mb-1">How do URBAN WEAR silhouettes fit?</strong>
-                    <p class="text-muted">All tees and hoodies are cut in our signature boxy, drop-shoulder streetwear proportion. Stay true to size for an architectural relaxed fit, or size down once for a closer silhouette.</p>
-                </div>
-                <div class="mb-3">
-                    <strong class="d-block mb-1">How can I track my order?</strong>
-                    <p class="text-muted">Visit the <a href="login.html" class="text-decoration-underline fw-bold">Account &amp; Orders</a> page and enter your official <code>UW-...</code> order code in the Guest Order Lookup bar.</p>
-                </div>
-                <div>
-                    <strong class="d-block mb-1">Which payment methods are accepted?</strong>
-                    <p class="text-muted">We accept Cash on Delivery (COD), VNPAY QR Bank Transfer, MoMo E-Wallet, Visa, and Mastercard.</p>
-                </div>
-            `
-        },
-        '#size-guide': {
-            kicker: 'ATELIER SPECIFICATIONS',
-            title: 'STREETWEAR SIZE GUIDE (CM)',
-            html: `
-                <p class="text-muted mb-2">Measurements apply to URBAN WEAR signature Boxy Tees (280GSM) and Heavyweight Hoodies (480GSM).</p>
-                <table class="size-guide-table">
-                    <thead>
-                        <tr><th>SIZE</th><th>CHEST WIDTH</th><th>BODY LENGTH</th><th>HEIGHT (CM)</th><th>WEIGHT (KG)</th></tr>
-                    </thead>
-                    <tbody>
-                        <tr><td><strong>S</strong></td><td>56</td><td>68</td><td>160 – 168</td><td>50 – 62</td></tr>
-                        <tr><td><strong>M</strong></td><td>59</td><td>71</td><td>168 – 175</td><td>62 – 72</td></tr>
-                        <tr><td><strong>L</strong></td><td>62</td><td>74</td><td>175 – 182</td><td>72 – 84</td></tr>
-                        <tr><td><strong>XL</strong></td><td>65</td><td>77</td><td>182 – 190</td><td>84 – 96</td></tr>
-                    </tbody>
-                </table>
-            `
-        },
-        '#privacy-policy': {
-            kicker: 'LEGAL // DATA PROTECTION',
-            title: 'PRIVACY POLICY',
-            html: `
-                <p class="mb-3">URBAN WEAR respects your privacy. Personal details collected during checkout or account registration are used exclusively to fulfill orders, verify shipping addresses, and provide requested drop notifications.</p>
-                <p class="text-muted">All passwords are encrypted using one-way <code>bcrypt</code> hashing and are never stored in plain text or shared with third parties.</p>
-            `
-        },
-        '#terms-conditions': {
-            kicker: 'LEGAL // STORE TERMS',
-            title: 'TERMS & CONDITIONS',
-            html: `
-                <p class="mb-3">By placing an order on URBAN WEAR, you agree that all pricing is displayed in Vietnamese Dong (VNĐ) inclusive of VAT. Limited-edition archive drops are allocated on a first-confirmed basis and verified against live inventory at checkout.</p>
-                <p class="text-muted">For any legal or wholesale inquiries, reach us at <strong>concierge@urbanwear.vn</strong>.</p>
-            `
-        }
-    };
+    function getPolicyContent(hashKey) {
+        const docs = {
+            '#shipping-policy': {
+                kicker: L('CHĂM SÓC KHÁCH HÀNG // VẬN CHUYỂN', 'CUSTOMER SERVICE // DELIVERY'),
+                title: L('CHÍNH SÁCH VẬN CHUYỂN', 'SHIPPING POLICY'),
+                html: L(`
+                    <p class="mb-3">Mọi đơn hàng URBAN WEAR được đóng gói và bàn giao vận chuyển từ Flagship Atelier TP.HCM trong vòng 24 giờ sau khi xác nhận.</p>
+                    <ul class="mb-3" style="list-style: disc; padding-left: 20px; display: flex; flex-direction: column; gap: 8px;">
+                        <li><strong>Miễn phí giao hàng nhanh:</strong> Tự động áp dụng cho đơn từ <strong>999.000 VNĐ</strong> toàn quốc.</li>
+                        <li><strong>Phí đồng giá tiêu chuẩn:</strong> 35.000 VNĐ cho đơn hàng dưới 999.000 VNĐ.</li>
+                        <li><strong>Thời gian dự kiến:</strong> 1–2 ngày làm việc (TP.HCM &amp; Hà Nội), 2–4 ngày làm việc (tỉnh thành khác).</li>
+                    </ul>
+                `, `
+                    <p class="mb-3">All URBAN WEAR orders are dispatched from our Saigon Flagship Atelier within 24 hours of confirmation.</p>
+                    <ul class="mb-3" style="list-style: disc; padding-left: 20px; display: flex; flex-direction: column; gap: 8px;">
+                        <li><strong>Complimentary Express Shipping:</strong> Automatically applied to orders over <strong>999.000 VNĐ</strong> nationwide.</li>
+                        <li><strong>Standard Flat Rate:</strong> 35.000 VNĐ for orders under 999.000 VNĐ.</li>
+                        <li><strong>Estimated Transit:</strong> 1–2 business days (HCMC &amp; Hanoi), 2–4 business days (other provinces).</li>
+                    </ul>
+                `)
+            },
+            '#return-policy': {
+                kicker: L('CHĂM SÓC KHÁCH HÀNG // ĐỔI TRẢ', 'CUSTOMER SERVICE // EXCHANGES'),
+                title: L('CHÍNH SÁCH ĐỔI TRẢ & ĐỔI SIZE', 'RETURN & EXCHANGE POLICY'),
+                html: L(`
+                    <p class="mb-3">Chúng tôi cam kết chất lượng từng đường may. Nếu chưa vừa size, URBAN WEAR hỗ trợ đổi trả &amp; đổi size trong vòng 14 ngày.</p>
+                    <ul class="mb-3" style="list-style: disc; padding-left: 20px; display: flex; flex-direction: column; gap: 8px;">
+                        <li>Sản phẩm chưa qua sử dụng, chưa giặt và còn nguyên tem mác, bao bì.</li>
+                        <li>Miễn phí đổi size lần đầu toàn quốc.</li>
+                        <li>Liên hệ <strong>concierge@urbanwear.vn</strong> hoặc Hotline <strong>1900 9988</strong> kèm mã đơn (UW-...).</li>
+                    </ul>
+                `, `
+                    <p class="mb-3">We stand behind every heavyweight stitch. If the fit is not exact, we offer a seamless 14-day return and size exchange window.</p>
+                    <ul class="mb-3" style="list-style: disc; padding-left: 20px; display: flex; flex-direction: column; gap: 8px;">
+                        <li>Garments must remain unworn, unwashed, and include all original hangtags and packaging.</li>
+                        <li>First size exchange is complimentary nationwide.</li>
+                        <li>Contact <strong>concierge@urbanwear.vn</strong> or hotline <strong>1900 9988</strong> with your Order Code (UW-...).</li>
+                    </ul>
+                `)
+            },
+            '#faq': {
+                kicker: L('CHĂM SÓC KHÁCH HÀNG // HỖ TRỢ', 'CUSTOMER SERVICE // HELP'),
+                title: L('CÂU HỎI THƯỜNG GẶP', 'FREQUENTLY ASKED QUESTIONS'),
+                html: L(`
+                    <div class="mb-3">
+                        <strong class="d-block mb-1">Phom dáng URBAN WEAR mặc như thế nào?</strong>
+                        <p class="text-muted">Áo thun và hoodie cắt theo phom boxy vai rủ đặc trưng streetwear. Chọn đúng size để mặc rộng thoải mái, hoặc giảm 1 size nếu thích gọn người.</p>
+                    </div>
+                    <div class="mb-3">
+                        <strong class="d-block mb-1">Làm sao để tra cứu đơn hàng và in lại bill?</strong>
+                        <p class="text-muted">Truy cập trang <a href="login.html" class="text-decoration-underline fw-bold">Tài khoản &amp; Đơn hàng</a> và nhập mã đơn <code>UW-...</code> hoặc quét mã QR trên hóa đơn.</p>
+                    </div>
+                    <div>
+                        <strong class="d-block mb-1">URBAN WEAR hỗ trợ những hình thức thanh toán nào?</strong>
+                        <p class="text-muted">Chuyển khoản VietQR Vietcombank, Ví MoMo, Thanh toán khi nhận hàng (COD), Visa và Mastercard.</p>
+                    </div>
+                `, `
+                    <div class="mb-3">
+                        <strong class="d-block mb-1">How do URBAN WEAR silhouettes fit?</strong>
+                        <p class="text-muted">All tees and hoodies are cut in our signature boxy, drop-shoulder streetwear proportion. Stay true to size for an architectural relaxed fit, or size down once for a closer silhouette.</p>
+                    </div>
+                    <div class="mb-3">
+                        <strong class="d-block mb-1">How can I track my order?</strong>
+                        <p class="text-muted">Visit the <a href="login.html" class="text-decoration-underline fw-bold">Account &amp; Orders</a> page and enter your official <code>UW-...</code> order code in the Guest Order Lookup bar.</p>
+                    </div>
+                    <div>
+                        <strong class="d-block mb-1">Which payment methods are accepted?</strong>
+                        <p class="text-muted">We accept VietQR Vietcombank Transfer, MoMo E-Wallet, Cash on Delivery (COD), Visa, and Mastercard.</p>
+                    </div>
+                `)
+            },
+            '#size-guide': {
+                kicker: L('THÔNG SỐ KỸ THUẬT', 'ATELIER SPECIFICATIONS'),
+                title: L('BẢNG HƯỚNG DẪN CHỌN SIZE (CM)', 'STREETWEAR SIZE GUIDE (CM)'),
+                html: `
+                    <p class="text-muted mb-2">${L('Thông số áp dụng cho Áo Thun Boxy (280GSM) và Áo Hoodie Nỉ Dày (480GSM) của URBAN WEAR.', 'Measurements apply to URBAN WEAR signature Boxy Tees (280GSM) and Heavyweight Hoodies (480GSM).')}</p>
+                    <table class="size-guide-table">
+                        <thead>
+                            <tr><th>SIZE</th><th>${L('RỘNG NGỰC', 'CHEST WIDTH')}</th><th>${L('DÀI ÁO', 'BODY LENGTH')}</th><th>${L('CHIỀU CAO (CM)', 'HEIGHT (CM)')}</th><th>${L('CÂN NẶNG (KG)', 'WEIGHT (KG)')}</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>S</strong></td><td>56</td><td>68</td><td>160 – 168</td><td>50 – 62</td></tr>
+                            <tr><td><strong>M</strong></td><td>59</td><td>71</td><td>168 – 175</td><td>62 – 72</td></tr>
+                            <tr><td><strong>L</strong></td><td>62</td><td>74</td><td>175 – 182</td><td>72 – 84</td></tr>
+                            <tr><td><strong>XL</strong></td><td>65</td><td>77</td><td>182 – 190</td><td>84 – 96</td></tr>
+                        </tbody>
+                    </table>
+                `
+            },
+            '#privacy-policy': {
+                kicker: L('PHÁP LÝ // BẢO MẬT DỮ LIỆU', 'LEGAL // DATA PROTECTION'),
+                title: L('CHÍNH SÁCH BẢO MẬT', 'PRIVACY POLICY'),
+                html: L(`
+                    <p class="mb-3">URBAN WEAR tôn trọng quyền riêng tư của khách hàng. Thông tin thu thập khi đặt hàng hoặc đăng ký chỉ dùng để giao hàng, xác nhận đơn và gửi ưu đãi theo yêu cầu.</p>
+                    <p class="text-muted">Mọi mật khẩu được mã hóa một chiều bằng chuẩn <code>bcrypt</code> và không bao giờ chia sẻ với bên thứ ba.</p>
+                `, `
+                    <p class="mb-3">URBAN WEAR respects your privacy. Personal details collected during checkout or account registration are used exclusively to fulfill orders, verify shipping addresses, and provide requested drop notifications.</p>
+                    <p class="text-muted">All passwords are encrypted using one-way <code>bcrypt</code> hashing and are never stored in plain text or shared with third parties.</p>
+                `)
+            },
+            '#terms-conditions': {
+                kicker: L('PHÁP LÝ // ĐIỀU KHOẢN', 'LEGAL // STORE TERMS'),
+                title: L('ĐIỀU KHOẢN & ĐIỀU KIỆN', 'TERMS & CONDITIONS'),
+                html: L(`
+                    <p class="mb-3">Khi đặt hàng tại URBAN WEAR, quý khách đồng ý mọi giá niêm yết bằng Việt Nam Đồng (VNĐ) đã bao gồm VAT. Sản phẩm giới hạn được giữ kho theo thứ tự xác nhận đơn.</p>
+                    <p class="text-muted">Mọi yêu cầu hợp tác hoặc pháp lý vui lòng liên hệ <strong>concierge@urbanwear.vn</strong>.</p>
+                `, `
+                    <p class="mb-3">By placing an order on URBAN WEAR, you agree that all pricing is displayed in Vietnamese Dong (VNĐ) inclusive of VAT. Limited-edition archive drops are allocated on a first-confirmed basis and verified against live inventory at checkout.</p>
+                    <p class="text-muted">For any legal or wholesale inquiries, reach us at <strong>concierge@urbanwear.vn</strong>.</p>
+                `)
+            }
+        };
+        return docs[hashKey] || null;
+    }
 
     let policyModalEl = null;
+    let activePolicyKey = null;
     function ensurePolicyModal() {
         if (policyModalEl) return policyModalEl;
         policyModalEl = document.createElement('div');
@@ -874,8 +1238,9 @@ window.URBAN_CATALOG = [
     }
 
     function openPolicyModal(hashKey) {
-        const doc = POLICY_CONTENT[hashKey];
+        const doc = getPolicyContent(hashKey);
         if (!doc) return;
+        activePolicyKey = hashKey;
         const modal = ensurePolicyModal();
         modal.querySelector('#policyModalKicker').textContent = doc.kicker;
         modal.querySelector('#policyModalTitle').textContent = doc.title;
@@ -887,10 +1252,17 @@ window.URBAN_CATALOG = [
 
     function closePolicyModal() {
         if (!policyModalEl) return;
+        activePolicyKey = null;
         policyModalEl.classList.remove('is-open');
         policyModalEl.setAttribute('aria-hidden', 'true');
         lockBodyScroll(false);
     }
+
+    window.addEventListener('urban:lang-changed', () => {
+        if (activePolicyKey && policyModalEl && policyModalEl.classList.contains('is-open')) {
+            openPolicyModal(activePolicyKey);
+        }
+    });
 
     document.addEventListener('click', (e) => {
         const qvBtn = e.target.closest('.js-quick-view');
@@ -908,7 +1280,7 @@ window.URBAN_CATALOG = [
         const anchor = e.target.closest('a[href^="#"]');
         if (anchor) {
             const hash = anchor.getAttribute('href');
-            if (POLICY_CONTENT[hash]) {
+            if (getPolicyContent(hash)) {
                 e.preventDefault();
                 openPolicyModal(hash);
                 return;
@@ -969,16 +1341,16 @@ window.URBAN_CATALOG = [
             newsletterMessage.classList.remove('is-error', 'is-success');
 
             if (!value) {
-                newsletterMessage.textContent = 'Please enter your email address to join the community.';
+                newsletterMessage.textContent = L('Vui lòng nhập địa chỉ email để tham gia cộng đồng.', 'Please enter your email address to join the community.');
                 newsletterMessage.classList.add('is-error');
                 return;
             }
             if (!EMAIL_REGEX.test(value)) {
-                newsletterMessage.textContent = 'Please enter a valid email format (e.g., name@domain.com).';
+                newsletterMessage.textContent = L('Vui lòng nhập đúng định dạng email (VD: ten@domain.com).', 'Please enter a valid email format (e.g., name@domain.com).');
                 newsletterMessage.classList.add('is-error');
                 return;
             }
-            newsletterMessage.textContent = 'WELCOME TO URBAN WEAR. Check your inbox for 10% off your first drop.';
+            newsletterMessage.textContent = L('CHÀO MỪNG ĐẾN VỚI URBAN WEAR! Kiểm tra hộp thư để nhận mã giảm 10% (URBAN10).', 'WELCOME TO URBAN WEAR. Check your inbox for 10% off your first drop (URBAN10).');
             newsletterMessage.classList.add('is-success');
             newsletterForm.reset();
         });
@@ -990,20 +1362,52 @@ window.URBAN_CATALOG = [
     function updateDbIndicators(online) {
         document.querySelectorAll('.js-db-status').forEach((el) => {
             el.innerHTML = online
-                ? '<span class="db-dot"></span><span>MYSQL CONNECTED</span>'
-                : '<span class="db-dot is-offline"></span><span>STATIC PREVIEW</span>';
+                ? `<span class="db-dot"></span><span>${L('MYSQL ĐÃ KẾT NỐI', 'MYSQL CONNECTED')}</span>`
+                : `<span class="db-dot is-offline"></span><span>${L('XEM TRƯỚC TĨNH', 'STATIC PREVIEW')}</span>`;
         });
     }
 
     function updateHeaderUserBadge(user) {
         document.querySelectorAll('a[href="login.html"]').forEach((link) => {
             if (user && user.full_name) {
-                link.setAttribute('title', `Signed in as ${user.full_name}`);
+                link.setAttribute('title', L(`Đã đăng nhập: ${user.full_name}`, `Signed in as ${user.full_name}`));
                 if (link.classList.contains('header-icon-btn')) {
                     link.innerHTML = '<i class="bi bi-person-check-fill"></i>';
                 }
             }
         });
+    }
+
+    function renderHomeDynamicGrids(homeData) {
+        if (!homeData) return;
+        const catGrid = document.getElementById('homeCategoriesGrid');
+        if (catGrid && categoriesList.length > 0) {
+            catGrid.innerHTML = categoriesList.map((cat) => `
+                <a href="shop.html?category=${encodeURIComponent(cat.slug || cat.id)}" class="category-card reveal is-revealed">
+                    <div class="category-card-media">
+                        <img src="${escapeHTML(cat.image)}" alt="${escapeHTML(getCategoryDisplayName(cat))}" loading="lazy">
+                        <div class="category-card-scrim"></div>
+                    </div>
+                    <div class="category-card-body">
+                        <div>
+                            <span class="category-meta-tag">${escapeHTML(cat.tagline || '')} (${Number(cat.item_count || 0)} ${L('SẢN PHẨM', 'ITEMS')})</span>
+                            <h3 class="category-name">${escapeHTML(getCategoryDisplayName(cat))}</h3>
+                        </div>
+                        <span class="category-explore-btn">${L('KHÁM PHÁ', 'EXPLORE')}</span>
+                    </div>
+                </a>
+            `).join('');
+        }
+
+        const newGrid = document.getElementById('homeNewArrivalsGrid');
+        if (newGrid && Array.isArray(homeData.new_arrivals)) {
+            newGrid.innerHTML = homeData.new_arrivals.map((p) => buildProductCardHTML(p, 'new')).join('');
+        }
+
+        const bestGrid = document.getElementById('homeBestSellersGrid');
+        if (bestGrid && Array.isArray(homeData.best_sellers)) {
+            bestGrid.innerHTML = homeData.best_sellers.map((p) => buildProductCardHTML(p, 'bestseller')).join('');
+        }
     }
 
     /* A. ĐỒNG BỘ TRANG CHỦ & KHO DỮ LIỆU CHUNG TỪ MYSQL */
@@ -1016,6 +1420,7 @@ window.URBAN_CATALOG = [
 
             if (homeData && homeData.success) {
                 isBackendOnline = true;
+                lastHomeData = homeData;
                 FREE_SHIPPING_LIMIT = Number(homeData.free_shipping_threshold || 999000);
                 if (Array.isArray(homeData.catalog) && homeData.catalog.length > 0) {
                     catalog = homeData.catalog;
@@ -1025,35 +1430,7 @@ window.URBAN_CATALOG = [
                     categoriesList = homeData.categories;
                     window.URBAN_CATEGORIES = categoriesList;
                 }
-
-                const catGrid = document.getElementById('homeCategoriesGrid');
-                if (catGrid && categoriesList.length > 0) {
-                    catGrid.innerHTML = categoriesList.map((cat) => `
-                        <a href="shop.html?category=${encodeURIComponent(cat.slug || cat.id)}" class="category-card reveal is-revealed">
-                            <div class="category-card-media">
-                                <img src="${escapeHTML(cat.image)}" alt="${escapeHTML(cat.name)}" loading="lazy">
-                                <div class="category-card-scrim"></div>
-                            </div>
-                            <div class="category-card-body">
-                                <div>
-                                    <span class="category-meta-tag">${escapeHTML(cat.tagline || '')} (${Number(cat.item_count || 0)} ITEMS)</span>
-                                    <h3 class="category-name">${escapeHTML(cat.name)}</h3>
-                                </div>
-                                <span class="category-explore-btn">EXPLORE</span>
-                            </div>
-                        </a>
-                    `).join('');
-                }
-
-                const newGrid = document.getElementById('homeNewArrivalsGrid');
-                if (newGrid && Array.isArray(homeData.new_arrivals)) {
-                    newGrid.innerHTML = homeData.new_arrivals.map((p) => buildProductCardHTML(p, 'new')).join('');
-                }
-
-                const bestGrid = document.getElementById('homeBestSellersGrid');
-                if (bestGrid && Array.isArray(homeData.best_sellers)) {
-                    bestGrid.innerHTML = homeData.best_sellers.map((p) => buildProductCardHTML(p, 'bestseller')).join('');
-                }
+                renderHomeDynamicGrids(homeData);
             }
 
             if (authData && authData.authenticated) {
@@ -1101,20 +1478,20 @@ window.URBAN_CATALOG = [
         function updateShopHeroHeading() {
             if (!heroTitleEl) return;
             if (state.collection === 'street-culture') {
-                heroTitleEl.textContent = 'THE NEW STREET CULTURE';
-                if (heroSubEl) heroSubEl.textContent = 'FW26 Capsule Collection — Signature new drops and most wanted icons.';
+                heroTitleEl.textContent = L('VĂN HÓA ĐƯỜNG PHỐ MỚI', 'THE NEW STREET CULTURE');
+                if (heroSubEl) heroSubEl.textContent = L('Bộ sưu tập FW26 — Những thiết kế mới ra mắt và biểu tượng bán chạy nhất.', 'FW26 Capsule Collection — Signature new drops and most wanted icons.');
             } else if (state.gender === 'men') {
-                heroTitleEl.textContent = "MEN'S STREETWEAR ARCHIVE";
-                if (heroSubEl) heroSubEl.textContent = 'Heavyweight essentials and technical utility silhouettes tailored for men & unisex styling.';
+                heroTitleEl.textContent = L('THỜI TRANG STREETWEAR NAM', "MEN'S STREETWEAR ARCHIVE");
+                if (heroSubEl) heroSubEl.textContent = L('Trang phục vải dày cao cấp và phom dáng technical dành cho nam & unisex.', 'Heavyweight essentials and technical utility silhouettes tailored for men & unisex styling.');
             } else if (state.gender === 'women') {
-                heroTitleEl.textContent = "WOMEN'S EDITORIAL ARCHIVE";
-                if (heroSubEl) heroSubEl.textContent = 'Architectural denim, relaxed knitwear, and contemporary unisex pieces.';
+                heroTitleEl.textContent = L('THỜI TRANG EDITORIAL NỮ', "WOMEN'S EDITORIAL ARCHIVE");
+                if (heroSubEl) heroSubEl.textContent = L('Quần denim phom rộng, áo len dệt kim và thiết kế unisex đương đại.', 'Architectural denim, relaxed knitwear, and contemporary unisex pieces.');
             } else if (state.sale_only === '1') {
-                heroTitleEl.textContent = 'SEASONAL ARCHIVE OFFERS';
-                if (heroSubEl) heroSubEl.textContent = 'Curated markdowns on signature URBAN WEAR streetwear pieces.';
+                heroTitleEl.textContent = L('ƯU ĐÃI ĐẶC BIỆT THEO MÙA', 'SEASONAL ARCHIVE OFFERS');
+                if (heroSubEl) heroSubEl.textContent = L('Tổng hợp các sản phẩm URBAN WEAR đang áp dụng ưu đãi giảm giá.', 'Curated markdowns on signature URBAN WEAR streetwear pieces.');
             } else {
-                heroTitleEl.textContent = 'THE STREETWEAR ARCHIVE';
-                if (heroSubEl) heroSubEl.textContent = 'Heavyweight essentials, boxy silhouettes, and technical outerwear powered live by MySQL.';
+                heroTitleEl.textContent = L('BỘ SƯU TẬP STREETWEAR', 'THE STREETWEAR ARCHIVE');
+                if (heroSubEl) heroSubEl.textContent = L('Áo thun vải dày, phom boxy tối giản và áo khoác technical đồng bộ trực tiếp từ MySQL.', 'Heavyweight essentials, boxy silhouettes, and technical outerwear powered live by MySQL.');
             }
         }
 
@@ -1124,7 +1501,7 @@ window.URBAN_CATALOG = [
             let html = `
                 <li>
                     <button type="button" class="filter-btn ${state.category === '' ? 'is-active' : ''}" data-filter-cat="">
-                        <span>ALL ARCHIVE</span>
+                        <span>${L('TẤT CẢ SẢN PHẨM', 'ALL ARCHIVE')}</span>
                         <span>(${totalItems})</span>
                     </button>
                 </li>
@@ -1135,7 +1512,7 @@ window.URBAN_CATALOG = [
                 return `
                     <li>
                         <button type="button" class="filter-btn ${state.category === slug ? 'is-active' : ''}" data-filter-cat="${escapeHTML(slug)}">
-                            <span>${escapeHTML(c.name)}</span>
+                            <span>${escapeHTML(getCategoryDisplayName(c))}</span>
                             <span>(${count})</span>
                         </button>
                     </li>
@@ -1204,15 +1581,15 @@ window.URBAN_CATALOG = [
                 if (state.sort === 'bestseller') items.sort((a, b) => Number(b.is_bestseller) - Number(a.is_bestseller));
             }
 
-            if (countEl) countEl.textContent = `SHOWING ${items.length} STREETWEAR PIECES`;
+            if (countEl) countEl.textContent = L(`HIỂN THỊ ${items.length} SẢN PHẨM STREETWEAR`, `SHOWING ${items.length} STREETWEAR PIECES`);
 
             if (items.length === 0) {
                 shopGrid.innerHTML = `
                     <div class="col-12 py-5 text-center">
-                        <p class="section-kicker">NO MATCHING ARCHIVE ITEMS</p>
-                        <h3 class="section-title mb-3" style="font-size: 1.8rem;">NO PRODUCTS FOUND</h3>
-                        <p class="text-muted mb-4">Try clearing active filters or searching a different keyword.</p>
-                        <button type="button" class="btn btn-dark" id="emptyResetBtn">RESET ALL FILTERS</button>
+                        <p class="section-kicker">${L('KHÔNG CÓ SẢN PHẨM PHÙ HỢP', 'NO MATCHING ARCHIVE ITEMS')}</p>
+                        <h3 class="section-title mb-3" style="font-size: 1.8rem;">${L('KHÔNG TÌM THẤY SẢN PHẨM', 'NO PRODUCTS FOUND')}</h3>
+                        <p class="text-muted mb-4">${L('Thử xóa bớt bộ lọc đang chọn hoặc nhập từ khóa khác.', 'Try clearing active filters or searching a different keyword.')}</p>
+                        <button type="button" class="btn btn-dark" id="emptyResetBtn">${L('XÓA TẤT CẢ BỘ LỌC', 'RESET ALL FILTERS')}</button>
                     </div>
                 `;
                 document.getElementById('emptyResetBtn')?.addEventListener('click', () => clearBtn?.click());
@@ -1282,6 +1659,7 @@ window.URBAN_CATALOG = [
         });
 
         await loadFilteredProducts();
+        window.addEventListener('urban:lang-changed', () => loadFilteredProducts());
     }
 
     /* C. CONTROLLER TRANG CHI TIẾT SẢN PHẨM (`product-detail.html`) */
@@ -1384,7 +1762,7 @@ window.URBAN_CATALOG = [
                         <p class="qv-desc mb-4">${escapeHTML(product.short_desc || '')}</p>
 
                         <div class="qv-option-group">
-                            <span class="qv-option-label">COLOR: <strong id="pdpSelectedColor">${escapeHTML(selectedColor)}</strong></span>
+                            <span class="qv-option-label">${L('MÀU SẮC:', 'COLOR:')} <strong id="pdpSelectedColor">${escapeHTML(selectedColor)}</strong></span>
                             <div class="qv-color-list">
                                 ${(product.colors || []).map((c, idx) => `
                                     <button type="button" class="qv-color-btn pdp-color-btn ${idx === 0 ? 'is-selected' : ''}" data-color="${escapeHTML(c.name)}">
@@ -1397,8 +1775,8 @@ window.URBAN_CATALOG = [
 
                         <div class="qv-option-group">
                             <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="qv-option-label mb-0">SIZE: <strong id="pdpSelectedSize">${escapeHTML(selectedSize)}</strong></span>
-                                <a href="#size-guide" style="font-family: var(--font-heading); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; text-decoration: underline;">SIZE GUIDE</a>
+                                <span class="qv-option-label mb-0">${L('KÍCH CỠ:', 'SIZE:')} <strong id="pdpSelectedSize">${escapeHTML(selectedSize)}</strong></span>
+                                <a href="#size-guide" id="pdpSizeGuideLink" style="font-family: var(--font-heading); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; text-decoration: underline;">${L('BẢNG SIZE', 'SIZE GUIDE')}</a>
                             </div>
                             <div class="qv-size-list">
                                 ${(product.sizes || []).map((s, idx) => `
@@ -1416,30 +1794,30 @@ window.URBAN_CATALOG = [
                                 <button type="button" id="pdpQtyPlus">+</button>
                             </div>
                             <button type="button" class="btn btn-dark flex-grow-1" id="pdpAddCartBtn">
-                                ADD TO SHOPPING BAG
+                                ${L('THÊM VÀO GIỎ HÀNG', 'ADD TO SHOPPING BAG')}
                             </button>
                         </div>
 
                         <button type="button" class="btn btn-outline-dark w-100 mt-2" id="pdpBuyNowBtn">
-                            BUY IT NOW — EXPRESS CHECKOUT
+                            ${L('MUA NGAY — THANH TOÁN NHANH', 'BUY IT NOW — EXPRESS CHECKOUT')}
                         </button>
 
                         <div class="pdp-meta-list">
                             <div class="pdp-meta-row">
-                                <span>MATERIAL</span>
+                                <span class="js-pdp-lbl-mat">${L('CHẤT LIỆU', 'MATERIAL')}</span>
                                 <strong>${escapeHTML(product.material || '100% Heavyweight Cotton')}</strong>
                             </div>
                             <div class="pdp-meta-row">
-                                <span>SILHOUETTE / FIT</span>
+                                <span class="js-pdp-lbl-fit">${L('PHOM DÁNG', 'SILHOUETTE / FIT')}</span>
                                 <strong>${escapeHTML(product.fit || 'Oversized Streetwear Fit')}</strong>
                             </div>
                             <div class="pdp-meta-row">
-                                <span>SHIPPING</span>
-                                <strong>Free Nationwide over 999.000 VNĐ</strong>
+                                <span class="js-pdp-lbl-ship">${L('VẬN CHUYỂN', 'SHIPPING')}</span>
+                                <strong class="js-pdp-val-ship">${L('Miễn phí toàn quốc từ 999.000 VNĐ', 'Free Nationwide over 999.000 VNĐ')}</strong>
                             </div>
                             <div class="pdp-meta-row">
-                                <span>RATING</span>
-                                <strong>★ ${Number(product.rating || 4.9).toFixed(1)} (${Number(product.review_count || 0)} Reviews)</strong>
+                                <span class="js-pdp-lbl-rate">${L('ĐÁNH GIÁ', 'RATING')}</span>
+                                <strong>★ ${Number(product.rating || 4.9).toFixed(1)} (${Number(product.review_count || 0)} ${L('Đánh giá', 'Reviews')})</strong>
                             </div>
                         </div>
                     </div>
@@ -1455,12 +1833,18 @@ window.URBAN_CATALOG = [
             if (!badge) return;
 
             if (v.stock > 0) {
-                badge.textContent = `IN STOCK (${v.stock} AVAILABLE)`;
+                badge.textContent = L(`CÒN HÀNG (${v.stock} SẢN PHẨM)`, `IN STOCK (${v.stock} AVAILABLE)`);
                 badge.style.color = '#111111';
-                if (addBtn) addBtn.disabled = false;
-                if (buyBtn) buyBtn.disabled = false;
+                if (addBtn) {
+                    addBtn.disabled = false;
+                    addBtn.textContent = L('THÊM VÀO GIỎ HÀNG', 'ADD TO SHOPPING BAG');
+                }
+                if (buyBtn) {
+                    buyBtn.disabled = false;
+                    buyBtn.textContent = L('MUA NGAY — THANH TOÁN NHANH', 'BUY IT NOW — EXPRESS CHECKOUT');
+                }
             } else {
-                badge.textContent = 'OUT OF STOCK';
+                badge.textContent = L('HẾT HÀNG', 'OUT OF STOCK');
                 badge.style.color = '#C62828';
                 if (addBtn) addBtn.disabled = true;
                 if (buyBtn) buyBtn.disabled = true;
@@ -1568,9 +1952,30 @@ window.URBAN_CATALOG = [
         }
 
         const relatedGrid = document.getElementById('pdpRelatedGrid');
-        if (relatedGrid && related.length > 0) {
-            relatedGrid.innerHTML = related.slice(0, 4).map((p) => buildProductCardHTML(p, 'auto')).join('');
+        function renderRelatedCards() {
+            if (relatedGrid && related.length > 0) {
+                relatedGrid.innerHTML = related.slice(0, 4).map((p) => buildProductCardHTML(p, 'auto')).join('');
+            }
         }
+        renderRelatedCards();
+
+        window.addEventListener('urban:lang-changed', () => {
+            refreshStockUI();
+            renderRelatedCards();
+            renderReviewsList(reviews);
+            const sg = document.getElementById('pdpSizeGuideLink');
+            if (sg) sg.textContent = L('BẢNG SIZE', 'SIZE GUIDE');
+            const m1 = pdpContainer.querySelector('.js-pdp-lbl-mat');
+            if (m1) m1.textContent = L('CHẤT LIỆU', 'MATERIAL');
+            const m2 = pdpContainer.querySelector('.js-pdp-lbl-fit');
+            if (m2) m2.textContent = L('PHOM DÁNG', 'SILHOUETTE / FIT');
+            const m3 = pdpContainer.querySelector('.js-pdp-lbl-ship');
+            if (m3) m3.textContent = L('VẬN CHUYỂN', 'SHIPPING');
+            const m4 = pdpContainer.querySelector('.js-pdp-val-ship');
+            if (m4) m4.textContent = L('Miễn phí toàn quốc từ 999.000 VNĐ', 'Free Nationwide over 999.000 VNĐ');
+            const m5 = pdpContainer.querySelector('.js-pdp-lbl-rate');
+            if (m5) m5.textContent = L('ĐÁNH GIÁ', 'RATING');
+        });
     }
 
     /* D. CONTROLLER TRANG GIỎ HÀNG ĐẦY ĐỦ (`cart.html`) */
@@ -1584,10 +1989,10 @@ window.URBAN_CATALOG = [
             if (items.length === 0) {
                 container.innerHTML = `
                     <div class="text-center py-5">
-                        <span class="section-kicker">SHOPPING BAG (0)</span>
-                        <h2 class="section-title mb-3">YOUR BAG IS CURRENTLY EMPTY</h2>
-                        <p class="text-muted mb-4">Explore our latest FW26 streetwear drops and define your own style.</p>
-                        <a href="shop.html" class="btn btn-dark">EXPLORE STREETWEAR ARCHIVE</a>
+                        <span class="section-kicker">${L('GIỎ HÀNG (0)', 'SHOPPING BAG (0)')}</span>
+                        <h2 class="section-title mb-3">${L('GIỎ HÀNG CỦA BẠN ĐANG TRỐNG', 'YOUR BAG IS CURRENTLY EMPTY')}</h2>
+                        <p class="text-muted mb-4">${L('Khám phá các thiết kế Streetwear FW26 mới nhất và khẳng định phong cách của bạn.', 'Explore our latest FW26 streetwear drops and define your own style.')}</p>
+                        <a href="shop.html" class="btn btn-dark">${L('KHÁM PHÁ BỘ SƯU TẬP', 'EXPLORE STREETWEAR ARCHIVE')}</a>
                     </div>
                 `;
                 return;
@@ -1601,8 +2006,8 @@ window.URBAN_CATALOG = [
                         <div class="shipping-meter mb-4 border">
                             <p class="shipping-meter-text">
                                 ${subtotal >= FREE_SHIPPING_LIMIT
-                                    ? 'Congratulations! Your order qualifies for <strong>FREE EXPRESS SHIPPING</strong>.'
-                                    : `Add <strong>${formatVND(remainingFreeShip)}</strong> more to unlock <strong>FREE SHIPPING</strong>.`}
+                                    ? L('Chúc mừng! Đơn hàng của bạn được <strong>MIỄN PHÍ GIAO HÀNG NHANH</strong>.', 'Congratulations! Your order qualifies for <strong>FREE EXPRESS SHIPPING</strong>.')
+                                    : L(`Mua thêm <strong>${formatVND(remainingFreeShip)}</strong> để được <strong>MIỄN PHÍ VẬN CHUYỂN</strong>.`, `Add <strong>${formatVND(remainingFreeShip)}</strong> more to unlock <strong>FREE SHIPPING</strong>.`)}
                             </p>
                             <div class="shipping-meter-bar">
                                 <span class="shipping-meter-fill" style="width: ${pct}%;"></span>
@@ -1612,10 +2017,10 @@ window.URBAN_CATALOG = [
                         <table class="cart-table">
                             <thead>
                                 <tr>
-                                    <th>PRODUCT</th>
-                                    <th>PRICE</th>
-                                    <th>QUANTITY</th>
-                                    <th class="text-end">TOTAL</th>
+                                    <th>${L('SẢN PHẨM', 'PRODUCT')}</th>
+                                    <th>${L('ĐƠN GIÁ', 'PRICE')}</th>
+                                    <th>${L('SỐ LƯỢNG', 'QUANTITY')}</th>
+                                    <th class="text-end">${L('THÀNH TIỀN', 'TOTAL')}</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -1652,28 +2057,28 @@ window.URBAN_CATALOG = [
                         </table>
 
                         <div class="d-flex flex-wrap justify-content-between gap-3 mt-4">
-                            <a href="shop.html" class="btn btn-outline-dark">← CONTINUE SHOPPING</a>
-                            <button type="button" class="btn btn-outline-dark" id="clearCartPageBtn">CLEAR SHOPPING BAG</button>
+                            <a href="shop.html" class="btn btn-outline-dark">${L('← TIẾP TỤC MUA SẮM', '← CONTINUE SHOPPING')}</a>
+                            <button type="button" class="btn btn-outline-dark" id="clearCartPageBtn">${L('XÓA TOÀN BỘ GIỎ HÀNG', 'CLEAR SHOPPING BAG')}</button>
                         </div>
                     </div>
 
                     <div class="col-lg-4">
                         <div class="summary-box">
-                            <h3 class="summary-heading">ORDER SUMMARY</h3>
+                            <h3 class="summary-heading">${L('TÓM TẮT ĐƠN HÀNG', 'ORDER SUMMARY')}</h3>
                             <div class="summary-row">
-                                <span>Subtotal</span>
+                                <span>${L('Tạm tính', 'Subtotal')}</span>
                                 <strong>${formatVND(subtotal)}</strong>
                             </div>
                             <div class="summary-row">
-                                <span>Express Shipping</span>
-                                <strong>${shippingFee === 0 ? 'FREE' : formatVND(shippingFee)}</strong>
+                                <span>${L('Giao hàng nhanh', 'Express Shipping')}</span>
+                                <strong>${shippingFee === 0 ? L('MIỄN PHÍ', 'FREE') : formatVND(shippingFee)}</strong>
                             </div>
                             <div class="summary-total">
-                                <span>ESTIMATED TOTAL</span>
+                                <span>${L('TỔNG DỰ TÍNH', 'ESTIMATED TOTAL')}</span>
                                 <span>${formatVND(totalAmount)}</span>
                             </div>
-                            <p class="cart-tax-hint mt-2">VAT included. Secure checkout powered by URBAN WEAR.</p>
-                            <a href="checkout.html" class="btn btn-dark w-100 mt-3">PROCEED TO CHECKOUT →</a>
+                            <p class="cart-tax-hint mt-2">${L('Đã bao gồm VAT. Thanh toán bảo mật tại URBAN WEAR.', 'VAT included. Secure checkout powered by URBAN WEAR.')}</p>
+                            <a href="checkout.html" class="btn btn-dark w-100 mt-3">${L('TIẾN HÀNH THANH TOÁN →', 'PROCEED TO CHECKOUT →')}</a>
                         </div>
                     </div>
                 </div>
@@ -1692,6 +2097,7 @@ window.URBAN_CATALOG = [
 
         renderFullCart();
         window.addEventListener('urban:cart-updated', renderFullCart);
+        window.addEventListener('urban:lang-changed', renderFullCart);
     }
 
     /* ======================================================================
@@ -1719,7 +2125,15 @@ window.URBAN_CATALOG = [
 
     function getPaymentMethodLabel(method) {
         const key = String(method || 'cod').toLowerCase();
-        return PAYMENT_METHOD_LABELS[key] || key.toUpperCase();
+        const map = {
+            cod: L('THANH TOÁN KHI NHẬN HÀNG (COD)', 'CASH ON DELIVERY (COD)'),
+            bank_transfer: L('VIETQR — VIETCOMBANK (NAPAS 24/7)', 'VIETQR — VIETCOMBANK (NAPAS 24/7)'),
+            vnpay: L('VIETQR — VIETCOMBANK (NAPAS 24/7)', 'VIETQR — VIETCOMBANK (NAPAS 24/7)'),
+            momo: L('VÍ MOMO / VIETQR NAPAS 24/7', 'MOMO E-WALLET / VIETQR NAPAS 24/7'),
+            visa: L('THẺ QUỐC TẾ VISA / MASTERCARD', 'VISA / MASTERCARD (INSTANT PAID)'),
+            mastercard: L('THẺ QUỐC TẾ MASTERCARD', 'MASTERCARD (INSTANT PAID)')
+        };
+        return map[key] || key.toUpperCase();
     }
 
     function getOrderTrackUrl(orderCode) {
@@ -1834,6 +2248,52 @@ window.URBAN_CATALOG = [
         return sentence.charAt(0).toUpperCase() + sentence.slice(1) + ' đồng chẵn.';
     }
 
+    function vndToEnglishWords(amount) {
+        const num = Math.max(0, Math.round(Number(amount) || 0));
+        if (num === 0) return 'Zero Vietnam Dong.';
+
+        const ones = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
+            'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+        const tens = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+        const scales = ['', 'thousand', 'million', 'billion'];
+
+        function readBelow1000(n) {
+            const parts = [];
+            const h = Math.floor(n / 100);
+            const rem = n % 100;
+            if (h > 0) parts.push(`${ones[h]} hundred`);
+            if (rem >= 20) {
+                const t = Math.floor(rem / 10);
+                const o = rem % 10;
+                parts.push(o > 0 ? `${tens[t]}-${ones[o]}` : tens[t]);
+            } else if (rem > 0) {
+                parts.push(ones[rem]);
+            }
+            return parts.join(' ');
+        }
+
+        const groups = [];
+        let temp = num;
+        while (temp > 0) {
+            groups.push(temp % 1000);
+            temp = Math.floor(temp / 1000);
+        }
+
+        const out = [];
+        for (let i = groups.length - 1; i >= 0; i--) {
+            if (groups[i] > 0) {
+                const chunk = readBelow1000(groups[i]);
+                out.push(scales[i] ? `${chunk} ${scales[i]}` : chunk);
+            }
+        }
+        const sentence = out.join(' ').trim();
+        return sentence.charAt(0).toUpperCase() + sentence.slice(1) + ' Vietnam Dong.';
+    }
+
+    function vndToWords(amount) {
+        return isVI() ? vndToVietnameseWords(amount) : vndToEnglishWords(amount);
+    }
+
     async function copyTextWithFeedback(text, btnEl, defaultLabel) {
         try {
             if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1847,7 +2307,7 @@ window.URBAN_CATALOG = [
                 ta.remove();
             }
             if (btnEl) {
-                btnEl.textContent = 'ĐÃ COPY ✓';
+                btnEl.textContent = L('ĐÃ COPY ✓', 'COPIED ✓');
                 setTimeout(() => { btnEl.textContent = defaultLabel; }, 1800);
             }
         } catch (_) {}
@@ -1954,13 +2414,13 @@ window.URBAN_CATALOG = [
         const paidAmount = isPaid ? totalAmount : 0;
         const balanceDue = isPaid ? 0 : totalAmount;
         const stampText = isPaid
-            ? 'ĐÃ THANH TOÁN // PAID'
-            : (methodKey === 'cod' ? 'COD // THU HỘ KHI GIAO' : 'CHỜ THANH TOÁN // UNPAID');
+            ? L('ĐÃ THANH TOÁN // PAID', 'PAID // CONFIRMED')
+            : (methodKey === 'cod' ? L('COD // THU HỘ KHI GIAO', 'COD // PAY ON DELIVERY') : L('CHỜ THANH TOÁN // UNPAID', 'UNPAID // PENDING'));
         const { promoCode: notePromo, cleanNote } = parseOrderPromoFromNote(order.note);
         const promoCode = order.promo_code || notePromo;
         const trackUrl = getOrderTrackUrl(order.order_code);
-        const issuedAt = order.created_at || new Date().toLocaleString('vi-VN');
-        const amountWords = vndToVietnameseWords(totalAmount);
+        const issuedAt = order.created_at || new Date().toLocaleString(isVI() ? 'vi-VN' : 'en-US');
+        const amountWords = vndToWords(totalAmount);
 
         return `
             <article class="bill-sheet" id="printableBill" data-order-code="${escapeHTML(order.order_code)}">
@@ -1969,68 +2429,68 @@ window.URBAN_CATALOG = [
                         <div class="bill-brand">URBAN WEAR<sup>&reg;</sup></div>
                         <div class="bill-submeta">
                             <strong>URBAN WEAR STREETWEAR ATELIER</strong> &bull; DEFINE YOUR OWN STYLE.<br>
-                            Flagship: 42 Nguyễn Huệ, P. Bến Nghé, Quận 1, TP. Hồ Chí Minh<br>
-                            MST / Tax ID: ${STORE_BANK_INFO.storeTaxId} &bull; Hotline: 1900 9988 &bull; urbanwear.vn
+                            ${L('Flagship: 42 Nguyễn Huệ, P. Bến Nghé, Quận 1, TP. Hồ Chí Minh', 'Flagship: 42 Nguyen Hue, District 1, Ho Chi Minh City')}<br>
+                            ${L('MST', 'Tax ID')}: ${STORE_BANK_INFO.storeTaxId} &bull; Hotline: 1900 9988 &bull; urbanwear.vn
                         </div>
                     </div>
                     <div class="text-sm-end">
                         <span class="bill-status-stamp ${isPaid ? 'is-paid' : 'is-unpaid'}">${stampText}</span>
                         <div class="bill-submeta mt-2">
-                            TRẠNG THÁI ĐƠN: <strong style="color: var(--color-black); text-transform: uppercase;">${escapeHTML(order.order_status || 'pending')}</strong>
+                            ${L('TRẠNG THÁI ĐƠN:', 'ORDER STATUS:')} <strong style="color: var(--color-black); text-transform: uppercase;">${escapeHTML(order.order_status || 'pending')}</strong>
                         </div>
                     </div>
                 </header>
 
                 <div class="bill-title-banner">
-                    <h2>HÓA ĐƠN BÁN HÀNG // OFFICIAL INVOICE</h2>
-                    <span>SỐ HÓA ĐƠN: #${escapeHTML(order.order_code)}</span>
+                    <h2>${L('HÓA ĐƠN BÁN HÀNG // OFFICIAL INVOICE', 'OFFICIAL SALES INVOICE')}</h2>
+                    <span>${L('SỐ HÓA ĐƠN:', 'INVOICE NO.:')} #${escapeHTML(order.order_code)}</span>
                 </div>
 
                 <div class="bill-meta-grid">
                     <div>
-                        <span>MÃ ĐƠN HÀNG / ORDER CODE</span>
+                        <span>${L('MÃ ĐƠN HÀNG', 'OFFICIAL ORDER CODE')}</span>
                         <strong style="font-family: var(--font-display); font-size: 1.15rem; letter-spacing: 0.06em;">#${escapeHTML(order.order_code)}</strong>
                     </div>
                     <div>
-                        <span>NGÀY XUẤT HÓA ĐƠN / DATE ISSUED</span>
+                        <span>${L('NGÀY XUẤT HÓA ĐƠN', 'DATE ISSUED')}</span>
                         <strong>${escapeHTML(issuedAt)}</strong>
                     </div>
                     <div>
-                        <span>KHÁCH HÀNG &amp; SỐ ĐIỆN THOẠI</span>
+                        <span>${L('KHÁCH HÀNG & SỐ ĐIỆN THOẠI', 'CUSTOMER & PHONE')}</span>
                         <strong>${escapeHTML(order.customer_name || '')}${order.customer_phone ? ' &bull; ' + escapeHTML(order.customer_phone) : ''}</strong>
                     </div>
                     <div>
-                        <span>PHƯƠNG THỨC THANH TOÁN</span>
+                        <span>${L('PHƯƠNG THỨC THANH TOÁN', 'PAYMENT METHOD')}</span>
                         <strong>${escapeHTML(getPaymentMethodLabel(methodKey))}</strong>
                     </div>
                     <div>
-                        <span>ĐỊA CHỈ GIAO HÀNG / SHIPPING ADDRESS</span>
+                        <span>${L('ĐỊA CHỈ GIAO HÀNG', 'SHIPPING ADDRESS')}</span>
                         <strong>${escapeHTML(order.shipping_address || '')}</strong>
                     </div>
                     <div>
-                        <span>EMAIL &amp; KÊNH BÁN HÀNG</span>
-                        <strong>${escapeHTML(order.customer_email || 'Khách vãng lai (Guest)')}</strong>
-                        <div class="text-muted" style="font-size: 0.76rem;">Kênh: Online Flagship Store</div>
+                        <span>${L('EMAIL & KÊNH BÁN HÀNG', 'EMAIL & CHANNEL')}</span>
+                        <strong>${escapeHTML(order.customer_email || L('Khách vãng lai (Guest)', 'Guest Checkout'))}</strong>
+                        <div class="text-muted" style="font-size: 0.76rem;">${L('Kênh: Online Flagship Store', 'Channel: Online Flagship Store')}</div>
                     </div>
                     <div>
-                        <span>TÀI KHOẢN THỤ HƯỞNG (VIETQR)</span>
+                        <span>${L('TÀI KHOẢN THỤ HƯỞNG (VIETQR)', 'BENEFICIARY BANK (VIETQR)')}</span>
                         <strong>${STORE_BANK_INFO.bankName} &bull; ${STORE_BANK_INFO.accountDisplay} (${STORE_BANK_INFO.accountHolder})</strong>
                     </div>
                     <div>
-                        <span>GHI CHÚ GIAO HÀNG / ORDER NOTE</span>
-                        <strong>${escapeHTML(cleanNote || 'Không có ghi chú thêm')}</strong>
+                        <span>${L('GHI CHÚ GIAO HÀNG', 'DELIVERY NOTE')}</span>
+                        <strong>${escapeHTML(cleanNote || L('Không có ghi chú thêm', 'No additional notes'))}</strong>
                     </div>
                 </div>
 
                 <table class="bill-items-table">
                     <thead>
                         <tr>
-                            <th style="width: 40px; text-align: center;">STT</th>
-                            <th>SẢN PHẨM &amp; MÃ SKU</th>
-                            <th>PHÂN LOẠI</th>
-                            <th style="text-align: center;">SL</th>
-                            <th style="text-align: right;">ĐƠN GIÁ</th>
-                            <th style="text-align: right;">THÀNH TIỀN</th>
+                            <th style="width: 40px; text-align: center;">${L('STT', 'NO.')}</th>
+                            <th>${L('SẢN PHẨM & MÃ SKU', 'ITEM & SKU')}</th>
+                            <th>${L('PHÂN LOẠI', 'VARIANT')}</th>
+                            <th style="text-align: center;">${L('SL', 'QTY')}</th>
+                            <th style="text-align: right;">${L('ĐƠN GIÁ', 'UNIT PRICE')}</th>
+                            <th style="text-align: right;">${L('THÀNH TIỀN', 'LINE TOTAL')}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -2048,13 +2508,13 @@ window.URBAN_CATALOG = [
                             </tr>
                         `).join('') : `
                             <tr>
-                                <td colspan="6" class="text-muted text-center py-3">Chi tiết sản phẩm đã lưu cho mã đơn #${escapeHTML(order.order_code)}</td>
+                                <td colspan="6" class="text-muted text-center py-3">${L(`Chi tiết sản phẩm đã lưu cho mã đơn #${escapeHTML(order.order_code)}`, `Order items archived under #${escapeHTML(order.order_code)}`)}</td>
                             </tr>
                         `}
                     </tbody>
                     <tfoot>
                         <tr>
-                            <td colspan="3"><strong>TỔNG SỐ LƯỢNG SẢN PHẨM</strong></td>
+                            <td colspan="3"><strong>${L('TỔNG SỐ LƯỢNG SẢN PHẨM', 'TOTAL ITEM QUANTITY')}</strong></td>
                             <td style="text-align: center;"><strong>${totalQty || items.length}</strong></td>
                             <td colspan="2" style="text-align: right;"><strong>${formatVND(subtotal)}</strong></td>
                         </tr>
@@ -2063,40 +2523,40 @@ window.URBAN_CATALOG = [
 
                 <div class="bill-summary-grid">
                     <div class="bill-words-box">
-                        <span class="bill-words-label">SỐ TIỀN BẰNG CHỮ / AMOUNT IN WORDS</span>
+                        <span class="bill-words-label">${L('SỐ TIỀN BẰNG CHỮ', 'AMOUNT IN WORDS')}</span>
                         <strong class="d-block mb-2" style="color: var(--color-black);">${escapeHTML(amountWords)}</strong>
                         <div class="text-muted" style="font-size: 0.76rem;">
-                            &bull; Giá bán đã bao gồm 10% thuế GTGT (VAT included).<br>
-                            &bull; Chuyển khoản: <strong>${STORE_BANK_INFO.bankName}</strong> &mdash; STK: <strong>${STORE_BANK_INFO.accountDisplay}</strong><br>
-                            &bull; Chủ TK: <strong>${STORE_BANK_INFO.accountHolder}</strong> &mdash; Nội dung: <strong>${escapeHTML(order.order_code)}</strong>
+                            &bull; ${L('Giá bán đã bao gồm 10% thuế GTGT (VAT).', 'All prices include 10% Value Added Tax (VAT).')}<br>
+                            &bull; ${L('Chuyển khoản:', 'Bank Transfer:')} <strong>${STORE_BANK_INFO.bankName}</strong> &mdash; ${L('STK:', 'Account:')} <strong>${STORE_BANK_INFO.accountDisplay}</strong><br>
+                            &bull; ${L('Chủ TK:', 'Holder:')} <strong>${STORE_BANK_INFO.accountHolder}</strong> &mdash; ${L('Nội dung:', 'Memo:')} <strong>${escapeHTML(order.order_code)}</strong>
                         </div>
                     </div>
 
                     <div class="bill-totals-box">
                         <div class="bill-total-line">
-                            <span>Tạm tính (Subtotal)</span>
+                            <span>${L('Tạm tính', 'Subtotal')}</span>
                             <strong>${formatVND(subtotal)}</strong>
                         </div>
                         ${discountAmount > 0 ? `
                             <div class="bill-total-line" style="color: #1B5E20;">
-                                <span>Giảm giá Voucher${promoCode ? ` (${escapeHTML(promoCode)})` : ''}</span>
+                                <span>${L('Giảm giá Voucher', 'Promo Discount')}${promoCode ? ` (${escapeHTML(promoCode)})` : ''}</span>
                                 <strong>&minus;${formatVND(discountAmount)}</strong>
                             </div>
                         ` : ''}
                         <div class="bill-total-line">
-                            <span>Phí vận chuyển (Shipping)</span>
-                            <strong>${shippingFee === 0 ? 'MIỄN PHÍ (0 VNĐ)' : formatVND(shippingFee)}</strong>
+                            <span>${L('Phí vận chuyển', 'Shipping Fee')}</span>
+                            <strong>${shippingFee === 0 ? L('MIỄN PHÍ (0 VNĐ)', 'FREE (0 VNĐ)') : formatVND(shippingFee)}</strong>
                         </div>
                         <div class="bill-total-grand">
-                            <span>TỔNG THANH TOÁN</span>
+                            <span>${L('TỔNG THANH TOÁN', 'TOTAL AMOUNT')}</span>
                             <span>${formatVND(totalAmount)}</span>
                         </div>
                         <div class="bill-balance-row">
-                            <span>Đã thanh toán (Paid)</span>
+                            <span>${L('Đã thanh toán', 'Amount Paid')}</span>
                             <strong>${formatVND(paidAmount)}</strong>
                         </div>
                         <div class="bill-balance-row" style="border-top: none; margin-top: 0; padding-top: 2px;">
-                            <span>Còn phải thanh toán (Balance Due)</span>
+                            <span>${L('Còn phải thanh toán', 'Balance Due')}</span>
                             <strong style="color: ${balanceDue > 0 ? '#B71C1C' : '#1B5E20'};">${formatVND(balanceDue)}</strong>
                         </div>
                     </div>
@@ -2108,16 +2568,16 @@ window.URBAN_CATALOG = [
                             <div class="js-bill-pay-qr" aria-label="Vietcombank VietQR payment code"></div>
                         </div>
                         <div>
-                            <span class="section-kicker" style="margin-bottom: 4px; color: #0B5D3B;">VIETQR NAPAS 24/7 // DỄ QUÉT</span>
+                            <span class="section-kicker" style="margin-bottom: 4px; color: #0B5D3B;">${L('VIETQR NAPAS 24/7 // DỄ QUÉT', 'VIETQR NAPAS 24/7 // EASY SCAN')}</span>
                             <strong class="d-block mb-1" style="font-family: var(--font-heading); font-size: 0.82rem; letter-spacing: 0.06em;">
-                                QUÉT MÃ THANH TOÁN VIETCOMBANK
+                                ${L('QUÉT MÃ THANH TOÁN VIETCOMBANK', 'SCAN TO PAY VIA VIETCOMBANK')}
                             </strong>
                             <div style="font-size: 0.78rem; line-height: 1.55;">
-                                <div>Ngân hàng: <strong>${STORE_BANK_INFO.bankName}</strong></div>
-                                <div>Số TK: <strong>${STORE_BANK_INFO.accountDisplay}</strong></div>
-                                <div>Chủ TK: <strong>${STORE_BANK_INFO.accountHolder}</strong></div>
-                                <div>Số tiền: <strong>${formatVND(totalAmount)}</strong></div>
-                                <div>Nội dung: <strong>${escapeHTML(order.order_code)}</strong></div>
+                                <div>${L('Ngân hàng:', 'Bank:')} <strong>${STORE_BANK_INFO.bankName}</strong></div>
+                                <div>${L('Số TK:', 'Account No.:')} <strong>${STORE_BANK_INFO.accountDisplay}</strong></div>
+                                <div>${L('Chủ TK:', 'Account Holder:')} <strong>${STORE_BANK_INFO.accountHolder}</strong></div>
+                                <div>${L('Số tiền:', 'Amount:')} <strong>${formatVND(totalAmount)}</strong></div>
+                                <div>${L('Nội dung:', 'Memo:')} <strong>${escapeHTML(order.order_code)}</strong></div>
                             </div>
                         </div>
                     </div>
@@ -2127,12 +2587,12 @@ window.URBAN_CATALOG = [
                             <div class="js-bill-qr" aria-label="Official bill verification QR code"></div>
                         </div>
                         <div>
-                            <span class="section-kicker" style="margin-bottom: 4px;">XÁC THỰC HÓA ĐƠN</span>
+                            <span class="section-kicker" style="margin-bottom: 4px;">${L('XÁC THỰC HÓA ĐƠN', 'E-RECEIPT VERIFY')}</span>
                             <strong class="d-block mb-1" style="font-family: var(--font-heading); font-size: 0.76rem; letter-spacing: 0.06em;">
-                                QUÉT TRA CỨU ĐƠN HÀNG
+                                ${L('QUÉT TRA CỨU ĐƠN HÀNG', 'SCAN TO TRACK ORDER')}
                             </strong>
                             <p class="mb-1 text-muted" style="font-size: 0.74rem; line-height: 1.5;">
-                                Kiểm tra trạng thái giao hàng, xác thực chính hãng &amp; hỗ trợ đổi size trong 14 ngày.
+                                ${L('Kiểm tra trạng thái giao hàng, xác thực chính hãng & hỗ trợ đổi size trong 14 ngày.', 'Check live shipping status, verify authenticity, and claim 14-day size exchange.')}
                             </p>
                             <small class="text-muted" style="font-size: 0.66rem; word-break: break-all;">${escapeHTML(trackUrl)}</small>
                         </div>
@@ -2141,14 +2601,14 @@ window.URBAN_CATALOG = [
 
                 <div class="bill-signatures">
                     <div>
-                        <div class="bill-sign-title">KHÁCH HÀNG / CUSTOMER</div>
-                        <div class="text-muted" style="font-size: 0.72rem;">(Ký và ghi rõ họ tên)</div>
+                        <div class="bill-sign-title">${L('KHÁCH HÀNG', 'CUSTOMER')}</div>
+                        <div class="text-muted" style="font-size: 0.72rem;">${L('(Ký và ghi rõ họ tên)', '(Signature & Full Name)')}</div>
                         <div class="bill-sign-space"></div>
                         <strong>${escapeHTML(order.customer_name || '')}</strong>
                     </div>
                     <div>
-                        <div class="bill-sign-title">ĐẠI DIỆN URBAN WEAR / SELLER</div>
-                        <div class="text-muted" style="font-size: 0.72rem;">(Xác nhận điện tử / Verified)</div>
+                        <div class="bill-sign-title">${L('ĐẠI DIỆN URBAN WEAR', 'URBAN WEAR REPRESENTATIVE')}</div>
+                        <div class="text-muted" style="font-size: 0.72rem;">${L('(Xác nhận điện tử)', '(Digitally Verified)')}</div>
                         <div class="bill-sign-space">
                             <span class="bill-sign-stamp">URBAN WEAR&reg; VERIFIED</span>
                         </div>
@@ -2157,8 +2617,8 @@ window.URBAN_CATALOG = [
                 </div>
 
                 <div class="bill-footer-policy">
-                    <strong>CHÍNH SÁCH ĐỔI TRẢ &amp; BẢO HÀNH:</strong> Hỗ trợ đổi size trong vòng 14 ngày kể từ ngày nhận hàng (sản phẩm còn nguyên tem mác, chưa qua sử dụng).<br>
-                    Cảm ơn quý khách đã tin chọn <strong>URBAN WEAR</strong> &mdash; DEFINE YOUR OWN STYLE.
+                    <strong>${L('CHÍNH SÁCH ĐỔI TRẢ & BẢO HÀNH:', 'RETURN & EXCHANGE POLICY:')}</strong> ${L('Hỗ trợ đổi size trong vòng 14 ngày kể từ ngày nhận hàng (sản phẩm còn nguyên tem mác, chưa qua sử dụng).', 'Complimentary 14-day size exchange on unworn items with original tags attached.')}<br>
+                    ${L('Cảm ơn quý khách đã tin chọn', 'Thank you for choosing')} <strong>URBAN WEAR</strong> &mdash; DEFINE YOUR OWN STYLE.
                 </div>
             </article>
         `;
@@ -2183,46 +2643,48 @@ window.URBAN_CATALOG = [
                         <div class="col-md-auto text-center">
                             <div class="qr-pay-frame js-pay-qr-frame"></div>
                             <div style="font-family: var(--font-heading); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; color: var(--color-beige); margin-top: 10px;">
-                                ${isMomo ? 'MỞ APP MOMO / NGÂN HÀNG QUÉT MÃ' : 'MỞ APP NGÂN HÀNG QUÉT VIETQR NAPAS 24/7'}
+                                ${isMomo
+                                    ? L('MỞ APP MOMO / NGÂN HÀNG QUÉT MÃ', 'SCAN WITH MOMO OR BANKING APP')
+                                    : L('MỞ APP NGÂN HÀNG QUÉT VIETQR NAPAS 24/7', 'SCAN WITH ANY BANKING APP (VIETQR)')}
                             </div>
                         </div>
                         <div class="col-md">
                             <span class="section-kicker" style="color: var(--color-beige);">
-                                VIETCOMBANK // VIETQR NAPAS 24/7 — QUÉT TỰ ĐIỀN SỐ TIỀN
+                                ${L('VIETCOMBANK // VIETQR NAPAS 24/7 — QUÉT TỰ ĐIỀN SỐ TIỀN', 'VIETCOMBANK // VIETQR NAPAS 24/7 — AUTO-FILLED AMOUNT')}
                             </span>
                             <h3 class="section-title mb-2" style="color: var(--color-white); font-size: 1.85rem;">
-                                QUÉT MÃ QR ĐỂ THANH TOÁN NGAY
+                                ${L('QUÉT MÃ QR ĐỂ THANH TOÁN NGAY', 'SCAN QR TO COMPLETE PAYMENT')}
                             </h3>
                             <p style="font-size: 0.88rem; color: rgba(255,255,255,0.82); margin-bottom: 16px;">
-                                Dùng camera ứng dụng Vietcombank, MBBank, Techcombank, BIDV, MoMo... quét mã QR bên trái. Hệ thống tự động điền đúng số tiền &amp; mã đơn hàng.
+                                ${L('Dùng camera ứng dụng Vietcombank, MBBank, Techcombank, BIDV, MoMo... quét mã QR bên trái. Hệ thống tự động điền đúng số tiền & mã đơn hàng.', 'Scan the QR code on the left with Vietcombank, MBBank, Techcombank, BIDV, or MoMo. Exact amount and order reference are pre-filled automatically.')}
                             </p>
                             <div class="row g-3 mb-3" style="font-size: 0.88rem;">
                                 <div class="col-sm-6">
-                                    <span class="d-block" style="font-size: 0.64rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.6); font-family: var(--font-heading);">NGÂN HÀNG</span>
+                                    <span class="d-block" style="font-size: 0.64rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.6); font-family: var(--font-heading);">${L('NGÂN HÀNG', 'BANK')}</span>
                                     <strong>${STORE_BANK_INFO.bankName}</strong>
                                 </div>
                                 <div class="col-sm-6">
-                                    <span class="d-block" style="font-size: 0.64rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.6); font-family: var(--font-heading);">CHỦ TÀI KHOẢN</span>
+                                    <span class="d-block" style="font-size: 0.64rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.6); font-family: var(--font-heading);">${L('CHỦ TÀI KHOẢN', 'ACCOUNT HOLDER')}</span>
                                     <strong>${STORE_BANK_INFO.accountHolder}</strong>
                                 </div>
                                 <div class="col-sm-6">
-                                    <span class="d-block" style="font-size: 0.64rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.6); font-family: var(--font-heading);">SỐ TÀI KHOẢN</span>
+                                    <span class="d-block" style="font-size: 0.64rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.6); font-family: var(--font-heading);">${L('SỐ TÀI KHOẢN', 'ACCOUNT NUMBER')}</span>
                                     <strong style="font-size: 1.05rem; letter-spacing: 0.05em;">${STORE_BANK_INFO.accountDisplay}</strong>
-                                    <button type="button" class="copy-memo-btn js-copy-acct">COPY STK</button>
+                                    <button type="button" class="copy-memo-btn js-copy-acct">${L('COPY STK', 'COPY ACCT')}</button>
                                 </div>
                                 <div class="col-sm-6">
-                                    <span class="d-block" style="font-size: 0.64rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.6); font-family: var(--font-heading);">SỐ TIỀN CHÍNH XÁC</span>
+                                    <span class="d-block" style="font-size: 0.64rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.6); font-family: var(--font-heading);">${L('SỐ TIỀN CHÍNH XÁC', 'EXACT AMOUNT')}</span>
                                     <strong style="color: var(--color-beige); font-size: 1.08rem;">${formatVND(amountInt)}</strong>
                                 </div>
                                 <div class="col-12">
-                                    <span class="d-block" style="font-size: 0.64rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.6); font-family: var(--font-heading);">NỘI DUNG CHUYỂN KHOẢN (BẮT BUỘC)</span>
+                                    <span class="d-block" style="font-size: 0.64rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.6); font-family: var(--font-heading);">${L('NỘI DUNG CHUYỂN KHOẢN (BẮT BUỘC)', 'TRANSFER MEMO (REQUIRED)')}</span>
                                     <strong style="font-size: 1rem;">${escapeHTML(order.order_code)}</strong>
-                                    <button type="button" class="copy-memo-btn js-copy-memo">COPY MÃ ĐƠN</button>
+                                    <button type="button" class="copy-memo-btn js-copy-memo">${L('COPY MÃ ĐƠN', 'COPY CODE')}</button>
                                 </div>
                             </div>
                             <div class="d-flex flex-wrap align-items-center gap-2">
                                 <button type="button" class="btn btn-light js-confirm-payment-btn">
-                                    <i class="bi bi-check2-circle me-2"></i>TÔI ĐÃ CHUYỂN KHOẢN — XÁC NHẬN ĐÃ THANH TOÁN
+                                    <i class="bi bi-check2-circle me-2"></i>${L('TÔI ĐÃ CHUYỂN KHOẢN — XÁC NHẬN ĐÃ THANH TOÁN', 'I HAVE PAID — CONFIRM PAYMENT')}
                                 </button>
                             </div>
                             <div class="js-confirm-payment-msg mt-2"></div>
@@ -2234,26 +2696,26 @@ window.URBAN_CATALOG = [
             const actionsHtml = `
                 <div class="bill-actions-bar no-print">
                     <button type="button" class="btn btn-dark js-print-bill-btn">
-                        <i class="bi bi-printer me-2"></i>IN BILL / PRINT INVOICE
+                        <i class="bi bi-printer me-2"></i>${L('IN BILL / IN HÓA ĐƠN', 'PRINT BILL / INVOICE')}
                     </button>
                     <button type="button" class="btn btn-outline-dark js-download-pay-qr-btn">
-                        <i class="bi bi-qr-code me-2"></i>TẢI QR VIETCOMBANK
+                        <i class="bi bi-qr-code me-2"></i>${L('TẢI QR VIETCOMBANK', 'DOWNLOAD VIETQR')}
                     </button>
                     <button type="button" class="btn btn-outline-dark js-download-qr-btn">
-                        <i class="bi bi-qr-code-scan me-2"></i>TẢI QR TRA CỨU
+                        <i class="bi bi-qr-code-scan me-2"></i>${L('TẢI QR TRA CỨU', 'DOWNLOAD TRACK QR')}
                     </button>
                     ${isModal ? `
-                        <button type="button" class="btn btn-outline-dark ms-auto js-close-bill-btn">ĐÓNG</button>
+                        <button type="button" class="btn btn-outline-dark ms-auto js-close-bill-btn">${L('ĐÓNG', 'CLOSE')}</button>
                     ` : `
-                        <a href="shop.html" class="btn btn-outline-dark">TIẾP TỤC MUA SẮM</a>
-                        <a href="login.html?track=${encodeURIComponent(order.order_code)}" class="btn btn-outline-dark">TRA CỨU ĐƠN</a>
+                        <a href="shop.html" class="btn btn-outline-dark">${L('TIẾP TỤC MUA SẮM', 'CONTINUE SHOPPING')}</a>
+                        <a href="login.html?track=${encodeURIComponent(order.order_code)}" class="btn btn-outline-dark">${L('TRA CỨU ĐƠN', 'TRACK ORDER')}</a>
                     `}
                 </div>
             `;
 
             targetEl.innerHTML = `${qrPayHtml}${buildBillSheetHTML(order)}${actionsHtml}`;
 
-            // 1. Tạo mã VietQR Vietcombank chuẩn EMVCo Napas 247 ngay trên Hóa Đơn In Bill (156x156, đen-trắng sắc nét, in không trễ mạng)
+            // 1. Tạo mã VietQR Vietcombank chuẩn EMVCo Napas 247 ngay trên Hóa Đơn In Bill (156x156)
             const billPayQrEl = targetEl.querySelector('.js-bill-pay-qr');
             const billEmvPayload = buildVietQrEmvPayload({ amount: amountInt, memo: order.order_code });
             renderQRCodeInto(billPayQrEl, billEmvPayload, 156, 'L');
@@ -2268,45 +2730,43 @@ window.URBAN_CATALOG = [
                 renderVietQrImageInto(payQrFrame, { amount: amountInt, memo: order.order_code, size: 224 });
 
                 targetEl.querySelector('.js-copy-acct')?.addEventListener('click', (ev) => {
-                    copyTextWithFeedback(STORE_BANK_INFO.accountNo, ev.currentTarget, 'COPY STK');
+                    copyTextWithFeedback(STORE_BANK_INFO.accountNo, ev.currentTarget, L('COPY STK', 'COPY ACCT'));
                 });
 
                 targetEl.querySelector('.js-copy-memo')?.addEventListener('click', (ev) => {
-                    copyTextWithFeedback(order.order_code, ev.currentTarget, 'COPY MÃ ĐƠN');
+                    copyTextWithFeedback(order.order_code, ev.currentTarget, L('COPY MÃ ĐƠN', 'COPY CODE'));
                 });
 
-                // Xác nhận thanh toán -> cập nhật payment_status = 'paid' trên MySQL
                 targetEl.querySelector('.js-confirm-payment-btn')?.addEventListener('click', async (ev) => {
                     const btn = ev.currentTarget;
                     const msgBox = targetEl.querySelector('.js-confirm-payment-msg');
                     btn.disabled = true;
-                    btn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>ĐANG XÁC NHẬN THANH TOÁN...';
+                    btn.innerHTML = `<i class="bi bi-hourglass-split me-2"></i>${L('ĐANG XÁC NHẬN THANH TOÁN...', 'VERIFYING PAYMENT...')}`;
 
                     try {
                         const res = await apiPost('order_confirm_payment', { order_code: order.order_code });
                         if (res && res.success && res.order) {
                             order = res.order;
-                            showToast('ĐÃ THANH TOÁN', `Đơn hàng #${order.order_code} đã chuyển sang trạng thái PAID.`, null, false);
+                            showToast(L('ĐÃ THANH TOÁN', 'PAYMENT CONFIRMED'), L(`Đơn hàng #${order.order_code} đã chuyển sang trạng thái PAID.`, `Order #${order.order_code} is now marked PAID.`), null, false);
                             if (typeof onOrderUpdated === 'function') onOrderUpdated(order);
                             renderReceipt();
                         } else {
                             if (msgBox) {
-                                msgBox.innerHTML = `<div class="form-alert is-error mt-2 mb-0">${escapeHTML(res?.message || 'Unable to confirm payment.')}</div>`;
+                                msgBox.innerHTML = `<div class="form-alert is-error mt-2 mb-0">${escapeHTML(res?.message || L('Không thể xác nhận thanh toán.', 'Unable to confirm payment.'))}</div>`;
                             }
                             btn.disabled = false;
-                            btn.innerHTML = '<i class="bi bi-check2-circle me-2"></i>TÔI ĐÃ CHUYỂN KHOẢN — XÁC NHẬN ĐÃ THANH TOÁN';
+                            btn.innerHTML = `<i class="bi bi-check2-circle me-2"></i>${L('TÔI ĐÃ CHUYỂN KHOẢN — XÁC NHẬN ĐÃ THANH TOÁN', 'I HAVE PAID — CONFIRM PAYMENT')}`;
                         }
                     } catch (err) {
                         if (msgBox) {
                             msgBox.innerHTML = `<div class="form-alert is-error mt-2 mb-0">${escapeHTML(err.message)}</div>`;
                         }
                         btn.disabled = false;
-                        btn.innerHTML = '<i class="bi bi-check2-circle me-2"></i>TÔI ĐÃ CHUYỂN KHOẢN — XÁC NHẬN ĐÃ THANH TOÁN';
+                        btn.innerHTML = `<i class="bi bi-check2-circle me-2"></i>${L('TÔI ĐÃ CHUYỂN KHOẢN — XÁC NHẬN ĐÃ THANH TOÁN', 'I HAVE PAID — CONFIRM PAYMENT')}`;
                     }
                 });
             }
 
-            // 4. Nút IN BILL / PRINT INVOICE
             targetEl.querySelector('.js-print-bill-btn')?.addEventListener('click', () => {
                 if (isModal) {
                     document.body.classList.add('is-printing-modal');
@@ -2322,19 +2782,27 @@ window.URBAN_CATALOG = [
                 }
             });
 
-            // 5. Tải mã QR Vietcombank PNG & QR Tra cứu PNG
             targetEl.querySelector('.js-download-pay-qr-btn')?.addEventListener('click', () => {
                 downloadQRFromContainer(targetEl.querySelector('.js-bill-pay-qr'), `VIETQR-VCB-${order.order_code}.png`);
             });
             targetEl.querySelector('.js-download-qr-btn')?.addEventListener('click', () => {
                 downloadQRFromContainer(targetEl.querySelector('.js-bill-qr'), `URBAN-WEAR-TRACK-${order.order_code}.png`);
             });
-
-            // 6. Đóng modal (nếu đang mở trong modal)
             targetEl.querySelector('.js-close-bill-btn')?.addEventListener('click', () => closeBillModal());
         }
 
         renderReceipt();
+
+        // Cập nhật lại hóa đơn trực tiếp ngay khi đổi ngôn ngữ VI <-> EN
+        if (targetEl._langReceiptHandler) {
+            window.removeEventListener('urban:lang-changed', targetEl._langReceiptHandler);
+        }
+        targetEl._langReceiptHandler = () => {
+            if (document.body.contains(targetEl) && targetEl.querySelector('#printableBill')) {
+                renderReceipt();
+            }
+        };
+        window.addEventListener('urban:lang-changed', targetEl._langReceiptHandler);
     }
 
     let billModalEl = null;
@@ -2386,31 +2854,19 @@ window.URBAN_CATALOG = [
 
         const { items, subtotal } = getCartTotals();
 
-        if (items.length === 0) {
-            container.innerHTML = `
-                <div class="text-center py-5">
-                    <span class="section-kicker">NO ITEMS TO CHECKOUT</span>
-                    <h2 class="section-title mb-3">YOUR SHOPPING BAG IS EMPTY</h2>
-                    <a href="shop.html" class="btn btn-dark mt-2">RETURN TO SHOP</a>
-                </div>
-            `;
-            return;
-        }
-
-        let prefill = { full_name: '', email: '', phone: '', address: '' };
+        let prefill = { full_name: '', email: '', phone: '', address: '', note: '', payment_method: 'bank_transfer', card_holder: '', card_number: '', card_expiry: '' };
         try {
             const me = await apiGet('me');
             if (me && me.authenticated && me.user) {
-                prefill = {
-                    full_name: me.user.full_name || '',
-                    email: me.user.email || '',
-                    phone: me.user.phone || '',
-                    address: me.user.address || ''
-                };
+                prefill.full_name = me.user.full_name || '';
+                prefill.email = me.user.email || '';
+                prefill.phone = me.user.phone || '';
+                prefill.address = me.user.address || '';
             }
         } catch (_) {}
 
         let appliedPromo = null;
+        let isShowingReceipt = false;
 
         function computeSummaryNumbers() {
             const discount = appliedPromo ? Number(appliedPromo.discount || 0) : 0;
@@ -2423,484 +2879,546 @@ window.URBAN_CATALOG = [
         function evaluatePromoFallback(code) {
             const c = String(code || '').trim().toUpperCase();
             if (c === 'URBAN10') {
-                return { valid: true, code: 'URBAN10', discount: Math.round(subtotal * 0.1), free_ship: false, label: '10% OFF', message: 'Applied URBAN10 — 10% off your order.' };
+                return { valid: true, code: 'URBAN10', discount: Math.round(subtotal * 0.1), free_ship: false, label: '10% OFF', message: L('Đã áp dụng URBAN10 — Giảm 10% đơn hàng.', 'Applied URBAN10 — 10% off your order.') };
             }
             if (c === 'STREET50') {
                 if (subtotal < 500000) {
-                    return { valid: false, code: 'STREET50', discount: 0, free_ship: false, message: 'STREET50 requires a minimum subtotal of 500.000 VNĐ.' };
+                    return { valid: false, code: 'STREET50', discount: 0, free_ship: false, message: L('Mã STREET50 yêu cầu đơn hàng tối thiểu 500.000 VNĐ.', 'STREET50 requires a minimum subtotal of 500.000 VNĐ.') };
                 }
-                return { valid: true, code: 'STREET50', discount: 50000, free_ship: false, label: '-50K VOUCHER', message: 'Applied STREET50 — 50.000 VNĐ discount.' };
+                return { valid: true, code: 'STREET50', discount: 50000, free_ship: false, label: '-50K VOUCHER', message: L('Đã áp dụng STREET50 — Giảm 50.000 VNĐ.', 'Applied STREET50 — 50.000 VNĐ discount.') };
             }
             if (c === 'FREESHIP') {
-                return { valid: true, code: 'FREESHIP', discount: 0, free_ship: true, label: 'FREE SHIPPING', message: 'Applied FREESHIP — Free shipping unlocked.' };
+                return { valid: true, code: 'FREESHIP', discount: 0, free_ship: true, label: 'FREE SHIPPING', message: L('Đã áp dụng FREESHIP — Miễn phí vận chuyển.', 'Applied FREESHIP — Free shipping unlocked.') };
             }
-            return { valid: false, code: c, discount: 0, free_ship: false, message: 'Invalid promo code. Try URBAN10, STREET50, or FREESHIP.' };
+            return { valid: false, code: c, discount: 0, free_ship: false, message: L('Mã giảm giá không hợp lệ. Thử URBAN10, STREET50 hoặc FREESHIP.', 'Invalid promo code. Try URBAN10, STREET50, or FREESHIP.') };
         }
 
-        const initialTotals = computeSummaryNumbers();
+        function captureCheckoutDraft() {
+            const formEl = document.getElementById('checkoutOrderForm');
+            if (!formEl) return;
+            prefill.full_name = document.getElementById('coName')?.value ?? prefill.full_name;
+            prefill.phone = document.getElementById('coPhone')?.value ?? prefill.phone;
+            prefill.email = document.getElementById('coEmail')?.value ?? prefill.email;
+            prefill.address = document.getElementById('coAddress')?.value ?? prefill.address;
+            prefill.note = document.getElementById('coNote')?.value ?? prefill.note;
+            prefill.payment_method = formEl.querySelector('input[name="payment_method"]:checked')?.value || prefill.payment_method;
+            prefill.card_holder = document.getElementById('coCardHolder')?.value ?? prefill.card_holder;
+            prefill.card_number = document.getElementById('coCardNumber')?.value ?? prefill.card_number;
+            prefill.card_expiry = document.getElementById('coCardExpiry')?.value ?? prefill.card_expiry;
+        }
 
-        container.innerHTML = `
-            <form id="checkoutOrderForm" novalidate>
-                <div class="row g-5">
-                    <div class="col-lg-7">
-                        <span class="section-kicker">STEP 01 // SHIPPING DETAILS</span>
-                        <h3 class="section-title mb-4" style="font-size: 1.8rem;">DELIVERY INFORMATION</h3>
+        function renderCheckoutView() {
+            if (isShowingReceipt) return;
 
-                        <div id="checkoutAlertBox"></div>
-
-                        <div class="row g-3 mb-4">
-                            <div class="col-md-6">
-                                <label class="editorial-label" for="coName">FULL NAME *</label>
-                                <input type="text" id="coName" name="customer_name" class="editorial-input" value="${escapeHTML(prefill.full_name)}" placeholder="Nguyen Van A" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="editorial-label" for="coPhone">PHONE NUMBER *</label>
-                                <input type="tel" id="coPhone" name="customer_phone" class="editorial-input" value="${escapeHTML(prefill.phone)}" placeholder="0901 234 567" required>
-                            </div>
-                            <div class="col-12">
-                                <label class="editorial-label" for="coEmail">EMAIL ADDRESS</label>
-                                <input type="email" id="coEmail" name="customer_email" class="editorial-input" value="${escapeHTML(prefill.email)}" placeholder="you@example.com">
-                            </div>
-                            <div class="col-12">
-                                <label class="editorial-label" for="coAddress">FULL SHIPPING ADDRESS *</label>
-                                <input type="text" id="coAddress" name="shipping_address" class="editorial-input" value="${escapeHTML(prefill.address)}" placeholder="House number, Street, Ward, District, City" required>
-                            </div>
-                            <div class="col-12">
-                                <label class="editorial-label" for="coNote">ORDER NOTES (OPTIONAL)</label>
-                                <textarea id="coNote" name="note" rows="3" class="editorial-textarea" placeholder="Delivery time preferences or building instructions..."></textarea>
-                            </div>
-                        </div>
-
-                        <span class="section-kicker">STEP 02 // PHƯƠNG THỨC THANH TOÁN</span>
-                        <h3 class="section-title mb-3" style="font-size: 1.95rem;">CHỌN PHƯƠNG THỨC THANH TOÁN</h3>
-
-                        <label class="payment-option-card is-selected">
-                            <input type="radio" name="payment_method" value="bank_transfer" checked>
-                            <span class="payment-option-icon is-vcb"><i class="bi bi-qr-code-scan"></i></span>
-                            <div class="payment-option-body">
-                                <div class="payment-option-head">
-                                    <span class="payment-option-title">CHUYỂN KHOẢN VIETQR — VIETCOMBANK</span>
-                                    <span class="payment-badge-pill is-vcb">KHUYÊN DÙNG</span>
-                                    <span class="payment-badge-pill is-beige">NAPAS 24/7</span>
-                                </div>
-                                <span class="payment-option-desc">Quét mã QR Vietcombank (<strong>VU DUC HAI &bull; 9981392491</strong>) bằng mọi App ngân hàng &mdash; tự động điền số tiền, dễ quét, miễn phí 24/7.</span>
-                            </div>
-                        </label>
-                        <div class="payment-detail-panel" data-payment-panel="bank_transfer">
-                            <div class="row g-4 align-items-center">
-                                <div class="col-md-6">
-                                    <div class="payment-bank-info" style="grid-template-columns: 1fr;">
-                                        <div>
-                                            <span>NGÂN HÀNG / BANK</span>
-                                            <strong>${STORE_BANK_INFO.bankName}</strong>
-                                        </div>
-                                        <div>
-                                            <span>CHỦ TÀI KHOẢN / ACCOUNT HOLDER</span>
-                                            <strong>${STORE_BANK_INFO.accountHolder}</strong>
-                                        </div>
-                                        <div>
-                                            <span>SỐ TÀI KHOẢN / ACCOUNT NUMBER</span>
-                                            <strong class="bank-acct-highlight">${STORE_BANK_INFO.accountDisplay}</strong>
-                                            <button type="button" class="copy-inline-btn js-copy-bank-acct">COPY STK</button>
-                                        </div>
-                                        <div>
-                                            <span>SỐ TIỀN THANH TOÁN (TỰ CẬP NHẬT)</span>
-                                            <strong id="coBankAmount" style="font-size: 1.15rem; color: #0B5D3B;">${formatVND(initialTotals.totalAmount)}</strong>
-                                        </div>
-                                    </div>
-                                    <p class="text-muted mb-0 mt-3" style="font-size: 0.82rem; line-height: 1.5;">
-                                        <i class="bi bi-phone me-1 text-dark"></i>Đưa camera điện thoại vào mã QR bên phải để quét nhanh. Sau khi đặt hàng sẽ xuất ngay <strong>Hóa đơn IN BILL đầy đủ kèm mã QR</strong>.
-                                    </p>
-                                </div>
-                                <div class="col-md-6 text-center">
-                                    <div class="payment-qr-card">
-                                        <div class="payment-qr-canvas-wrap" id="coLiveVietQr" aria-label="Vietcombank VietQR code"></div>
-                                        <div class="payment-qr-caption">VIETCOMBANK &bull; NAPAS 247 &bull; ${STORE_BANK_INFO.accountDisplay}</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <label class="payment-option-card">
-                            <input type="radio" name="payment_method" value="momo">
-                            <span class="payment-option-icon is-momo"><i class="bi bi-wallet2"></i></span>
-                            <div class="payment-option-body">
-                                <div class="payment-option-head">
-                                    <span class="payment-option-title">VÍ ĐIỆN TỬ MOMO (QUÉT QR NAPAS 24/7)</span>
-                                    <span class="payment-badge-pill">NHANH 24/7</span>
-                                </div>
-                                <span class="payment-option-desc">Mở ứng dụng MoMo quét trực tiếp mã VietQR Napas 24/7 chuyển khoản tức thì vào tài khoản <strong>VU DUC HAI</strong>.</span>
-                            </div>
-                        </label>
-                        <div class="payment-detail-panel d-none" data-payment-panel="momo">
-                            <div class="row g-4 align-items-center">
-                                <div class="col-md-6">
-                                    <div class="payment-bank-info" style="grid-template-columns: 1fr;">
-                                        <div>
-                                            <span>ỨNG DỤNG QUÉT MÃ</span>
-                                            <strong>MOMO / VIETQR NAPAS 24/7</strong>
-                                        </div>
-                                        <div>
-                                            <span>TÀI KHOẢN NHẬN (VIETCOMBANK)</span>
-                                            <strong class="bank-acct-highlight">${STORE_BANK_INFO.accountDisplay}</strong>
-                                            <button type="button" class="copy-inline-btn js-copy-bank-acct">COPY STK</button>
-                                        </div>
-                                        <div>
-                                            <span>NGƯỜI NHẬN / RECIPIENT</span>
-                                            <strong>${STORE_BANK_INFO.accountHolder}</strong>
-                                        </div>
-                                        <div>
-                                            <span>SỐ TIỀN THANH TOÁN</span>
-                                            <strong id="coMomoAmount" style="font-size: 1.15rem; color: #A50064;">${formatVND(initialTotals.totalAmount)}</strong>
-                                        </div>
-                                    </div>
-                                    <p class="text-muted mb-0 mt-3" style="font-size: 0.82rem;">Mở MoMo &rarr; chọn <strong>Quét Mã</strong> &rarr; quét mã QR bên phải (hỗ trợ chuẩn VietQR Napas 24/7).</p>
-                                </div>
-                                <div class="col-md-6 text-center">
-                                    <div class="payment-qr-card">
-                                        <div class="payment-qr-canvas-wrap" id="coLiveMomoQr" aria-label="MoMo VietQR code"></div>
-                                        <div class="payment-qr-caption" style="color: #A50064;">MOMO &bull; VIETQR NAPAS 247</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <label class="payment-option-card">
-                            <input type="radio" name="payment_method" value="cod">
-                            <span class="payment-option-icon"><i class="bi bi-truck"></i></span>
-                            <div class="payment-option-body">
-                                <div class="payment-option-head">
-                                    <span class="payment-option-title">THANH TOÁN KHI NHẬN HÀNG (COD)</span>
-                                    <span class="payment-badge-pill is-beige">KIỂM HÀNG TRƯỚC</span>
-                                </div>
-                                <span class="payment-option-desc">Thanh toán tiền mặt hoặc quét QR trên hóa đơn khi shipper giao gói hàng URBAN WEAR tận nơi.</span>
-                            </div>
-                        </label>
-
-                        <label class="payment-option-card">
-                            <input type="radio" name="payment_method" value="visa">
-                            <span class="payment-option-icon is-card"><i class="bi bi-credit-card-2-front"></i></span>
-                            <div class="payment-option-body">
-                                <div class="payment-option-head">
-                                    <span class="payment-option-title">THẺ TÍN DỤNG / GHI NỢ (VISA / MASTERCARD)</span>
-                                    <span class="payment-badge-pill">PAID NGAY</span>
-                                </div>
-                                <span class="payment-option-desc">Xác nhận thanh toán tức thì &mdash; hóa đơn IN BILL tự động đóng dấu <strong>ĐÃ THANH TOÁN / PAID</strong>.</span>
-                            </div>
-                        </label>
-                        <div class="payment-detail-panel d-none" data-payment-panel="visa">
-                            <div class="row g-3">
-                                <div class="col-12">
-                                    <label class="editorial-label" for="coCardHolder">CARDHOLDER NAME *</label>
-                                    <input type="text" id="coCardHolder" class="editorial-input" placeholder="NGUYEN VAN A" autocomplete="cc-name">
-                                </div>
-                                <div class="col-12">
-                                    <label class="editorial-label" for="coCardNumber">CARD NUMBER *</label>
-                                    <input type="text" id="coCardNumber" class="editorial-input" placeholder="4532 1100 8822 9900" maxlength="23" inputmode="numeric" autocomplete="cc-number">
-                                </div>
-                                <div class="col-6">
-                                    <label class="editorial-label" for="coCardExpiry">EXPIRY (MM/YY) *</label>
-                                    <input type="text" id="coCardExpiry" class="editorial-input" placeholder="12/28" maxlength="5" inputmode="numeric" autocomplete="cc-exp">
-                                </div>
-                                <div class="col-6">
-                                    <label class="editorial-label" for="coCardCvv">CVV / CVC *</label>
-                                    <input type="password" id="coCardCvv" class="editorial-input" placeholder="123" maxlength="4" inputmode="numeric" autocomplete="cc-csc">
-                                </div>
-                            </div>
-                        </div>
+            if (items.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-5">
+                        <span class="section-kicker">${L('CHƯA CÓ SẢN PHẨM THANH TOÁN', 'NO ITEMS TO CHECKOUT')}</span>
+                        <h2 class="section-title mb-3">${L('GIỎ HÀNG CỦA BẠN ĐANG TRỐNG', 'YOUR SHOPPING BAG IS EMPTY')}</h2>
+                        <a href="shop.html" class="btn btn-dark mt-2">${L('QUAY LẠI CỬA HÀNG', 'RETURN TO SHOP')}</a>
                     </div>
+                `;
+                return;
+            }
 
-                    <div class="col-lg-5">
-                        <div class="summary-box">
-                            <h3 class="summary-heading">YOUR ORDER (${items.length})</h3>
-                            <div class="mb-3" style="max-height: 290px; overflow-y: auto;">
-                                ${items.map((item) => `
-                                    <div class="d-flex align-items-center justify-content-between gap-3 mb-3 pb-3 border-bottom">
-                                        <div class="d-flex align-items-center gap-3">
-                                            <img src="${escapeHTML(item.image)}" alt="" style="width: 54px; height: 70px; object-fit: cover;">
+            const initialTotals = computeSummaryNumbers();
+            const selMethod = prefill.payment_method || 'bank_transfer';
+
+            container.innerHTML = `
+                <form id="checkoutOrderForm" novalidate>
+                    <div class="row g-5">
+                        <div class="col-lg-7">
+                            <span class="section-kicker">${L('BƯỚC 01 // THÔNG TIN GIAO HÀNG', 'STEP 01 // SHIPPING DETAILS')}</span>
+                            <h3 class="section-title mb-4" style="font-size: 1.8rem;">${L('THÔNG TIN NHẬN HÀNG', 'DELIVERY INFORMATION')}</h3>
+
+                            <div id="checkoutAlertBox"></div>
+
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label class="editorial-label" for="coName">${L('HỌ VÀ TÊN *', 'FULL NAME *')}</label>
+                                    <input type="text" id="coName" name="customer_name" class="editorial-input" value="${escapeHTML(prefill.full_name)}" placeholder="${L('Nguyễn Văn A', 'Nguyen Van A')}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="editorial-label" for="coPhone">${L('SỐ ĐIỆN THOẠI *', 'PHONE NUMBER *')}</label>
+                                    <input type="tel" id="coPhone" name="customer_phone" class="editorial-input" value="${escapeHTML(prefill.phone)}" placeholder="0901 234 567" required>
+                                </div>
+                                <div class="col-12">
+                                    <label class="editorial-label" for="coEmail">${L('ĐỊA CHỈ EMAIL', 'EMAIL ADDRESS')}</label>
+                                    <input type="email" id="coEmail" name="customer_email" class="editorial-input" value="${escapeHTML(prefill.email)}" placeholder="you@example.com">
+                                </div>
+                                <div class="col-12">
+                                    <label class="editorial-label" for="coAddress">${L('ĐỊA CHỈ GIAO HÀNG ĐẦY ĐỦ *', 'FULL SHIPPING ADDRESS *')}</label>
+                                    <input type="text" id="coAddress" name="shipping_address" class="editorial-input" value="${escapeHTML(prefill.address)}" placeholder="${L('Số nhà, Tên đường, Phường/Xã, Quận/Huyện, Tỉnh/TP', 'House number, Street, Ward, District, City')}" required>
+                                </div>
+                                <div class="col-12">
+                                    <label class="editorial-label" for="coNote">${L('GHI CHÚ ĐƠN HÀNG (TÙY CHỌN)', 'ORDER NOTES (OPTIONAL)')}</label>
+                                    <textarea id="coNote" name="note" rows="3" class="editorial-textarea" placeholder="${L('Khung giờ nhận hàng hoặc hướng dẫn giao hàng...', 'Delivery time preferences or building instructions...')}">${escapeHTML(prefill.note)}</textarea>
+                                </div>
+                            </div>
+
+                            <span class="section-kicker">${L('BƯỚC 02 // PHƯƠNG THỨC THANH TOÁN', 'STEP 02 // PAYMENT METHOD')}</span>
+                            <h3 class="section-title mb-3" style="font-size: 1.95rem;">${L('CHỌN PHƯƠNG THỨC THANH TOÁN', 'SELECT PAYMENT METHOD')}</h3>
+
+                            <label class="payment-option-card ${selMethod === 'bank_transfer' ? 'is-selected' : ''}">
+                                <input type="radio" name="payment_method" value="bank_transfer" ${selMethod === 'bank_transfer' ? 'checked' : ''}>
+                                <span class="payment-option-icon is-vcb"><i class="bi bi-qr-code-scan"></i></span>
+                                <div class="payment-option-body">
+                                    <div class="payment-option-head">
+                                        <span class="payment-option-title">${L('CHUYỂN KHOẢN VIETQR — VIETCOMBANK', 'VIETQR BANK TRANSFER — VIETCOMBANK')}</span>
+                                        <span class="payment-badge-pill is-vcb">${L('KHUYÊN DÙNG', 'RECOMMENDED')}</span>
+                                        <span class="payment-badge-pill is-beige">NAPAS 24/7</span>
+                                    </div>
+                                    <span class="payment-option-desc">${L('Quét mã QR Vietcombank (<strong>VU DUC HAI &bull; 9981392491</strong>) bằng mọi App ngân hàng &mdash; tự động điền số tiền, dễ quét, miễn phí 24/7.', 'Scan the Vietcombank VietQR (<strong>VU DUC HAI &bull; 9981392491</strong>) with any banking app &mdash; auto-filled amount, instant &amp; zero fee 24/7.')}</span>
+                                </div>
+                            </label>
+                            <div class="payment-detail-panel ${selMethod === 'bank_transfer' ? '' : 'd-none'}" data-payment-panel="bank_transfer">
+                                <div class="row g-4 align-items-center">
+                                    <div class="col-md-6">
+                                        <div class="payment-bank-info" style="grid-template-columns: 1fr;">
                                             <div>
-                                                <strong class="d-block" style="font-family: var(--font-heading); font-size: 0.74rem;">${escapeHTML(item.name)}</strong>
-                                                <span class="text-muted" style="font-size: 0.75rem;">${escapeHTML(item.size)} &bull; ${escapeHTML(item.color)} &times; ${Number(item.qty)}</span>
+                                                <span>${L('NGÂN HÀNG', 'BANK')}</span>
+                                                <strong>${STORE_BANK_INFO.bankName}</strong>
+                                            </div>
+                                            <div>
+                                                <span>${L('CHỦ TÀI KHOẢN', 'ACCOUNT HOLDER')}</span>
+                                                <strong>${STORE_BANK_INFO.accountHolder}</strong>
+                                            </div>
+                                            <div>
+                                                <span>${L('SỐ TÀI KHOẢN', 'ACCOUNT NUMBER')}</span>
+                                                <strong class="bank-acct-highlight">${STORE_BANK_INFO.accountDisplay}</strong>
+                                                <button type="button" class="copy-inline-btn js-copy-bank-acct">${L('COPY STK', 'COPY ACCT')}</button>
+                                            </div>
+                                            <div>
+                                                <span>${L('SỐ TIỀN THANH TOÁN (TỰ CẬP NHẬT)', 'LIVE PAYMENT AMOUNT')}</span>
+                                                <strong id="coBankAmount" style="font-size: 1.15rem; color: #0B5D3B;">${formatVND(initialTotals.totalAmount)}</strong>
                                             </div>
                                         </div>
-                                        <strong style="font-size: 0.86rem; white-space: nowrap;">${formatVND(item.price * item.qty)}</strong>
+                                        <p class="text-muted mb-0 mt-3" style="font-size: 0.82rem; line-height: 1.5;">
+                                            <i class="bi bi-phone me-1 text-dark"></i>${L('Đưa camera điện thoại vào mã QR bên phải để quét nhanh. Sau khi đặt hàng sẽ xuất ngay <strong>Hóa đơn IN BILL đầy đủ kèm mã QR</strong>.', 'Point your smartphone camera at the QR code on the right to scan easily. Placing the order immediately generates your <strong>Full Printable Bill &amp; QR</strong>.')}
+                                        </p>
                                     </div>
-                                `).join('')}
-                            </div>
-
-                            <div class="promo-box">
-                                <label class="editorial-label" for="coPromoInput">PROMO CODE / VOUCHER</label>
-                                <div class="promo-input-row">
-                                    <input type="text" id="coPromoInput" placeholder="URBAN10, STREET50, FREESHIP" autocomplete="off">
-                                    <button type="button" class="btn btn-dark" id="coApplyPromoBtn">APPLY</button>
+                                    <div class="col-md-6 text-center">
+                                        <div class="payment-qr-card">
+                                            <div class="payment-qr-canvas-wrap" id="coLiveVietQr" aria-label="Vietcombank VietQR code"></div>
+                                            <div class="payment-qr-caption">VIETCOMBANK &bull; NAPAS 247 &bull; ${STORE_BANK_INFO.accountDisplay}</div>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="promo-chips">
-                                    <button type="button" class="promo-chip" data-promo="URBAN10">URBAN10 (-10%)</button>
-                                    <button type="button" class="promo-chip" data-promo="STREET50">STREET50 (-50K)</button>
-                                    <button type="button" class="promo-chip" data-promo="FREESHIP">FREESHIP</button>
+                            </div>
+
+                            <label class="payment-option-card ${selMethod === 'momo' ? 'is-selected' : ''}">
+                                <input type="radio" name="payment_method" value="momo" ${selMethod === 'momo' ? 'checked' : ''}>
+                                <span class="payment-option-icon is-momo"><i class="bi bi-wallet2"></i></span>
+                                <div class="payment-option-body">
+                                    <div class="payment-option-head">
+                                        <span class="payment-option-title">${L('VÍ ĐIỆN TỬ MOMO (QUÉT QR NAPAS 24/7)', 'MOMO E-WALLET (VIETQR NAPAS 24/7)')}</span>
+                                        <span class="payment-badge-pill">${L('NHANH 24/7', 'INSTANT 24/7')}</span>
+                                    </div>
+                                    <span class="payment-option-desc">${L('Mở ứng dụng MoMo quét trực tiếp mã VietQR Napas 24/7 chuyển khoản tức thì vào tài khoản <strong>VU DUC HAI</strong>.', 'Open the MoMo app and scan the Napas 24/7 VietQR directly to settle into <strong>VU DUC HAI</strong>.')}</span>
                                 </div>
-                                <div id="coPromoStatus" class="mt-2" style="font-size: 0.8rem;"></div>
+                            </label>
+                            <div class="payment-detail-panel ${selMethod === 'momo' ? '' : 'd-none'}" data-payment-panel="momo">
+                                <div class="row g-4 align-items-center">
+                                    <div class="col-md-6">
+                                        <div class="payment-bank-info" style="grid-template-columns: 1fr;">
+                                            <div>
+                                                <span>${L('ỨNG DỤNG QUÉT MÃ', 'SUPPORTED APP')}</span>
+                                                <strong>MOMO / VIETQR NAPAS 24/7</strong>
+                                            </div>
+                                            <div>
+                                                <span>${L('TÀI KHOẢN NHẬN (VIETCOMBANK)', 'RECIPIENT ACCOUNT (VCB)')}</span>
+                                                <strong class="bank-acct-highlight">${STORE_BANK_INFO.accountDisplay}</strong>
+                                                <button type="button" class="copy-inline-btn js-copy-bank-acct">${L('COPY STK', 'COPY ACCT')}</button>
+                                            </div>
+                                            <div>
+                                                <span>${L('NGƯỜI NHẬN', 'RECIPIENT')}</span>
+                                                <strong>${STORE_BANK_INFO.accountHolder}</strong>
+                                            </div>
+                                            <div>
+                                                <span>${L('SỐ TIỀN THANH TOÁN', 'LIVE PAYMENT AMOUNT')}</span>
+                                                <strong id="coMomoAmount" style="font-size: 1.15rem; color: #A50064;">${formatVND(initialTotals.totalAmount)}</strong>
+                                            </div>
+                                        </div>
+                                        <p class="text-muted mb-0 mt-3" style="font-size: 0.82rem;">${L('Mở MoMo &rarr; chọn <strong>Quét Mã</strong> &rarr; quét mã QR bên phải (hỗ trợ chuẩn VietQR Napas 24/7).', 'Open MoMo &rarr; tap <strong>Scan QR</strong> &rarr; scan the Napas 24/7 QR code on the right.')}</p>
+                                    </div>
+                                    <div class="col-md-6 text-center">
+                                        <div class="payment-qr-card">
+                                            <div class="payment-qr-canvas-wrap" id="coLiveMomoQr" aria-label="MoMo VietQR code"></div>
+                                            <div class="payment-qr-caption" style="color: #A50064;">MOMO &bull; VIETQR NAPAS 247</div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
 
-                            <div class="summary-row">
-                                <span>Subtotal</span>
-                                <strong id="coSubtotalVal">${formatVND(initialTotals.subtotal)}</strong>
-                            </div>
-                            <div class="summary-row d-none" id="coDiscountRow" style="color: #1B5E20;">
-                                <span id="coDiscountLabel">Promo Discount</span>
-                                <strong id="coDiscountVal">-0 VNĐ</strong>
-                            </div>
-                            <div class="summary-row">
-                                <span>Shipping Fee</span>
-                                <strong id="coShippingVal">${initialTotals.shippingFee === 0 ? 'FREE' : formatVND(initialTotals.shippingFee)}</strong>
-                            </div>
-                            <div class="summary-total">
-                                <span>TOTAL TO PAY</span>
-                                <span id="coTotalVal">${formatVND(initialTotals.totalAmount)}</span>
-                            </div>
+                            <label class="payment-option-card ${selMethod === 'cod' ? 'is-selected' : ''}">
+                                <input type="radio" name="payment_method" value="cod" ${selMethod === 'cod' ? 'checked' : ''}>
+                                <span class="payment-option-icon"><i class="bi bi-truck"></i></span>
+                                <div class="payment-option-body">
+                                    <div class="payment-option-head">
+                                        <span class="payment-option-title">${L('THANH TOÁN KHI NHẬN HÀNG (COD)', 'CASH ON DELIVERY (COD)')}</span>
+                                        <span class="payment-badge-pill is-beige">${L('KIỂM HÀNG TRƯỚC', 'INSPECT FIRST')}</span>
+                                    </div>
+                                    <span class="payment-option-desc">${L('Thanh toán tiền mặt hoặc quét QR trên hóa đơn khi shipper giao gói hàng URBAN WEAR tận nơi.', 'Pay in cash or scan the VietQR printed on your receipt when your package arrives.')}</span>
+                                </div>
+                            </label>
 
-                            <button type="submit" class="btn btn-dark w-100 mt-4" id="coSubmitBtn">
-                                PLACE ORDER NOW
-                            </button>
-                            <a href="cart.html" class="btn btn-outline-dark w-100 mt-2">&larr; EDIT SHOPPING BAG</a>
-                            <div class="mt-3 pt-3 border-top d-flex align-items-center gap-2 text-muted" style="font-size: 0.76rem;">
-                                <i class="bi bi-qr-code-scan text-dark" style="font-size: 1rem;"></i>
-                                <span>Every order includes an official <strong>Printable Bill &amp; Verification QR Code</strong>.</span>
+                            <label class="payment-option-card ${selMethod === 'visa' ? 'is-selected' : ''}">
+                                <input type="radio" name="payment_method" value="visa" ${selMethod === 'visa' ? 'checked' : ''}>
+                                <span class="payment-option-icon is-card"><i class="bi bi-credit-card-2-front"></i></span>
+                                <div class="payment-option-body">
+                                    <div class="payment-option-head">
+                                        <span class="payment-option-title">${L('THẺ TÍN DỤNG / GHI NỢ (VISA / MASTERCARD)', 'CREDIT / DEBIT CARD (VISA / MASTERCARD)')}</span>
+                                        <span class="payment-badge-pill">${L('PAID NGAY', 'INSTANT PAID')}</span>
+                                    </div>
+                                    <span class="payment-option-desc">${L('Xác nhận thanh toán tức thì &mdash; hóa đơn IN BILL tự động đóng dấu <strong>ĐÃ THANH TOÁN / PAID</strong>.', 'Instant authorization &mdash; automatically stamps your official printable invoice as <strong>PAID</strong>.')}</span>
+                                </div>
+                            </label>
+                            <div class="payment-detail-panel ${selMethod === 'visa' ? '' : 'd-none'}" data-payment-panel="visa">
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <label class="editorial-label" for="coCardHolder">${L('TÊN CHỦ THẺ *', 'CARDHOLDER NAME *')}</label>
+                                        <input type="text" id="coCardHolder" class="editorial-input" value="${escapeHTML(prefill.card_holder)}" placeholder="NGUYEN VAN A" autocomplete="cc-name">
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="editorial-label" for="coCardNumber">${L('SỐ THẺ *', 'CARD NUMBER *')}</label>
+                                        <input type="text" id="coCardNumber" class="editorial-input" value="${escapeHTML(prefill.card_number)}" placeholder="4532 1100 8822 9900" maxlength="23" inputmode="numeric" autocomplete="cc-number">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="editorial-label" for="coCardExpiry">${L('NGÀY HẾT HẠN (MM/YY) *', 'EXPIRY (MM/YY) *')}</label>
+                                        <input type="text" id="coCardExpiry" class="editorial-input" value="${escapeHTML(prefill.card_expiry)}" placeholder="12/28" maxlength="5" inputmode="numeric" autocomplete="cc-exp">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="editorial-label" for="coCardCvv">CVV / CVC *</label>
+                                        <input type="password" id="coCardCvv" class="editorial-input" placeholder="123" maxlength="4" inputmode="numeric" autocomplete="cc-csc">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-5">
+                            <div class="summary-box">
+                                <h3 class="summary-heading">${L(`ĐƠN HÀNG CỦA BẠN (${items.length})`, `YOUR ORDER (${items.length})`)}</h3>
+                                <div class="mb-3" style="max-height: 290px; overflow-y: auto;">
+                                    ${items.map((item) => `
+                                        <div class="d-flex align-items-center justify-content-between gap-3 mb-3 pb-3 border-bottom">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <img src="${escapeHTML(item.image)}" alt="" style="width: 54px; height: 70px; object-fit: cover;">
+                                                <div>
+                                                    <strong class="d-block" style="font-family: var(--font-heading); font-size: 0.74rem;">${escapeHTML(item.name)}</strong>
+                                                    <span class="text-muted" style="font-size: 0.75rem;">${escapeHTML(item.size)} &bull; ${escapeHTML(item.color)} &times; ${Number(item.qty)}</span>
+                                                </div>
+                                            </div>
+                                            <strong style="font-size: 0.86rem; white-space: nowrap;">${formatVND(item.price * item.qty)}</strong>
+                                        </div>
+                                    `).join('')}
+                                </div>
+
+                                <div class="promo-box">
+                                    <label class="editorial-label" for="coPromoInput">${L('MÃ GIẢM GIÁ / VOUCHER', 'PROMO CODE / VOUCHER')}</label>
+                                    <div class="promo-input-row">
+                                        <input type="text" id="coPromoInput" value="${escapeHTML(appliedPromo ? appliedPromo.code : '')}" placeholder="URBAN10, STREET50, FREESHIP" autocomplete="off">
+                                        <button type="button" class="btn btn-dark" id="coApplyPromoBtn">${L('ÁP DỤNG', 'APPLY')}</button>
+                                    </div>
+                                    <div class="promo-chips">
+                                        <button type="button" class="promo-chip" data-promo="URBAN10">URBAN10 (-10%)</button>
+                                        <button type="button" class="promo-chip" data-promo="STREET50">STREET50 (-50K)</button>
+                                        <button type="button" class="promo-chip" data-promo="FREESHIP">FREESHIP</button>
+                                    </div>
+                                    <div id="coPromoStatus" class="mt-2" style="font-size: 0.8rem;"></div>
+                                </div>
+
+                                <div class="summary-row">
+                                    <span>${L('Tạm tính', 'Subtotal')}</span>
+                                    <strong id="coSubtotalVal">${formatVND(initialTotals.subtotal)}</strong>
+                                </div>
+                                <div class="summary-row ${initialTotals.discount > 0 ? '' : 'd-none'}" id="coDiscountRow" style="color: #1B5E20;">
+                                    <span id="coDiscountLabel">${appliedPromo ? `${L('Mã giảm giá', 'Promo')} (${escapeHTML(appliedPromo.code)})` : L('Mã giảm giá', 'Promo Discount')}</span>
+                                    <strong id="coDiscountVal">-${formatVND(initialTotals.discount)}</strong>
+                                </div>
+                                <div class="summary-row">
+                                    <span>${L('Phí vận chuyển', 'Shipping Fee')}</span>
+                                    <strong id="coShippingVal">${initialTotals.shippingFee === 0 ? L('MIỄN PHÍ', 'FREE') : formatVND(initialTotals.shippingFee)}</strong>
+                                </div>
+                                <div class="summary-total">
+                                    <span>${L('TỔNG THANH TOÁN', 'TOTAL TO PAY')}</span>
+                                    <span id="coTotalVal">${formatVND(initialTotals.totalAmount)}</span>
+                                </div>
+
+                                <button type="submit" class="btn btn-dark w-100 mt-4" id="coSubmitBtn">
+                                    ${L('ĐẶT HÀNG & XUẤT BILL', 'PLACE ORDER & GENERATE BILL')}
+                                </button>
+                                <a href="cart.html" class="btn btn-outline-dark w-100 mt-2">${L('← QUAY LẠI GIỎ HÀNG', '← EDIT SHOPPING BAG')}</a>
+                                <div class="mt-3 pt-3 border-top d-flex align-items-center gap-2 text-muted" style="font-size: 0.76rem;">
+                                    <i class="bi bi-qr-code-scan text-dark" style="font-size: 1rem;"></i>
+                                    <span>${L('Mọi đơn hàng đều xuất kèm <strong>Hóa đơn IN BILL đầy đủ &amp; Mã QR xác thực</strong>.', 'Every order includes an official <strong>Printable Sales Invoice &amp; Verification QR</strong>.')}</span>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            </form>
-        `;
+                </form>
+            `;
 
-        const form = document.getElementById('checkoutOrderForm');
-        const alertBox = document.getElementById('checkoutAlertBox');
-        const submitBtn = document.getElementById('coSubmitBtn');
-        const promoInput = document.getElementById('coPromoInput');
-        const applyPromoBtn = document.getElementById('coApplyPromoBtn');
-        const promoStatus = document.getElementById('coPromoStatus');
-        const discountRow = document.getElementById('coDiscountRow');
-        const discountLabel = document.getElementById('coDiscountLabel');
-        const discountVal = document.getElementById('coDiscountVal');
-        const shippingVal = document.getElementById('coShippingVal');
-        const totalVal = document.getElementById('coTotalVal');
-        const cardNumberInput = document.getElementById('coCardNumber');
-        const cardExpiryInput = document.getElementById('coCardExpiry');
+            const form = document.getElementById('checkoutOrderForm');
+            const alertBox = document.getElementById('checkoutAlertBox');
+            const submitBtn = document.getElementById('coSubmitBtn');
+            const promoInput = document.getElementById('coPromoInput');
+            const applyPromoBtn = document.getElementById('coApplyPromoBtn');
+            const promoStatus = document.getElementById('coPromoStatus');
+            const discountRow = document.getElementById('coDiscountRow');
+            const discountLabel = document.getElementById('coDiscountLabel');
+            const discountVal = document.getElementById('coDiscountVal');
+            const shippingVal = document.getElementById('coShippingVal');
+            const totalVal = document.getElementById('coTotalVal');
+            const cardNumberInput = document.getElementById('coCardNumber');
+            const cardExpiryInput = document.getElementById('coCardExpiry');
 
-        const SUBMIT_LABELS = {
-            cod: 'ĐẶT HÀNG & XUẤT HÓA ĐƠN IN BILL',
-            bank_transfer: 'ĐẶT HÀNG & XUẤT BILL VIETQR VIETCOMBANK',
-            momo: 'ĐẶT HÀNG & XUẤT BILL MOMO QR',
-            visa: 'THANH TOÁN NGAY & XUẤT BILL ĐÃ PAID'
-        };
-
-        function getSelectedPayment() {
-            return form.querySelector('input[name="payment_method"]:checked')?.value || 'bank_transfer';
-        }
-
-        function updateSubmitLabel() {
-            const method = getSelectedPayment();
-            submitBtn.textContent = SUBMIT_LABELS[method] || 'ĐẶT HÀNG & IN BILL';
-        }
-
-        function syncPaymentPanels() {
-            const method = getSelectedPayment();
-            form.querySelectorAll('.payment-option-card').forEach((card) => {
-                const radio = card.querySelector('input[name="payment_method"]');
-                card.classList.toggle('is-selected', Boolean(radio && radio.checked));
-            });
-            form.querySelectorAll('[data-payment-panel]').forEach((panel) => {
-                panel.classList.toggle('d-none', panel.getAttribute('data-payment-panel') !== method);
-            });
-            updateSubmitLabel();
-        }
-
-        function renderLiveCheckoutQRs(amount) {
-            const amt = Math.max(0, Math.round(Number(amount) || 0));
-            const bankAmtEl = document.getElementById('coBankAmount');
-            const momoAmtEl = document.getElementById('coMomoAmount');
-            if (bankAmtEl) bankAmtEl.textContent = formatVND(amt);
-            if (momoAmtEl) momoAmtEl.textContent = formatVND(amt);
-
-            const vietQrBox = document.getElementById('coLiveVietQr');
-            if (vietQrBox) {
-                renderVietQrImageInto(vietQrBox, { amount: amt, memo: 'URBAN WEAR ORDER', size: 210 });
+            function getSubmitLabel(method) {
+                const map = {
+                    cod: L('ĐẶT HÀNG & XUẤT HÓA ĐƠN IN BILL', 'PLACE ORDER & GENERATE BILL'),
+                    bank_transfer: L('ĐẶT HÀNG & XUẤT BILL VIETQR VIETCOMBANK', 'PLACE ORDER & GENERATE VIETQR BILL'),
+                    momo: L('ĐẶT HÀNG & XUẤT BILL MOMO QR', 'PLACE ORDER & GENERATE MOMO QR'),
+                    visa: L('THANH TOÁN NGAY & XUẤT BILL ĐÃ PAID', 'PAY NOW & GENERATE PAID BILL')
+                };
+                return map[method] || L('ĐẶT HÀNG & IN BILL', 'PLACE ORDER NOW');
             }
 
-            const momoQrBox = document.getElementById('coLiveMomoQr');
-            if (momoQrBox) {
-                renderVietQrImageInto(momoQrBox, { amount: amt, memo: 'URBAN WEAR MOMO', size: 210 });
-            }
-        }
-
-        function refreshSummaryUI() {
-            const t = computeSummaryNumbers();
-            if (t.discount > 0 && appliedPromo) {
-                discountRow.classList.remove('d-none');
-                discountLabel.textContent = `Promo (${appliedPromo.code})`;
-                discountVal.textContent = `-${formatVND(t.discount)}`;
-            } else {
-                discountRow.classList.add('d-none');
-            }
-            shippingVal.textContent = t.shippingFee === 0 ? 'FREE' : formatVND(t.shippingFee);
-            totalVal.textContent = formatVND(t.totalAmount);
-            renderLiveCheckoutQRs(t.totalAmount);
-        }
-
-        async function applyPromoCode(rawCode) {
-            const code = String(rawCode || '').trim().toUpperCase();
-            promoInput.value = code;
-            if (!code) {
-                appliedPromo = null;
-                promoStatus.innerHTML = `<span style="color: #B71C1C;">Please enter a promo code.</span>`;
-                refreshSummaryUI();
-                return;
+            function getSelectedPayment() {
+                return form.querySelector('input[name="payment_method"]:checked')?.value || 'bank_transfer';
             }
 
-            applyPromoBtn.disabled = true;
-            applyPromoBtn.textContent = '...';
-            try {
-                let res;
-                try {
-                    res = await apiPost('promo_validate', { promo_code: code, subtotal });
-                } catch (_) {
-                    res = evaluatePromoFallback(code);
+            function updateSubmitLabel() {
+                submitBtn.textContent = getSubmitLabel(getSelectedPayment());
+            }
+
+            function syncPaymentPanels() {
+                const method = getSelectedPayment();
+                prefill.payment_method = method;
+                form.querySelectorAll('.payment-option-card').forEach((card) => {
+                    const radio = card.querySelector('input[name="payment_method"]');
+                    card.classList.toggle('is-selected', Boolean(radio && radio.checked));
+                });
+                form.querySelectorAll('[data-payment-panel]').forEach((panel) => {
+                    panel.classList.toggle('d-none', panel.getAttribute('data-payment-panel') !== method);
+                });
+                updateSubmitLabel();
+            }
+
+            function renderLiveCheckoutQRs(amount) {
+                const amt = Math.max(0, Math.round(Number(amount) || 0));
+                const bankAmtEl = document.getElementById('coBankAmount');
+                const momoAmtEl = document.getElementById('coMomoAmount');
+                if (bankAmtEl) bankAmtEl.textContent = formatVND(amt);
+                if (momoAmtEl) momoAmtEl.textContent = formatVND(amt);
+
+                const vietQrBox = document.getElementById('coLiveVietQr');
+                if (vietQrBox) {
+                    renderVietQrImageInto(vietQrBox, { amount: amt, memo: 'URBAN WEAR ORDER', size: 210 });
                 }
 
-                if (res && (res.valid || res.success)) {
-                    appliedPromo = {
-                        code: res.code || code,
-                        discount: Number(res.discount || 0),
-                        free_ship: Boolean(res.free_ship),
-                        label: res.label || '',
-                        message: res.message || `Applied ${code}.`
-                    };
-                    promoStatus.innerHTML = `
-                        <div class="d-flex align-items-center justify-content-between gap-2" style="color: #1B5E20;">
-                            <span><i class="bi bi-check-circle-fill me-1"></i>${escapeHTML(appliedPromo.message)}</span>
-                            <button type="button" class="btn-link text-decoration-underline fw-bold" id="coRemovePromoBtn" style="font-size: 0.72rem; color: #111;">REMOVE</button>
-                        </div>
-                    `;
-                    document.getElementById('coRemovePromoBtn')?.addEventListener('click', () => {
-                        appliedPromo = null;
-                        promoInput.value = '';
-                        promoStatus.innerHTML = '';
-                        refreshSummaryUI();
-                    });
-                } else {
+                const momoQrBox = document.getElementById('coLiveMomoQr');
+                if (momoQrBox) {
+                    renderVietQrImageInto(momoQrBox, { amount: amt, memo: 'URBAN WEAR MOMO', size: 210 });
+                }
+            }
+
+            function renderAppliedPromoBadge() {
+                if (!appliedPromo) {
+                    promoStatus.innerHTML = '';
+                    return;
+                }
+                const successText = isVI()
+                    ? (appliedPromo.code === 'URBAN10' ? 'Đã áp dụng URBAN10 — Giảm 10% đơn hàng.'
+                        : appliedPromo.code === 'STREET50' ? 'Đã áp dụng STREET50 — Giảm 50.000 VNĐ.'
+                        : appliedPromo.code === 'FREESHIP' ? 'Đã áp dụng FREESHIP — Miễn phí vận chuyển.'
+                        : appliedPromo.message)
+                    : (appliedPromo.code === 'URBAN10' ? 'Applied URBAN10 — 10% off your order.'
+                        : appliedPromo.code === 'STREET50' ? 'Applied STREET50 — 50.000 VNĐ discount.'
+                        : appliedPromo.code === 'FREESHIP' ? 'Applied FREESHIP — Free shipping unlocked.'
+                        : appliedPromo.message);
+
+                promoStatus.innerHTML = `
+                    <div class="d-flex align-items-center justify-content-between gap-2" style="color: #1B5E20;">
+                        <span><i class="bi bi-check-circle-fill me-1"></i>${escapeHTML(successText)}</span>
+                        <button type="button" class="btn-link text-decoration-underline fw-bold" id="coRemovePromoBtn" style="font-size: 0.72rem; color: #111;">${L('XÓA', 'REMOVE')}</button>
+                    </div>
+                `;
+                document.getElementById('coRemovePromoBtn')?.addEventListener('click', () => {
                     appliedPromo = null;
-                    promoStatus.innerHTML = `<span style="color: #B71C1C;">${escapeHTML(res?.message || 'Invalid promo code.')}</span>`;
-                }
-            } finally {
-                applyPromoBtn.disabled = false;
-                applyPromoBtn.textContent = 'APPLY';
-                refreshSummaryUI();
+                    promoInput.value = '';
+                    promoStatus.innerHTML = '';
+                    refreshSummaryUI();
+                });
             }
-        }
 
-        form.querySelectorAll('input[name="payment_method"]').forEach((radio) => {
-            radio.addEventListener('change', syncPaymentPanels);
-        });
-        form.querySelectorAll('.js-copy-bank-acct').forEach((btn) => {
-            btn.addEventListener('click', () => copyTextWithFeedback(STORE_BANK_INFO.accountNo, btn, 'COPY STK'));
-        });
-        syncPaymentPanels();
-        renderLiveCheckoutQRs(initialTotals.totalAmount);
+            function refreshSummaryUI() {
+                const t = computeSummaryNumbers();
+                if (t.discount > 0 && appliedPromo) {
+                    discountRow.classList.remove('d-none');
+                    discountLabel.textContent = `${L('Mã giảm giá', 'Promo')} (${appliedPromo.code})`;
+                    discountVal.textContent = `-${formatVND(t.discount)}`;
+                } else {
+                    discountRow.classList.add('d-none');
+                }
+                shippingVal.textContent = t.shippingFee === 0 ? L('MIỄN PHÍ', 'FREE') : formatVND(t.shippingFee);
+                totalVal.textContent = formatVND(t.totalAmount);
+                renderLiveCheckoutQRs(t.totalAmount);
+            }
 
-        applyPromoBtn?.addEventListener('click', () => applyPromoCode(promoInput.value));
-        promoInput?.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
+            async function applyPromoCode(rawCode) {
+                const code = String(rawCode || '').trim().toUpperCase();
+                promoInput.value = code;
+                if (!code) {
+                    appliedPromo = null;
+                    promoStatus.innerHTML = `<span style="color: #B71C1C;">${L('Vui lòng nhập mã giảm giá.', 'Please enter a promo code.')}</span>`;
+                    refreshSummaryUI();
+                    return;
+                }
+
+                applyPromoBtn.disabled = true;
+                applyPromoBtn.textContent = '...';
+                try {
+                    let res;
+                    try {
+                        res = await apiPost('promo_validate', { promo_code: code, subtotal });
+                    } catch (_) {
+                        res = evaluatePromoFallback(code);
+                    }
+
+                    if (res && (res.valid || res.success)) {
+                        appliedPromo = {
+                            code: res.code || code,
+                            discount: Number(res.discount || 0),
+                            free_ship: Boolean(res.free_ship),
+                            label: res.label || '',
+                            message: res.message || `Applied ${code}.`
+                        };
+                        renderAppliedPromoBadge();
+                    } else {
+                        appliedPromo = null;
+                        promoStatus.innerHTML = `<span style="color: #B71C1C;">${escapeHTML(res?.message || L('Mã giảm giá không hợp lệ.', 'Invalid promo code.'))}</span>`;
+                    }
+                } finally {
+                    applyPromoBtn.disabled = false;
+                    applyPromoBtn.textContent = L('ÁP DỤNG', 'APPLY');
+                    refreshSummaryUI();
+                }
+            }
+
+            form.querySelectorAll('input[name="payment_method"]').forEach((radio) => {
+                radio.addEventListener('change', syncPaymentPanels);
+            });
+            form.querySelectorAll('.js-copy-bank-acct').forEach((btn) => {
+                btn.addEventListener('click', () => copyTextWithFeedback(STORE_BANK_INFO.accountNo, btn, L('COPY STK', 'COPY ACCT')));
+            });
+            syncPaymentPanels();
+            renderAppliedPromoBadge();
+            renderLiveCheckoutQRs(initialTotals.totalAmount);
+
+            applyPromoBtn?.addEventListener('click', () => applyPromoCode(promoInput.value));
+            promoInput?.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    applyPromoCode(promoInput.value);
+                }
+            });
+            form.querySelectorAll('.promo-chip').forEach((chip) => {
+                chip.addEventListener('click', () => applyPromoCode(chip.getAttribute('data-promo')));
+            });
+
+            cardNumberInput?.addEventListener('input', () => {
+                const digits = cardNumberInput.value.replace(/\D/g, '').slice(0, 16);
+                cardNumberInput.value = digits.replace(/(.{4})/g, '$1 ').trim();
+            });
+            cardExpiryInput?.addEventListener('input', () => {
+                const digits = cardExpiryInput.value.replace(/\D/g, '').slice(0, 4);
+                cardExpiryInput.value = digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+            });
+
+            form.addEventListener('submit', async (e) => {
                 e.preventDefault();
-                applyPromoCode(promoInput.value);
-            }
-        });
-        form.querySelectorAll('.promo-chip').forEach((chip) => {
-            chip.addEventListener('click', () => applyPromoCode(chip.getAttribute('data-promo')));
-        });
+                alertBox.innerHTML = '';
 
-        cardNumberInput?.addEventListener('input', () => {
-            const digits = cardNumberInput.value.replace(/\D/g, '').slice(0, 16);
-            cardNumberInput.value = digits.replace(/(.{4})/g, '$1 ').trim();
-        });
-        cardExpiryInput?.addEventListener('input', () => {
-            const digits = cardExpiryInput.value.replace(/\D/g, '').slice(0, 4);
-            cardExpiryInput.value = digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
-        });
+                const selectedMethod = getSelectedPayment();
+                const payload = {
+                    customer_name: document.getElementById('coName').value.trim(),
+                    customer_phone: document.getElementById('coPhone').value.trim(),
+                    customer_email: document.getElementById('coEmail').value.trim(),
+                    shipping_address: document.getElementById('coAddress').value.trim(),
+                    note: document.getElementById('coNote').value.trim(),
+                    payment_method: selectedMethod,
+                    promo_code: appliedPromo ? appliedPromo.code : '',
+                    items: items.map((i) => ({
+                        product_id: i.id,
+                        variant_id: i.variant_id || null,
+                        color: i.color,
+                        size: i.size,
+                        quantity: i.qty
+                    }))
+                };
 
-        form.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            alertBox.innerHTML = '';
-
-            const selectedMethod = getSelectedPayment();
-            const payload = {
-                customer_name: document.getElementById('coName').value.trim(),
-                customer_phone: document.getElementById('coPhone').value.trim(),
-                customer_email: document.getElementById('coEmail').value.trim(),
-                shipping_address: document.getElementById('coAddress').value.trim(),
-                note: document.getElementById('coNote').value.trim(),
-                payment_method: selectedMethod,
-                promo_code: appliedPromo ? appliedPromo.code : '',
-                items: items.map((i) => ({
-                    product_id: i.id,
-                    variant_id: i.variant_id || null,
-                    color: i.color,
-                    size: i.size,
-                    quantity: i.qty
-                }))
-            };
-
-            if (!payload.customer_name || !payload.customer_phone || !payload.shipping_address) {
-                alertBox.innerHTML = `<div class="form-alert is-error">Please complete your full name, phone number, and shipping address.</div>`;
-                return;
-            }
-            if (!PHONE_REGEX.test(payload.customer_phone)) {
-                alertBox.innerHTML = `<div class="form-alert is-error">Please enter a valid phone number (9–15 digits).</div>`;
-                return;
-            }
-            if (payload.customer_email && !EMAIL_REGEX.test(payload.customer_email)) {
-                alertBox.innerHTML = `<div class="form-alert is-error">Please enter a valid email address.</div>`;
-                return;
-            }
-
-            if (selectedMethod === 'visa') {
-                const holder = document.getElementById('coCardHolder')?.value.trim() || '';
-                const cardDigits = (cardNumberInput?.value || '').replace(/\D/g, '');
-                const expiry = cardExpiryInput?.value.trim() || '';
-                const cvv = (document.getElementById('coCardCvv')?.value || '').replace(/\D/g, '');
-
-                if (!holder || cardDigits.length < 13 || cardDigits.length > 19) {
-                    alertBox.innerHTML = `<div class="form-alert is-error">Please enter a valid cardholder name and 13–19 digit card number.</div>`;
+                if (!payload.customer_name || !payload.customer_phone || !payload.shipping_address) {
+                    alertBox.innerHTML = `<div class="form-alert is-error">${L('Vui lòng nhập đầy đủ Họ tên, Số điện thoại và Địa chỉ giao hàng.', 'Please complete your full name, phone number, and shipping address.')}</div>`;
                     return;
                 }
-                if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(expiry)) {
-                    alertBox.innerHTML = `<div class="form-alert is-error">Please enter card expiry in MM/YY format (e.g. 12/28).</div>`;
+                if (!PHONE_REGEX.test(payload.customer_phone)) {
+                    alertBox.innerHTML = `<div class="form-alert is-error">${L('Vui lòng nhập số điện thoại hợp lệ (9–15 chữ số).', 'Please enter a valid phone number (9–15 digits).')}</div>`;
                     return;
                 }
-                if (cvv.length < 3 || cvv.length > 4) {
-                    alertBox.innerHTML = `<div class="form-alert is-error">Please enter a valid 3 or 4 digit CVV code.</div>`;
+                if (payload.customer_email && !EMAIL_REGEX.test(payload.customer_email)) {
+                    alertBox.innerHTML = `<div class="form-alert is-error">${L('Vui lòng nhập địa chỉ email hợp lệ.', 'Please enter a valid email address.')}</div>`;
                     return;
                 }
-            }
 
-            submitBtn.disabled = true;
-            submitBtn.textContent = 'PROCESSING ORDER...';
+                if (selectedMethod === 'visa') {
+                    const holder = document.getElementById('coCardHolder')?.value.trim() || '';
+                    const cardDigits = (cardNumberInput?.value || '').replace(/\D/g, '');
+                    const expiry = cardExpiryInput?.value.trim() || '';
+                    const cvv = (document.getElementById('coCardCvv')?.value || '').replace(/\D/g, '');
 
-            try {
-                const res = await apiPost('checkout', payload);
-                if (!res.success) {
-                    alertBox.innerHTML = `<div class="form-alert is-error">${escapeHTML(res.message || 'Unable to place order.')}</div>`;
+                    if (!holder || cardDigits.length < 13 || cardDigits.length > 19) {
+                        alertBox.innerHTML = `<div class="form-alert is-error">${L('Vui lòng nhập tên chủ thẻ và số thẻ hợp lệ (13–19 số).', 'Please enter a valid cardholder name and 13–19 digit card number.')}</div>`;
+                        return;
+                    }
+                    if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(expiry)) {
+                        alertBox.innerHTML = `<div class="form-alert is-error">${L('Vui lòng nhập ngày hết hạn theo định dạng MM/YY (VD: 12/28).', 'Please enter card expiry in MM/YY format (e.g. 12/28).')}</div>`;
+                        return;
+                    }
+                    if (cvv.length < 3 || cvv.length > 4) {
+                        alertBox.innerHTML = `<div class="form-alert is-error">${L('Vui lòng nhập mã CVV gồm 3 hoặc 4 chữ số.', 'Please enter a valid 3 or 4 digit CVV code.')}</div>`;
+                        return;
+                    }
+                }
+
+                submitBtn.disabled = true;
+                submitBtn.textContent = L('ĐANG XỬ LÝ ĐƠN HÀNG...', 'PROCESSING ORDER...');
+
+                try {
+                    const res = await apiPost('checkout', payload);
+                    if (!res.success) {
+                        alertBox.innerHTML = `<div class="form-alert is-error">${escapeHTML(res.message || L('Không thể tạo đơn hàng.', 'Unable to place order.'))}</div>`;
+                        submitBtn.disabled = false;
+                        updateSubmitLabel();
+                        return;
+                    }
+
+                    clearAllCart();
+                    isShowingReceipt = true;
+                    mountOrderReceiptView(container, res.order, { isModal: false });
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                } catch (err) {
+                    alertBox.innerHTML = `<div class="form-alert is-error">${escapeHTML(err.message)}</div>`;
                     submitBtn.disabled = false;
                     updateSubmitLabel();
-                    return;
                 }
+            });
+        }
 
-                clearAllCart();
-                mountOrderReceiptView(container, res.order, { isModal: false });
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            } catch (err) {
-                alertBox.innerHTML = `<div class="form-alert is-error">${escapeHTML(err.message)}</div>`;
-                submitBtn.disabled = false;
-                updateSubmitLabel();
+        renderCheckoutView();
+
+        window.addEventListener('urban:lang-changed', () => {
+            if (!isShowingReceipt) {
+                captureCheckoutDraft();
+                renderCheckoutView();
             }
         });
     }
@@ -2912,6 +3430,7 @@ window.URBAN_CATALOG = [
 
         const initialTrackCode = new URLSearchParams(window.location.search).get('track') || '';
         let autoTrackedOnce = false;
+        let lastTrackedOrder = null;
 
         async function renderView() {
             let me = { authenticated: false, user: null };
@@ -2934,20 +3453,20 @@ window.URBAN_CATALOG = [
                     <div class="row g-5">
                         <div class="col-lg-4">
                             <div class="summary-box">
-                                <span class="section-kicker">MEMBER PROFILE</span>
+                                <span class="section-kicker">${L('HỒ SƠ THÀNH VIÊN', 'MEMBER PROFILE')}</span>
                                 <h3 class="summary-heading">${escapeHTML(me.user.full_name)}</h3>
                                 <p class="mb-2" style="font-size: 0.9rem;"><strong>Email:</strong> ${escapeHTML(me.user.email)}</p>
-                                <p class="mb-2" style="font-size: 0.9rem;"><strong>Phone:</strong> ${escapeHTML(me.user.phone || 'Not set')}</p>
-                                <p class="mb-3" style="font-size: 0.9rem;"><strong>Role:</strong> <span class="badge badge-new">${escapeHTML(me.user.role)}</span></p>
-                                <button type="button" class="btn btn-outline-dark w-100 mt-2" id="logoutBtn">SIGN OUT</button>
+                                <p class="mb-2" style="font-size: 0.9rem;"><strong>${L('Điện thoại:', 'Phone:')}</strong> ${escapeHTML(me.user.phone || L('Chưa cập nhật', 'Not set'))}</p>
+                                <p class="mb-3" style="font-size: 0.9rem;"><strong>${L('Vai trò:', 'Role:')}</strong> <span class="badge badge-new">${escapeHTML(me.user.role)}</span></p>
+                                <button type="button" class="btn btn-outline-dark w-100 mt-2" id="logoutBtn">${L('ĐĂNG XUẤT', 'SIGN OUT')}</button>
                             </div>
                         </div>
 
                         <div class="col-lg-8">
-                            <span class="section-kicker">MYSQL ORDER ARCHIVE</span>
-                            <h3 class="section-title mb-4" style="font-size: 1.9rem;">MY ORDER HISTORY (${orders.length})</h3>
+                            <span class="section-kicker">${L('LỊCH SỬ ĐƠN HÀNG MYSQL', 'MYSQL ORDER ARCHIVE')}</span>
+                            <h3 class="section-title mb-4" style="font-size: 1.9rem;">${L(`ĐƠN HÀNG CỦA TÔI (${orders.length})`, `MY ORDER HISTORY (${orders.length})`)}</h3>
                             ${orders.length === 0
-                                ? `<div class="p-4 border bg-light"><p class="mb-3">You haven't placed any orders yet.</p><a href="shop.html" class="btn btn-dark">START SHOPPING</a></div>`
+                                ? `<div class="p-4 border bg-light"><p class="mb-3">${L('Bạn chưa có đơn hàng nào.', "You haven't placed any orders yet.")}</p><a href="shop.html" class="btn btn-dark">${L('BẮT ĐẦU MUA SẮM', 'START SHOPPING')}</a></div>`
                                 : orders.map((o) => {
                                     const isPaid = String(o.payment_status || '').toLowerCase() === 'paid';
                                     return `
@@ -2955,17 +3474,17 @@ window.URBAN_CATALOG = [
                                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                                             <strong style="font-family: var(--font-display); font-size: 1.25rem; letter-spacing: 0.05em;">#${escapeHTML(o.order_code)}</strong>
                                             <div class="d-flex align-items-center gap-2">
-                                                <span class="order-status-badge" style="background-color: ${isPaid ? '#111111' : '#FFFFFF'}; color: ${isPaid ? '#FFFFFF' : '#111111'}; border: 1px solid #111111;">${isPaid ? 'PAID' : 'UNPAID'}</span>
+                                                <span class="order-status-badge" style="background-color: ${isPaid ? '#111111' : '#FFFFFF'}; color: ${isPaid ? '#FFFFFF' : '#111111'}; border: 1px solid #111111;">${isPaid ? L('ĐÃ THANH TOÁN', 'PAID') : L('CHƯA THANH TOÁN', 'UNPAID')}</span>
                                                 <span class="order-status-badge">${escapeHTML(o.order_status)}</span>
                                             </div>
                                         </div>
-                                        <p class="text-muted mb-2" style="font-size: 0.84rem;">Placed on ${escapeHTML(o.created_at)} &bull; Payment: ${escapeHTML(getPaymentMethodLabel(o.payment_method))}</p>
+                                        <p class="text-muted mb-2" style="font-size: 0.84rem;">${L('Ngày đặt:', 'Placed on')} ${escapeHTML(o.created_at)} &bull; ${L('Thanh toán:', 'Payment:')} ${escapeHTML(getPaymentMethodLabel(o.payment_method))}</p>
                                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
-                                            <span style="font-size: 0.85rem;">Deliver to: ${escapeHTML(o.shipping_address)}</span>
+                                            <span style="font-size: 0.85rem;">${L('Giao đến:', 'Deliver to:')} ${escapeHTML(o.shipping_address)}</span>
                                             <div class="d-flex align-items-center gap-3">
                                                 <strong style="font-size: 1rem;">${formatVND(o.total_amount)}</strong>
                                                 <button type="button" class="btn btn-outline-dark js-open-order-bill" data-order-code="${escapeHTML(o.order_code)}" style="min-height: 36px; padding: 6px 14px; font-size: 0.68rem;">
-                                                    <i class="bi bi-qr-code me-1"></i>IN BILL / QR
+                                                    <i class="bi bi-qr-code me-1"></i>${L('IN BILL / QR', 'PRINT BILL / QR')}
                                                 </button>
                                             </div>
                                         </div>
@@ -3012,49 +3531,49 @@ window.URBAN_CATALOG = [
             container.innerHTML = `
                 <div class="auth-card">
                     <div class="auth-tabs">
-                        <button type="button" class="auth-tab-btn ${startTab === 'login' ? 'is-active' : ''}" data-tab="login">SIGN IN</button>
-                        <button type="button" class="auth-tab-btn ${startTab === 'register' ? 'is-active' : ''}" data-tab="register">CREATE ACCOUNT</button>
+                        <button type="button" class="auth-tab-btn ${startTab === 'login' ? 'is-active' : ''}" data-tab="login">${L('ĐĂNG NHẬP', 'SIGN IN')}</button>
+                        <button type="button" class="auth-tab-btn ${startTab === 'register' ? 'is-active' : ''}" data-tab="register">${L('ĐĂNG KÝ TÀI KHOẢN', 'CREATE ACCOUNT')}</button>
                     </div>
 
                     <div id="authFeedback"></div>
 
                     <form id="loginForm" style="display: ${startTab === 'login' ? 'block' : 'none'};" novalidate>
                         <div class="mb-3">
-                            <label class="editorial-label" for="loginEmail">EMAIL ADDRESS</label>
+                            <label class="editorial-label" for="loginEmail">${L('ĐỊA CHỈ EMAIL', 'EMAIL ADDRESS')}</label>
                             <input type="email" id="loginEmail" class="editorial-input" placeholder="member@urbanwear.vn" autocomplete="email" required>
                         </div>
                         <div class="mb-4">
-                            <label class="editorial-label" for="loginPassword">PASSWORD</label>
-                            <input type="password" id="loginPassword" class="editorial-input" placeholder="Enter your password" autocomplete="current-password" required>
+                            <label class="editorial-label" for="loginPassword">${L('MẬT KHẨU', 'PASSWORD')}</label>
+                            <input type="password" id="loginPassword" class="editorial-input" placeholder="${L('Nhập mật khẩu của bạn', 'Enter your password')}" autocomplete="current-password" required>
                         </div>
-                        <button type="submit" class="btn btn-dark w-100">SIGN IN TO URBAN WEAR</button>
+                        <button type="submit" class="btn btn-dark w-100">${L('ĐĂNG NHẬP URBAN WEAR', 'SIGN IN TO URBAN WEAR')}</button>
                     </form>
 
                     <form id="registerForm" style="display: ${startTab === 'register' ? 'block' : 'none'};" novalidate>
                         <div class="mb-3">
-                            <label class="editorial-label" for="regName">FULL NAME *</label>
-                            <input type="text" id="regName" class="editorial-input" placeholder="Nguyen Van A" autocomplete="name" required>
+                            <label class="editorial-label" for="regName">${L('HỌ VÀ TÊN *', 'FULL NAME *')}</label>
+                            <input type="text" id="regName" class="editorial-input" placeholder="${L('Nguyễn Văn A', 'Nguyen Van A')}" autocomplete="name" required>
                         </div>
                         <div class="mb-3">
-                            <label class="editorial-label" for="regEmail">EMAIL ADDRESS *</label>
+                            <label class="editorial-label" for="regEmail">${L('ĐỊA CHỈ EMAIL *', 'EMAIL ADDRESS *')}</label>
                             <input type="email" id="regEmail" class="editorial-input" placeholder="you@example.com" autocomplete="email" required>
                         </div>
                         <div class="mb-3">
-                            <label class="editorial-label" for="regPhone">PHONE NUMBER</label>
+                            <label class="editorial-label" for="regPhone">${L('SỐ ĐIỆN THOẠI', 'PHONE NUMBER')}</label>
                             <input type="tel" id="regPhone" class="editorial-input" placeholder="0901 234 567" autocomplete="tel">
                         </div>
                         <div class="mb-4">
-                            <label class="editorial-label" for="regPassword">PASSWORD (MIN 6 CHARS) *</label>
-                            <input type="password" id="regPassword" class="editorial-input" placeholder="At least 6 characters" autocomplete="new-password" required>
+                            <label class="editorial-label" for="regPassword">${L('MẬT KHẨU (TỐI THIỂU 6 KÝ TỰ) *', 'PASSWORD (MIN 6 CHARS) *')}</label>
+                            <input type="password" id="regPassword" class="editorial-input" placeholder="${L('Ít nhất 6 ký tự', 'At least 6 characters')}" autocomplete="new-password" required>
                         </div>
-                        <button type="submit" class="btn btn-dark w-100">REGISTER MEMBER ACCOUNT</button>
+                        <button type="submit" class="btn btn-dark w-100">${L('ĐĂNG KÝ THÀNH VIÊN', 'REGISTER MEMBER ACCOUNT')}</button>
                     </form>
 
                     <div class="mt-5 pt-4 border-top">
-                        <span class="section-kicker">GUEST ORDER LOOKUP &amp; E-RECEIPT</span>
+                        <span class="section-kicker">${L('TRA CỨU ĐƠN HÀNG & IN LẠI HÓA ĐƠN', 'GUEST ORDER LOOKUP & E-RECEIPT')}</span>
                         <form id="trackOrderForm" class="d-flex gap-2 mt-1">
-                            <input type="text" id="trackCodeInput" class="editorial-input" value="${escapeHTML(initialTrackCode)}" placeholder="Order code (e.g. UW-20261210-...)">
-                            <button type="submit" class="btn btn-outline-dark">TRACK</button>
+                            <input type="text" id="trackCodeInput" class="editorial-input" value="${escapeHTML(initialTrackCode)}" placeholder="${L('Nhập mã đơn (VD: UW-20261210-...)', 'Order code (e.g. UW-20261210-...)')}">
+                            <button type="submit" class="btn btn-outline-dark">${L('TRA CỨU', 'TRACK')}</button>
                         </form>
                         <div id="trackOrderResult" class="mt-3"></div>
                     </div>
@@ -3083,11 +3602,11 @@ window.URBAN_CATALOG = [
                 const password = document.getElementById('loginPassword').value;
 
                 if (!email || !password.trim()) {
-                    feedback.innerHTML = `<div class="form-alert is-error">Please enter both your email address and password.</div>`;
+                    feedback.innerHTML = `<div class="form-alert is-error">${L('Vui lòng nhập đầy đủ email và mật khẩu.', 'Please enter both your email address and password.')}</div>`;
                     return;
                 }
                 if (!EMAIL_REGEX.test(email)) {
-                    feedback.innerHTML = `<div class="form-alert is-error">Please enter a valid email address.</div>`;
+                    feedback.innerHTML = `<div class="form-alert is-error">${L('Vui lòng nhập địa chỉ email hợp lệ.', 'Please enter a valid email address.')}</div>`;
                     return;
                 }
 
@@ -3112,19 +3631,19 @@ window.URBAN_CATALOG = [
                 const password = document.getElementById('regPassword').value;
 
                 if (!fullName || !email || !password.trim()) {
-                    feedback.innerHTML = `<div class="form-alert is-error">Please enter your full name, email address, and password.</div>`;
+                    feedback.innerHTML = `<div class="form-alert is-error">${L('Vui lòng nhập họ tên, email và mật khẩu.', 'Please enter your full name, email address, and password.')}</div>`;
                     return;
                 }
                 if (!EMAIL_REGEX.test(email)) {
-                    feedback.innerHTML = `<div class="form-alert is-error">Please enter a valid email address.</div>`;
+                    feedback.innerHTML = `<div class="form-alert is-error">${L('Vui lòng nhập địa chỉ email hợp lệ.', 'Please enter a valid email address.')}</div>`;
                     return;
                 }
                 if (phone && !PHONE_REGEX.test(phone)) {
-                    feedback.innerHTML = `<div class="form-alert is-error">Please enter a valid phone number (9–15 digits).</div>`;
+                    feedback.innerHTML = `<div class="form-alert is-error">${L('Vui lòng nhập số điện thoại hợp lệ (9–15 số).', 'Please enter a valid phone number (9–15 digits).')}</div>`;
                     return;
                 }
                 if (password.trim().length < 6) {
-                    feedback.innerHTML = `<div class="form-alert is-error">Password must contain at least 6 non-space characters.</div>`;
+                    feedback.innerHTML = `<div class="form-alert is-error">${L('Mật khẩu phải có ít nhất 6 ký tự.', 'Password must contain at least 6 non-space characters.')}</div>`;
                     return;
                 }
 
@@ -3143,21 +3662,22 @@ window.URBAN_CATALOG = [
             const trackResultBox = document.getElementById('trackOrderResult');
 
             function renderTrackedCard(ord) {
+                lastTrackedOrder = ord;
                 const isPaid = String(ord.payment_status || '').toLowerCase() === 'paid';
                 trackResultBox.innerHTML = `
                     <div class="p-3 bg-light border">
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
                             <strong>#${escapeHTML(ord.order_code)}</strong>
                             <div class="d-flex gap-1">
-                                <span class="order-status-badge" style="background-color: ${isPaid ? '#111111' : '#FFFFFF'}; color: ${isPaid ? '#FFFFFF' : '#111111'}; border: 1px solid #111111;">${isPaid ? 'PAID' : 'UNPAID'}</span>
+                                <span class="order-status-badge" style="background-color: ${isPaid ? '#111111' : '#FFFFFF'}; color: ${isPaid ? '#FFFFFF' : '#111111'}; border: 1px solid #111111;">${isPaid ? L('ĐÃ THANH TOÁN', 'PAID') : L('CHƯA THANH TOÁN', 'UNPAID')}</span>
                                 <span class="order-status-badge">${escapeHTML(ord.order_status)}</span>
                             </div>
                         </div>
-                        <p class="mb-1 mt-2" style="font-size: 0.84rem;">Customer: ${escapeHTML(ord.customer_name)} &bull; ${escapeHTML(ord.customer_phone || '')}</p>
+                        <p class="mb-1 mt-2" style="font-size: 0.84rem;">${L('Khách hàng:', 'Customer:')} ${escapeHTML(ord.customer_name)} &bull; ${escapeHTML(ord.customer_phone || '')}</p>
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2 pt-2 border-top">
-                            <strong style="font-size: 0.9rem;">Total: ${formatVND(ord.total_amount)}</strong>
+                            <strong style="font-size: 0.9rem;">${L('Tổng tiền:', 'Total:')} ${formatVND(ord.total_amount)}</strong>
                             <button type="button" class="btn btn-dark js-open-tracked-bill" style="min-height: 34px; padding: 6px 14px; font-size: 0.68rem;">
-                                <i class="bi bi-printer me-1"></i>VIEW &amp; PRINT BILL (QR)
+                                <i class="bi bi-printer me-1"></i>${L('XEM & IN BILL (QR)', 'VIEW & PRINT BILL (QR)')}
                             </button>
                         </div>
                     </div>
@@ -3173,7 +3693,7 @@ window.URBAN_CATALOG = [
 
             async function performOrderTrack(code, autoOpenModal = false) {
                 if (!code) {
-                    trackResultBox.innerHTML = `<div class="form-alert is-error mb-0">Please enter an order code to track.</div>`;
+                    trackResultBox.innerHTML = `<div class="form-alert is-error mb-0">${L('Vui lòng nhập mã đơn hàng cần tra cứu.', 'Please enter an order code to track.')}</div>`;
                     return;
                 }
                 try {
@@ -3186,7 +3706,7 @@ window.URBAN_CATALOG = [
                             });
                         }
                     } else {
-                        trackResultBox.innerHTML = `<div class="form-alert is-error mb-0">${escapeHTML(res.message || 'Order not found.')}</div>`;
+                        trackResultBox.innerHTML = `<div class="form-alert is-error mb-0">${escapeHTML(res.message || L('Không tìm thấy đơn hàng.', 'Order not found.'))}</div>`;
                     }
                 } catch (err) {
                     trackResultBox.innerHTML = `<div class="form-alert is-error mb-0">${escapeHTML(err.message)}</div>`;
@@ -3199,28 +3719,36 @@ window.URBAN_CATALOG = [
                 await performOrderTrack(code, false);
             });
 
-            if (initialTrackCode && !autoTrackedOnce) {
+            if (lastTrackedOrder) {
+                renderTrackedCard(lastTrackedOrder);
+            } else if (initialTrackCode && !autoTrackedOnce) {
                 autoTrackedOnce = true;
                 await performOrderTrack(initialTrackCode, true);
             }
         }
 
         await renderView();
+        window.addEventListener('urban:lang-changed', () => renderView());
     }
 
     /* KHỞI CHẠY TOÀN HỆ THỐNG */
     (async function bootstrapApp() {
+        mountLanguageSwitchers();
+        applyStaticPageTranslations();
         await syncGlobalBackend();
         await initShopPage();
         await initProductDetailPage();
         initCartPage();
         await initCheckoutPage();
         await initAuthPage();
+        applyStaticPageTranslations();
         observeReveals();
     })();
 
     window.UrbanWearApp = {
         formatVND,
+        getLang,
+        setLang,
         loadCart,
         saveCart,
         addItemToCart,
