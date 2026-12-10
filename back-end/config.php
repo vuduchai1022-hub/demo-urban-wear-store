@@ -24,6 +24,11 @@ if (!defined('DB_CHARSET')) {
     define('DB_CHARSET', 'utf8mb4');
 }
 
+// Địa chỉ công khai mặc định của website (IP LAN / NAT cổng 8080)
+if (!defined('APP_URL')) {
+    define('APP_URL', getenv('APP_URL') ?: 'http://172.16.30.108:8080');
+}
+
 // Hằng số nghiệp vụ vận chuyển (Khớp với giao diện Frontend URBAN WEAR)
 if (!defined('FREE_SHIPPING_THRESHOLD')) {
     define('FREE_SHIPPING_THRESHOLD', 999000); // Miễn phí giao hàng cho đơn từ 999.000 VNĐ

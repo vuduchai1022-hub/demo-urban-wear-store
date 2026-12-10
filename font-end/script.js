@@ -15,6 +15,7 @@
    ========================================================================== */
 window.FREE_SHIPPING_THRESHOLD = 999000;
 window.DEFAULT_SHIPPING_FEE = 35000;
+window.URBAN_PUBLIC_URL = 'http://172.16.30.108:8080';
 
 window.URBAN_CATEGORIES = [
     { id: 1, slug: 't-shirts', name: 'T-SHIRTS', tagline: '280GSM HEAVYWEIGHT JERSEY', item_count: 3, image: 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=1200&q=85' },
@@ -2137,10 +2138,15 @@ window.URBAN_CATALOG = [
     }
 
     function getOrderTrackUrl(orderCode) {
+        const publicBase = String(window.URBAN_PUBLIC_URL || 'http://172.16.30.108:8080').replace(/\/+$/, '');
         try {
+            const host = (window.location.hostname || '').toLowerCase();
+            if (host === 'localhost' || host === '127.0.0.1' || host === '172.16.30.231' || !host) {
+                return `${publicBase}/font-end/login.html?track=${encodeURIComponent(orderCode)}`;
+            }
             return new URL(`login.html?track=${encodeURIComponent(orderCode)}`, window.location.href).href;
         } catch (_) {
-            return `login.html?track=${encodeURIComponent(orderCode)}`;
+            return `${publicBase}/font-end/login.html?track=${encodeURIComponent(orderCode)}`;
         }
     }
 
